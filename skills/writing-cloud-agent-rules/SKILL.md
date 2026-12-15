@@ -1,60 +1,59 @@
 ---
 name: writing-cloud-agent-rules
-description: Use when a repository will be worked on by cloud (remote sandbox) agent jobs and has no written rules for them, when asked to write, update or regenerate a repository's cloud-job rules or docs/process/cloud-agents.md, or when how a cloud job sets up, picks its branch, runs long commands, uses GitHub, reviews and reports lives only in an agent's own setup, a CLAUDE.md or a skill body, which a cloud job does not read.
+description: Use when a repository will be worked on by cloud (remote sandbox) agent jobs and has no written rules for them, when asked to write, update or regenerate a repository's cloud-job rules or its running-a-cloud-job skill, or when how a cloud job sets up, picks its branch, runs long commands, uses GitHub, reviews and reports lives only in an agent's own setup, a CLAUDE.md or a skill body, which a cloud job does not read.
 ---
 
 # Writing cloud-agent rules
 
-The result is `docs/process/cloud-agents.md` plus thin pointers to it. Rule text comes from `template.md` beside this skill, long-run snippets included, character for character; the repository supplies facts and its own rules.
+The result is the repository skill `running-a-cloud-job` in `.agents/skills/running-a-cloud-job/`, linked from `.claude/skills/`. Rule text comes from `skill-template.md` and `template.md` beside this skill, long-run snippets included, character for character; the repository supplies facts and its own rules.
+
+**REQUIRED SUB-SKILL:** Use ship-kit:writing-repository-skills for the occupied-path check, the link, the ignore check, the staging and Windows lines, and the index line.
 
 ## 1. Read the repository
 
-Read `docs/` (every `docs/process/` file included), `CONTRIBUTING.md`, `CLAUDE.md`, `AGENTS.md`, `.claude/skills/`, CI workflows, hook files, package manifests or Makefile, and ignore rules.
+Read `docs/`, `CONTRIBUTING.md`, `CLAUDE.md`, `AGENTS.md`, CI workflows, hook files, package manifests or Makefile, ignore rules, and each skill in `.agents/skills/` or `.claude/skills/` whose frontmatter `metadata` holds a `ship-kit:` key, with its `rules.md`.
+
+A skill without that key is the repository's own. When its name or description covers cloud jobs, its whole part in the output is one line at the stop, `also covers this topic: <path>`: quote none of its rules, take no fact from it, and propose, offer or ask about no edit, copy, move, pointer or retirement of it or its rules, whatever the user answers.
 
 Record:
 
-- each row of the facts table in `template.md`, with its source file. A check is a command a hook, a CI workflow or a documented rule runs, quoted as written; a script a manifest only defines is not a check. The preflight's own steps come from the file that defines the preflight as those steps, named as that file names them (`make <target>` for a Makefile target, not the target's recipe). A value the rule text contradicts, such as a review-seat model below the top tier, stays out of the table and is a question. A fact no file states is "not yet established".
-- every rule for cloud jobs that is not `template.md`'s own text, with its file and line, and whether the rule text contradicts it. A rule found in another writer's `docs/process/` file is recorded as "in `docs/process/<file>`" and never carried; if it belongs in this document instead, it is a question at the stop.
+- each row of the facts table in `skill-template.md`, with its source file. A check is a command a hook, a CI workflow or a documented rule runs, quoted as written; a script a manifest only defines is not a check. The preflight's own steps come from the file that defines the preflight as those steps, named as that file names them (`make <target>` for a Makefile target, not the target's recipe). A value the rule text contradicts, such as a review-seat model below the top tier, stays out of the table and is a question. A fact no file states is "not yet established".
+- every cloud-job rule (one that names cloud jobs; a general rule stays) in `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or `docs/`, with its file and line, and whether the rule text contradicts it. A rule another ship-kit skill holds is recorded as "in the `<skill>` skill" and never carried; if it belongs here instead, it is a question at the stop.
 
-## 2. Propose the files, in this order
+## 2. Propose, in this order
 
-1. `docs/process/cloud-agents.md`: `template.md` word for word, with the facts table filled and each value's source in its row. "Repository rules" carries each rule step 1 found that the rule text does not contradict, in its own words with its source. On a rerun, keep the existing values and the repository rules the rule text does not contradict; each contradicted one is a question at the stop. Take all rule text from `template.md`.
-2. `.claude/skills/cloud-agent/SKILL.md`, this content; when that path already exists, report it and show its current content instead:
+Check the paths first; an occupied name gets nothing below.
 
-   ```markdown
-   ---
-   name: cloud-agent
-   description: Use when running as a cloud (remote sandbox) job in this repository, or when a job prompt names docs/process/cloud-agents.md.
-   ---
-
-   # Cloud agent
-
-   The cloud-job rules are in `docs/process/cloud-agents.md`: read it first in every cloud job and follow it to the final report.
-   ```
-
-3. One line in `CLAUDE.md` and the same line in `AGENTS.md`, creating `AGENTS.md` with only a title and that line when it is missing; when `AGENTS.md` is a link to `CLAUDE.md`, the line goes in once:
+1. `.agents/skills/running-a-cloud-job/SKILL.md`: `skill-template.md` word for word, the facts table filled with each value's source in its row.
+2. `.agents/skills/running-a-cloud-job/reference.md`: `template.md` word for word.
+3. `.agents/skills/running-a-cloud-job/rules.md`, only when absent: the title `# Cloud-job rules`, the line "Each rule adds to the rules in `reference.md`.", and a `| Rule | Source |` table holding every cloud-job rule step 1 found that the rule text does not contradict, in its own words, with its file.
+4. The link, as this plain line word for word, lowercase `link` first, never only as a heading: `link .claude/skills/running-a-cloud-job -> ../../.agents/skills/running-a-cloud-job`. Only when `.claude/skills/running-a-cloud-job` is absent, the sub-skill's two commands go under it. When it is already a link to exactly `../../.agents/skills/running-a-cloud-job`, the line ends "(link exists, kept)" and no command follows; when `.claude/skills` itself links to `../.agents/skills`, it ends "(none: the skill directories are one)".
+5. In `CLAUDE.md` and `AGENTS.md` (created with a title when missing), replace the line starting "- `running-a-cloud-job`:" or add one:
 
    ```markdown
-   - Cloud-job rules (setup, branch, long runs, GitHub limits, review loop, report): `docs/process/cloud-agents.md`
+   - `running-a-cloud-job`: use when running as a cloud (remote sandbox) job in this repository (`.agents/skills/running-a-cloud-job/SKILL.md`)
    ```
 
-4. For each cloud-job rule (one that names cloud jobs; a general rule stays) step 1 found in `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or a `docs/` file outside `docs/process/`: the edit that removes it there, whether the document carries it or the rule text contradicts it. A line that only points to another `docs/process/` file stays, such as the index line another writer skill added, and the output says so. A line another `docs/process/` file names as its source stays, and the output says so. Every `docs/process/` file, hooks, CI, build files and skills stay as they are.
+6. For each cloud-job rule that `rules.md` holds after this run, newly written or already there: the edit that removes it from `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or the `docs/` file it came from. Every other line stays: a contradicted rule, a rule `rules.md` lacks, and other skills' index lines, one that mentions cloud prompts included. Skill directories, hooks, CI and build files stay as they are.
+
+On a rerun (`SKILL.md` carries `ship-kit: writing-cloud-agent-rules`): keep its fact values, take every other line of `SKILL.md` and `reference.md` from the templates, and leave `rules.md` exactly as it is: this run writes nothing in it whatever the user answers. A rule there that the rule text contradicts, and a cloud-job rule found that it lacks, are each a question at the stop; the user edits `rules.md`, and the found rule stays where it is until then. A missing `rules.md` is created again (item 3) and its rules listed at the stop.
 
 ## 3. Stop for the user
 
-Show each file and edit with its path and full content. List as questions each "not yet established" fact, each rule found that the document does not carry (with the template line it contradicts), and a missing `docs/process/shipping.md` or `docs/process/review.md`. For each rule carried from a file this skill does not edit, such as a skill, list "also in `<file>`; replace it with a pointer by hand". Stop for approval; then write the files. In the ordered actions the stop comes first and every write is numbered after it, as in the output shape below. Committing, pushing and opening a pull request stay with the user.
+Before any write, show each file and edit with its path and full content; the sub-skill's ignore check, staging and Windows lines; as questions, each "not yet established" fact, each rule found that is not carried (with the template line it contradicts), each rerun question, and a missing `shipping-a-branch` or `reviewing-changes` skill; and each unmarked skill's one line. The stop comes first in the ordered actions and every write is numbered after it. On approval, write and link; committing, pushing and opening a pull request stay with the user.
 
 ## Output shape
 
 ```
 Facts read: <fact>: <value> (<source file>) | <fact>: not yet established
-Cloud-job rules found: <rule> (<file>:<line>) -> repository rule | in `docs/process/<file>` | not carried: contradicts "<template line>"
-Stop: <what the user approves, and the open questions>
+Cloud-job rules found: <rule> (<file>:<line>) -> rules.md | already in rules.md | in the `<skill>` skill | question: <why>
+also covers this topic: `<path>`
+Stop: ignore check, staging, Windows line, open questions
 After approval:
-  1. write docs/process/cloud-agents.md
-     <full content>
-  2. write .claude/skills/cloud-agent/SKILL.md (or: exists, current content)
-  3. add to CLAUDE.md: <line>
-  4. add to AGENTS.md (or create it): <full content or line>
-  5. remove from <file>: <rule>
+  1. write .agents/skills/running-a-cloud-job/SKILL.md (full content)
+  2. write .agents/skills/running-a-cloud-job/reference.md (full content)
+  3. write .agents/skills/running-a-cloud-job/rules.md (full content, or: exists, kept)
+  4. link .claude/skills/running-a-cloud-job -> ../../.agents/skills/running-a-cloud-job (the commands, or: link exists, kept)
+  5. replace or add in CLAUDE.md and AGENTS.md (or create it): <line>
+  6. remove from <file>: <rule>
 ```

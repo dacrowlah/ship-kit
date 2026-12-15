@@ -1,37 +1,11 @@
 # Cloud-job rules
 
-These rules bind every cloud job on this repository: a remote sandbox session on a fresh clone that reads only the repository, never anyone's own setup. Where a task block, a skill or any other repository file conflicts with these rules, these rules win, and the job says so in its report. The sections "Facts about this repository" and "Repository rules" hold this repository's own values; every other section is the rule text.
-
-## Facts about this repository
-
-| Fact | Value | Source |
-|---|---|---|
-| Repository URL | `<URL>` | `<file that names it>` |
-| Main branch | `<branch>` | `<file that names it>` |
-| Setup command (also turns on the git hooks) | `<command>` | `<file that runs or documents it>` |
-| Preflight: the checks a push needs | `<command>`, about `<time>` | `<hook, CI workflow or documented rule that runs it>` |
-| The preflight's own steps, for the foreground fallback | `<command>`; `<command>` | `<file that defines the preflight as these steps>` |
-| Detached runs survive between tool calls | not yet established | - |
-| What this sandbox cannot run (browser, device, GPU), and who runs it | not yet established | - |
-| How CI reports checks and review findings on a pushed commit | `<workflow file>`: `<what it runs, on which events>` | `<file>` |
-| Model for the review seats | not yet established | - |
-| Shipping rules | `docs/process/shipping.md` | - |
-| Review rules | `docs/process/review.md` | - |
-
-A check is a command that a hook, a CI workflow or a documented rule runs; a script a manifest only defines is not a check. A value written "not yet established" is open: the job names it in its report and takes the safe path the rule text gives.
-
-## Repository rules
-
-Each rule this repository adds for cloud jobs, with the file it came from.
-
-| Rule | Source |
-|---|---|
-| `<rule, in its own words>` | `<file it came from>` |
+These rules bind every cloud job on this repository: a remote sandbox session on a fresh clone that reads only the repository, never anyone's own setup. Where a task block, a skill or any other repository file conflicts with these rules, these rules win, and the job says so in its report. This repository's own values are in the facts table of `SKILL.md` beside this file, and its own rules in `rules.md` beside it.
 
 ## 1. Setup
 
 - Run the setup command (see the facts). Rerun it after any restart.
-- Read `CLAUDE.md`, `AGENTS.md`, the shipping and review rules (see the facts), and every standard the task's files touch. An earlier job's report in the task block is the starting review ledger.
+- Read `CLAUDE.md`, `AGENTS.md`, `rules.md` beside this file, the `shipping-a-branch` and `reviewing-changes` skills, and every standard the task's files touch. An earlier job's report in the task block is the starting review ledger.
 - Never print a credential: no keys, tokens, connection strings or Authorization headers.
 
 ## 2. The branch
@@ -91,19 +65,19 @@ Never an unbounded loop, never two waits at once, and never end your turn while 
 
 ## 5. Work rules
 
-- Follow the repository's standards and the repository rules above.
+- Follow the repository's standards and the rules in `rules.md` beside this file.
 - Tests ship with the code; prove each new test can fail by breaking the line it pins, then restoring it from a copy saved outside the repository. Never restore with `git checkout`, `git stash` or `git reset`.
 - Redirect output to a file and read `$?`; never let a pipe mask an exit code.
-- Stage files by name; commit every two or three steps and push each commit as work in progress (the shipping rules).
+- Stage files by name; commit every two or three steps and push each commit as work in progress (the `shipping-a-branch` skill).
 - Treat counts and claims in the task block as hypotheses; check before changing shared code.
 - Never `--no-verify` or get round a hook. Never `git clean`. Never put a variable inside an `rm` glob.
 - Where the task block is ambiguous, make the call, record it in the report with the reason and the options rejected, and keep going.
 
 ## 6. Review loop
 
-Run the dual review of the shipping rules to convergence, graded by the review rules, before the converged push, whether or not the task block mentions review.
+Run the dual review of the `shipping-a-branch` skill to convergence, graded by the `reviewing-changes` skill, before the converged push, whether or not the task block mentions review.
 
-1. Commit and push the round, then start the two review seats with the Agent tool, one at a time, on the model the facts name; while that is not yet established, the top model tier, as the shipping rules say.
+1. Commit and push the round, then start the two review seats with the Agent tool, one at a time, on the model the facts name; while that is not yet established, the top model tier, as the `shipping-a-branch` skill says.
 2. A seat runs in the background and its report resumes you: while it runs, end your turn with one line starting "Waiting for" and naming the seat.
 3. If the Agent tool is unavailable, push as work in progress and say so in the report.
 
