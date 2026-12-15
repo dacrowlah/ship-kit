@@ -258,6 +258,7 @@ every script through its interpreter (`node ...`, `bash ...`) using
 | `templates/blocks/claude-md-workflow.md` | inside the repo's `CLAUDE.md` | managed block |
 | `templates/blocks/process-pointer.md` | the `working-with-ship-kit` index line inside the repo's `CLAUDE.md` and `AGENTS.md`, when `render.processDocs` is `"skill"` | managed block |
 | `templates/files/ship-kit-process.md` | `.agents/skills/working-with-ship-kit/SKILL.md`, with the link `.claude/skills/working-with-ship-kit` (17.8), when `render.processDocs` is `"skill"` | managed file |
+| `templates/blocks/gitignore-skill.txt` | the `.gitignore` block with `!.claude/skills/` added, when `render.processDocs` is `"skill"` (17.8) | managed block |
 | `templates/files/ship-kit-rules.md` | `.agents/skills/working-with-ship-kit/rules.md`, when `render.processDocs` is `"skill"` and the file is absent (17.8) | user-owned seed |
 | `templates/files/preflight.mjs` | `.ship-kit/preflight.mjs` | managed file |
 | `templates/files/pre-push` | `.githooks/pre-push` | managed file |
@@ -1854,7 +1855,8 @@ positive recipe, no rationalization table (21.5).
 
 ### 17.7 Repository process skills
 
-Eight model-invoked skills (4.1) that write a repository's own process
+Eight model-invoked skills (4.1; 17.8 adds a ninth,
+`writing-repository-skills`) that write a repository's own process
 documents, simplify a change before review, move lasting knowledge out of
 agent memory, and write an optional memory write gate. Cloud routines read
 only the repository, never the user's own setup, so a repository's process
@@ -2035,17 +2037,18 @@ Rulings on points the owner left open:
     (`reviewing-design-documents`).
 15. The interview (ruling 5): each optional part is one question with a
     default, asked after detection, and runs only on a yes. Setup asks, in
-    order: write each missing process skill (review, shipping, cloud
-    jobs, dispatching, 17.8; default yes for a skill the repository
-    lacks); render ship-kit's workflow rules as the repository skill
-    `working-with-ship-kit` (17.8) with its line in `CLAUDE.md` and
+    order: write each missing process document (review, shipping, cloud
+    agents, dispatching; default yes for a document the repository
+    lacks); render ship-kit's workflow rules into
+    `docs/process/ship-kit.md` with one pointer line in `CLAUDE.md` and
     `AGENTS.md`, instead of the `CLAUDE.md` block (default yes on a fresh
     install, no on an update, where a yes migrates the existing block);
     audit agent memory now (default no); add a memory write gate to the
     user's own setup (asked last, default no). Bootstrapping asks the same
-    questions at the phases that use them; the cloud-job and dispatch
-    skills are asked only when the user will run cloud jobs. A no
-    leaves today's behaviour unchanged.
+    questions at the phases that use them; the cloud-agent and dispatch
+    documents are asked only when the user will run cloud jobs. A no
+    leaves today's behaviour unchanged. The first two questions' wording
+    is replaced by ruling 34.
 
 ### 17.8 Repository skills
 
@@ -2107,14 +2110,18 @@ that were "Repository rules" or "Repository gates"), each with its source
 file and line, and never edits it after. On a rerun, a rule in `rules.md`
 that the template now contradicts, and a rule found elsewhere that
 belongs in `rules.md`, are each a question at the stop; the user edits
-`rules.md` (ruling 37). Every such `SKILL.md` carries this fixed line,
-word for word:
+`rules.md` (ruling 37). A rerun that finds the marker but no `rules.md`
+creates it again with the rules it found and lists them at the stop. Every
+marked `SKILL.md` carries this fixed line, word for word:
 
 ```markdown
 Read `rules.md` beside this file before you start: its rules are this repository's own and add to this skill's. A rule specific to this repository goes in that `rules.md`, never in this file or in `CLAUDE.md`.
 ```
 
-The link covers the directory, so every agent reads the same `rules.md`.
+An unmarked skill is the repository's whole, so its `SKILL.md` carries
+only "Read `rules.md` beside this file before you start: its rules add to
+this skill's." The link covers the directory, so every agent reads the
+same `rules.md`.
 For `reviewing-changes`, `rules.md` holds the repository's gates, and the
 bar in `reference.md` says that the gates in `rules.md` add to it and that
 a finding breaking one blocks (ruling 38). For `working-with-ship-kit`,
@@ -2144,17 +2151,25 @@ and never takes a rule or a fact from one. At its stop the writer lists
 each one whose name or description covers the writer's topic, as "also
 covers this topic: `<path>`", and does nothing else with it.
 
-**Occupied paths.** Before writing skill `<name>` the writer checks two
-paths. `.agents/skills/<name>` is free when it does not exist or its
-`SKILL.md` carries the writer's own marker; anything else there occupies
-it. `.claude/skills/<name>` is free when it does not exist or is a
-symbolic link whose target is exactly `../../.agents/skills/<name>`; a
-real directory, a file or a link with any other target occupies it. When
-either path is occupied the writer writes neither the skill nor the link
-for that name; it shows the occupying path and its `SKILL.md` at the stop
-and asks the user, who settles it by hand (ruling 16). Half a write is
-refused because a skill without its link, or a link to other text, shows
-Claude Code and the other agents different rules.
+**Occupied paths.** First the parent directories. `.claude`,
+`.claude/skills`, `.agents` and `.agents/skills` must each be absent or a
+real directory, with one exception: when `.claude/skills` is a link that
+resolves to `.agents/skills`, or `.agents/skills` one that resolves to
+`.claude/skills`, the two are one directory, a name there is judged by its
+`SKILL.md` alone, and no per-skill link is made (a per-skill link inside
+would point at itself). Any other link among those four occupies every
+name. Then, per skill, two paths. `.agents/skills/<name>` is free when it
+holds no `SKILL.md` or its `SKILL.md` carries the writer's own marker;
+another `SKILL.md` occupies it, and a `rules.md` alone never does (it is
+the repository's, below). `.claude/skills/<name>` is free when it does not
+exist or is a symbolic link whose target is exactly
+`../../.agents/skills/<name>`; a real directory, a file or a link with any
+other target occupies it. When a path is occupied the writer writes
+neither the skill, the link nor its index line for that name; it shows
+the occupying path and its `SKILL.md` at the stop and asks the user, who
+settles it by hand (ruling 16). Half a write is refused because a skill
+without its link, or a link to other text, shows Claude Code and the
+other agents different rules.
 
 **The link.** Made after the skill directory exists, from the repository
 root:
@@ -2172,7 +2187,14 @@ file writes. Its stop tells the user to stage the link by its own path,
 `git add .claude/skills/<name>`, with no trailing slash: git refuses
 `.claude/skills/<name>/` with "beyond a symbolic link" and records the
 link itself as mode 120000 (checked with git 2.50.0 in a scratch repository,
-2026-12-15). Windows: with `core.symlinks` false, git checks a link out
+2026-12-15). The stop also runs `git check-ignore -q` on
+`.claude/skills/<name>` and `.agents/skills/<name>/SKILL.md`; when either
+is ignored, a link or skill the user never commits reaches no other clone,
+so the stop names the lines that un-ignore it: `!.claude/skills/`, and,
+when `.claude/` itself is ignored, `!.claude/` followed by `.claude/*`
+above it (git cannot re-include a path whose parent directory is
+excluded). Setup's own `.gitignore` block (19.4) gains `!.claude/skills/`
+in `"skill"` mode. Windows: with `core.symlinks` false, git checks a link out
 as a small plain file holding the target text (git-scm.com/docs/git-config,
 `core.symlinks`), so Claude Code finds a file, not a skill, at
 `.claude/skills/<name>`; agents that read `.agents/skills/` are not
@@ -2192,7 +2214,7 @@ text. A skill's line gives its name, its trigger and its path:
 Each ship-kit skill adds and owns only its own skill's line, found by the
 backticked name that starts it. A missing `AGENTS.md` is created holding a
 title and the line; when `AGENTS.md` is a link to `CLAUDE.md` the line
-goes in once. The line is an index entry: Claude Code finds the skill
+goes in once. An occupied name gets no line. The line is an index entry: Claude Code finds the skill
 through the link, never through the line.
 
 **Between writers.** A writer never edits another writer's marked skill
@@ -2229,38 +2251,52 @@ or `"skill"`. With `"claude-md"` setup renders the `CLAUDE.md` block. With
 (`name`, a "Use when" description, `metadata.ship-kit: setup`). A
 `SKILL.md` must begin with `---`, so its stamp is the YAML comment
 `# ship-kit-managed: <stamp>` on line 2, inside the frontmatter, the way a
-shebang file's stamp is its second line (19.2); `body` hashes everything
-after that line. It also seeds `.agents/skills/working-with-ship-kit/rules.md` once from
+shebang file's stamp is its second line: the opening `---` is kept above
+the stamp exactly as a shebang is, and `body` hashes the whole file with
+only the stamp's own `body` value replaced, as `stampFile` does today
+(19.2). It also seeds `.agents/skills/working-with-ship-kit/rules.md` once from
 `templates/files/ship-kit-rules.md` as a user-owned file, written only
 when absent, like the hunt-list seeds. Second, a managed block holding the
 skill's index line in
 `CLAUDE.md` and `AGENTS.md` (`templates/blocks/process-pointer.md`).
 Third, the link, returned by `renderInstall` as an entry `{kind: "link",
 target: "../../.agents/skills/working-with-ship-kit", content: null}` that
-the caller creates with a symbolic link. The caller passes
-`repo.links`, a map from `.claude/skills/working-with-ship-kit` to `{target:
+the caller creates with a symbolic link (none when the two skill
+directories are one, above). The caller passes `repo.links`, a map from
+each of `.claude`, `.claude/skills`, `.agents`, `.agents/skills`,
+`.claude/skills/working-with-ship-kit` and `AGENTS.md` to `{target:
 <string>}` for a link, `{target: null}` for anything else at that path, or
-`null` when nothing is there; an occupied path under the rule above makes
-`renderInstall` throw `RenderFilesError` naming it, and setup reports it
-and writes nothing. A switch back to `"claude-md"` removes the `AGENTS.md`
-block and returns `removed: true` entries for the `SKILL.md` when its
-stamp is ours and for the link when its target is exactly ours; the caller
-deletes both and the emptied directory. Both templates' review line names
-this layout: a repository keeps its own review rules in a repository
-skill, `.agents/skills/<name>/SKILL.md`, linked from `.claude/skills/<name>`.
+`null` when nothing is there, and `repo.files` holds
+`.agents/skills/working-with-ship-kit/SKILL.md` and
+`.agents/skills/working-with-ship-kit/rules.md`. An occupied path under the
+rule above makes `renderInstall` throw `RenderFilesError` naming it, and
+setup reports it and writes nothing. When `AGENTS.md` is a link to
+`CLAUDE.md`, `renderInstall` returns no `AGENTS.md` entry in either mode,
+since the `CLAUDE.md` entry already writes that file. A switch back to
+`"claude-md"` removes the `AGENTS.md` block and returns `removed: true`
+entries for the `SKILL.md` when its stamp is ours and for the link when
+its target is exactly ours; `rules.md` and its directory stay, since they
+are the repository's, and a later switch to `"skill"` keeps that
+`rules.md`. Both templates' review line names this layout: the
+repository's own review gates go in
+`.agents/skills/reviewing-changes/rules.md` (rulings 36 and 38).
 
-Owner rulings, 2026-12-15, given after rulings 1 to 5 (18, 19 and the
-quoted part of 36 verbatim):
+Owner rulings, 2026-12-15, given after rulings 1 to 5 (the quoted words
+verbatim):
 
-17. Replacing rulings 3 and 8, as given to the drafter: repository process
-    rules live as real skills in the shared SKILL.md format at
+17. Replacing rulings 3 and 8: "go with the symlink approach, and make
+    sure the skill writing skill remembers to add the symlink". The
+    approach, as the owner was given it: repository process rules live as
+    real skills in the shared SKILL.md format at
     `.agents/skills/<name>/SKILL.md`, read natively by Codex, Gemini CLI,
     Cursor and Copilot, and `.claude/skills/<name>` is a symlink to that
     directory (Claude Code reads only `.claude/skills/`; the owner's local
     test showed a symlinked skill directory listed and followed, and a
     `CLAUDE.md` line pointing at `.agents/skills/` not followed). There is
     no `docs/process/` for these rules.
-18. "make sure the skill writing skill remembers to add the symlink"
+18. "make sure the skill writing skill remembers to add the symlink" (the
+    second half of ruling 17's words, kept as its own ruling because Task
+    13 and ruling 30 implement it)
 19. "we need flexibility to be able to have repo specific skills without
     them necessarily becoming part of shipkit"
 36. "yes, fold rules.md into the design": every ship-kit-written skill
@@ -2300,13 +2336,20 @@ Rulings on points the owner left open, one line each with its reason
     each one covering its topic as "also covers this topic: `<path>`".
     Reason: ruling 19; a fact copied from an unmanaged skill drifts with
     no owner.
-23. Occupied paths: when `.agents/skills/<name>` holds anything not
-    carrying the writer's own marker, or `.claude/skills/<name>` is a real
-    directory, a file or a link with any target but
-    `../../.agents/skills/<name>`, the writer writes neither the skill nor
-    the link for that name and reports the path and its content at the
-    stop. Reason: half a write shows Claude Code and other agents
-    different rules; ruling 16 settles such repositories by hand.
+23. Occupied paths: `.claude`, `.claude/skills`, `.agents` and
+    `.agents/skills` must each be absent or a real directory, except that
+    one of the two skill directories may be a link resolving to the other,
+    in which case a name is judged by its `SKILL.md` alone and no
+    per-skill link is made; any other link there occupies every name. Per
+    skill, `.agents/skills/<name>` is occupied by a `SKILL.md` without the
+    writer's own marker (a `rules.md` alone never occupies it), and
+    `.claude/skills/<name>` by a real directory, a file or a link with any
+    target but `../../.agents/skills/<name>`. An occupied name gets no
+    skill, no link and no index line; the writer reports the path and its
+    content at the stop. Reason: half a write shows Claude Code and other
+    agents different rules, and `ln -s` into a linked parent makes a
+    dangling or self-pointing link; ruling 16 settles such repositories by
+    hand.
 24. The link: relative target `../../.agents/skills/<name>`, made with
     `mkdir -p .claude/skills` and
     `ln -s ../../.agents/skills/<name> .claude/skills/<name>` from the
@@ -2315,9 +2358,15 @@ Rulings on points the owner left open, one line each with its reason
     `link .claude/skills/<name> -> ../../.agents/skills/<name>` with those
     commands and runs them only on approval (ruling 9); the stop says to
     stage it as `git add .claude/skills/<name>` with no trailing slash,
-    and gives one Windows line (allow symbolic links and set
-    `core.symlinks` true before cloning). No copy fallback. Reason: a
-    relative link resolves in every clone and worktree; a copy drifts.
+    runs `git check-ignore -q` on `.claude/skills/<name>` and
+    `.agents/skills/<name>/SKILL.md` and, when either is ignored, names
+    the un-ignore lines (`!.claude/skills/`, plus `!.claude/` and
+    `.claude/*` when `.claude/` itself is ignored), and gives one Windows
+    line (allow symbolic links and set `core.symlinks` true before
+    cloning). Setup's `.gitignore` block gains `!.claude/skills/` in
+    `"skill"` mode. No copy fallback. Reason: a relative link resolves in
+    every clone and worktree; an ignored link is never committed; a copy
+    drifts.
 25. `CLAUDE.md` and `AGENTS.md` are thin indexes: a description, then one
     line per repository skill
     (`` - `<name>`: <trigger> (`.agents/skills/<name>/SKILL.md`) ``) and
@@ -2343,10 +2392,15 @@ Rulings on points the owner left open, one line each with its reason
 28. `render.processDocs` takes `"claude-md"` (default) or `"skill"`;
     `"docs"` is removed with no migration. `"skill"` renders
     `.agents/skills/working-with-ship-kit/SKILL.md` as a managed file
-    whose stamp is the YAML comment on line 2 inside the frontmatter, its
-    link, and an index block in `CLAUDE.md` and `AGENTS.md`; the template
-    file names stay. Reason: the option is unreleased (no `ship-kit--v*`
-    tag holds it), and a `SKILL.md` must open with `---`.
+    whose stamp is the YAML comment on line 2 inside the frontmatter (the
+    opening `---` handled as a shebang is: whole-file hash with only the
+    stamp's own value replaced), its link, the `rules.md` seed, and an
+    index block in `CLAUDE.md` and `AGENTS.md`; when `AGENTS.md` is a link
+    to `CLAUDE.md` there is no `AGENTS.md` entry in either mode; a switch
+    back removes the `SKILL.md` and the link and leaves `rules.md` and its
+    directory. The template file names stay. Reason: the option is
+    unreleased (no `ship-kit--v*` tag holds it), a `SKILL.md` must open
+    with `---`, and `rules.md` is the repository's.
 29. The design-review documents bootstrapping writes (spec, research,
     `docs/standards/` with `TESTING.md`, the rulings or decisions file)
     stay in `docs/`. Reason: only process rules move (ruling 17).
@@ -2380,7 +2434,9 @@ Rulings on points the owner left open, one line each with its reason
     RED attempts under the pinned model before it is claimed.
 37. A rerun never edits `rules.md`: a rule in it that the template now
     contradicts, and a rule found elsewhere that belongs in it, are each a
-    question at the stop, and the user edits `rules.md`. Setup seeds
+    question at the stop, and the user edits `rules.md`. A rerun that
+    finds the marker but no `rules.md` creates it again with the rules it
+    found and lists them at the stop. Setup seeds
     `working-with-ship-kit/rules.md` once from
     `templates/files/ship-kit-rules.md` as a user-owned file. Reason:
     ruling 36 gives `rules.md` to the repository; a writer that edits it
@@ -2390,6 +2446,11 @@ Rulings on points the owner left open, one line each with its reason
     and a finding breaking one blocks. `bar.test.mjs` keeps reading the
     bar from `template.md`. Reason: the gates are repository rules (ruling
     36), and the bar must still name them so a reviewer applies them.
+39. The fixed `rules.md` line (ruling 36) appears only in marked skills.
+    An unmarked skill ship-kit writes still gets a `rules.md`, and its
+    `SKILL.md` carries only "Read `rules.md` beside this file before you
+    start: its rules add to this skill's." Reason: the fixed line's "never
+    in this file" is wrong for a skill the repository owns whole.
 
 ---
 
@@ -2495,8 +2556,10 @@ without a model (21.3). Verbs: `detect`, `plan`, `write`, `check`.
 A managed file's first line (second after a shebang, or after the
 opening `---` of a `SKILL.md`, 17.8) is
 `ship-kit-managed: {"template":"<name>","version":"<x.y.z>","sha":"<40 hex>","body":"<sha256>"}`
-in the file's comment syntax; `body` is the SHA-256 of everything after
-that line. A managed block is delimited by
+in the file's comment syntax; `body` is the SHA-256 of the whole file
+(the shebang or opening `---` included) with the stamp's own `body` value
+replaced by a fixed placeholder (`scripts/lib/stamp.mjs`, `stampFile`). A
+managed block is delimited by
 `ship-kit-managed-begin <stamp>` and `ship-kit-managed-end` lines, `body`
 covering the lines between. The config carries `shipKit.version` and
 `shipKit.sha` and no body hash, since it is user data.
@@ -3164,7 +3227,7 @@ rc tag, so this release takes whichever patch is free (17.7 ruling 7).
 | 12a | `render.processDocs` config key, `templates/blocks/process-pointer.md`, `templates/files/ship-kit-process.md`, `scripts/setup/render-files.mjs` with tests | new behaviour dark until switched on: only the non-default value changes what setup renders, and the default renders byte for byte what it renders without the key | M | 5 |
 | 12b | the setup questions of 19.3 step 4 in `skills/setup/SKILL.md` and its answers | needs release 2's setup skill and `scripts/setup/cli.mjs` merged; asks only, each part runs on a yes | M | after release 2 setup |
 | 13 | `writing-repository-skills` (17.8) with pressure test and fixture repository; `MAX_RUNS` raised from 38 to 40 with its test | additive; nothing names it until tasks 15 to 20 | L | 7 |
-| 14 | `render.processDocs` `"skill"` replaces `"docs"` (17.8 "Setup's option"): schema, `render-files.mjs`, the frontmatter stamp in `scripts/lib/stamp.mjs`, the three rule templates and the `rules.md` seed template, with tests | the new value is not the default and no released setup renders either value | M | 7 |
+| 14 | `render.processDocs` `"skill"` replaces `"docs"` (17.8 "Setup's option"): schema, `render-files.mjs`, the frontmatter stamp in `scripts/lib/stamp.mjs`, the three rule templates, the `rules.md` seed and the `.gitignore` variant, `parseFrontmatter` reading comments and a one-level map, with tests | the new value is not the default and no released setup renders either value | M | 7 |
 | 15 | `writing-review-rules` writes `reviewing-changes` (17.8); records re-run | tests pass at that commit; the skill is unreleased | L | 8 |
 | 16 | `writing-shipping-rules` writes `shipping-a-branch` (17.8); records re-run | as 15 | L | 8 |
 | 17 | `writing-cloud-agent-rules` writes `running-a-cloud-job` (17.8); records re-run | as 15 | L | 8 |
