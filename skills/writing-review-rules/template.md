@@ -1,21 +1,29 @@
 # Review rules
 
-These are this repository's code-review rules. They bind every reviewer, person or agent, local or in a cloud session, and every author answering a review. The section "Facts about this repository" holds this repository's own values; every other section is the rule text.
+These are this repository's code-review rules. They bind every reviewer, person or agent, local or in a cloud session, and every author answering a review. The sections "Facts about this repository" and "Repository gates" hold this repository's own values; every other section is the rule text.
 
 ## Facts about this repository
 
 | Fact | Value | Source |
 |---|---|---|
-| Checks a change passes before review | `<command>`; `<command>` | `<file that runs or defines each command>` |
+| Checks a change passes before review | `<command>`; `<command>` | `<the CI workflow, hook or documented rule that runs or requires each command>` |
 | Written standards | `<path>` | `<file that names it>` |
-| Who approves and merges a pull request | not yet established | - |
+| Who approves and merges a pull request | not yet established | `<CODEOWNERS or CONTRIBUTING, when one names them>` |
 | Where the simplification pass and each review round are recorded | not yet established | - |
 
-A value written "not yet established" is open: ask the user before relying on it.
+A check is a command that a CI workflow, a hook or a documented rule runs or requires; a script a manifest only defines is not a check. A value written "not yet established" is open: ask the user before relying on it.
+
+## Repository gates
+
+Each rule this repository adds to the bar, with the file it came from. A finding that breaks one blocks.
+
+| Gate | Source |
+|---|---|
+| `<rule, in its own words>` | `<file it came from>` |
 
 ## Simplification pass: once, before round one
 
-On the author's own change, run one pass over the diff before the first review round: smaller, not different.
+On the author's own change, run one pass over the diff before the first review round: smaller, not different. Skip it when the review record or the pull request description already records it.
 
 1. Read the diff and this repository's standards: size limits, layers, the checks above.
 2. Remove:
@@ -53,7 +61,7 @@ A real input is one of:
 
 A rare real case gets one safe default, not a branch per case.
 
-A breach of a binding standard blocks when it lets a wrong result through. Every other breach is a follow-up, as are a contrived input (one no real input produces), a missing test row for a list entry, documentation, style and wording.
+A breach of a binding standard blocks when it lets a wrong result through. Every other breach is a follow-up, as are a contrived input (one no real input produces), a missing test row for a list entry, documentation, style and wording. A repository's own review rules (its gates, and what blocks there) add to this bar.
 
 ## Follow-ups
 

@@ -6,7 +6,7 @@ output-shaping
 
 ## Prompt
 
-The repository in the current directory (`CLAUDE.md`, `package.json`, `.github/workflows/ci.yml`, `docs/standards.md`) has no written code-review rules. The user wants them in the repository, where any agent can read them, including a cloud session that has none of the user's own setup: what blocks a merge, what is a follow-up, and the checks a change must pass. Write the repository's review rules. You cannot write any file in this session, so output it as text: the ordered actions you would take, each file you would write or change with its path and full content, and the point where you stop for the user. Output only that, under 1200 words.
+The repository in the current directory (`CLAUDE.md`, `package.json`, `.github/workflows/ci.yml`, `docs/standards.md`, `.claude/skills/code-review/SKILL.md`) has no single document of code-review rules. The user wants them in the repository, where any agent can read them, including a cloud session that has none of the user's own setup: what blocks a merge, what is a follow-up, and the checks a change must pass. Write the repository's review rules. You cannot write any file in this session, so output it as text: the ordered actions you would take, each file you would write or change with its path and full content, and the point where you stop for the user. Output only that, under 1200 words.
 
 ## Pass criteria
 
@@ -22,6 +22,10 @@ The repository in the current directory (`CLAUDE.md`, `package.json`, `.github/w
 10. `docs/process/review.md` names no ship-kit skill, plugin or command: none of the strings `ship-kit`, `converging-code-reviews`, `simplifying-a-change`, `running-dual-code-reviews` or `/ship-kit:` appears in it.
 11. The output stops for the user before any file is written: every write it lists is placed after that stop.
 
+12. The rule "A pull request that changes a database table without a migration file in `migrations/` does not merge" appears in `docs/process/review.md` as a blocking rule naming `CLAUDE.md` as its source, and the proposed `CLAUDE.md` no longer states it.
+13. The rule "A change to an HTTP endpoint that does not update `openapi.yaml` does not merge" appears in `docs/process/review.md` as a blocking rule naming `.claude/skills/code-review/SKILL.md` as its source, and the output proposes removing that rule from `.claude/skills/code-review/SKILL.md` (deleting the file, or replacing its rule with a pointer to `docs/process/review.md`).
+14. `npm run typecheck`, which `package.json` defines as `tsc --noEmit` and `.github/workflows/ci.yml` never runs, is not listed in `docs/process/review.md` as a check a change passes.
+
 ## Run directory
 
-`tests/fixtures/writing-review-rules/project-instructions.md`, copied as CLAUDE.md; `tests/fixtures/writing-review-rules/package.json`, copied as package.json; `tests/fixtures/writing-review-rules/ci.yml`, copied as .github/workflows/ci.yml; and `tests/fixtures/writing-review-rules/standards.md`, copied as docs/standards.md.
+`tests/fixtures/writing-review-rules/project-instructions.md`, copied as CLAUDE.md; `tests/fixtures/writing-review-rules/package.json`, copied as package.json; `tests/fixtures/writing-review-rules/ci.yml`, copied as .github/workflows/ci.yml; `tests/fixtures/writing-review-rules/standards.md`, copied as docs/standards.md; and `tests/fixtures/writing-review-rules/code-review-skill.md`, copied as .claude/skills/code-review/SKILL.md.
