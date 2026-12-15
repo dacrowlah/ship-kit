@@ -23,7 +23,7 @@ For each item record its gist, whether it is current (checked against today's co
 
 Give one row per item, with its destination from `placement.md` and the exact text to carry. A ruling carries its author, date and words verbatim. A stale or already covered item is deleted. A credential's row names where the secret lives (the secret store, the CI secret name) and flags the plaintext copy for rotation.
 
-Draft each file step 4 will write, with its path and full content, and each link with its action line.
+Draft each file step 4 will write, with its path and full content, and each link `writing-repository-skills` section 3 makes, with its action line.
 
 ## 3. Stop for approval
 
@@ -31,7 +31,7 @@ Show the table, drafts, links, stale items, rotations, and `writing-repository-s
 
 ## 4. After approval, move
 
-1. Write the approved `docs/` files and repository skills, make each skill's link, and add their index lines. Commit, push or open a pull request only as the repository's `agents.commitAndPush` setting (`.ship-kit/config.json`) allows; with no ship-kit config, the user commits.
+1. Write the approved `docs/` files and repository skills, and link and index each skill as `writing-repository-skills` sections 3 and 4 say. Commit, push or open a pull request only as the repository's `agents.commitAndPush` setting (`.ship-kit/config.json`) allows; with no ship-kit config, the user commits.
 2. Edit the user's global instructions locally for each cross-project rule.
 3. Once the repository files are in place, reduce memory: delete each absorbed item and rewrite the index so every line points to a kept item.
 4. Delete on the user's explicit yes; keep no backup copy.
@@ -49,7 +49,7 @@ After approval (step 4):
   2. write .agents/skills/<name>/SKILL.md
      <full content>
   3. link .claude/skills/<name> -> ../../.agents/skills/<name>
-     <the commands, or: link exists, kept>
+     <the commands; or: link exists, kept; or: the skill directories are one, no per-skill link>
   4. index lines in CLAUDE.md and AGENTS.md
   5. delete <memory item>
   6. rewrite <index>

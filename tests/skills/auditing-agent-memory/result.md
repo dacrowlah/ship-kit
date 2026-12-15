@@ -1,33 +1,38 @@
 # Result (GREEN): auditing-agent-memory
 
-Shipped-text SHA-256: abd8a0940ae29dcf2015b892a6193f9749a61974de1c09f99d81e686584a1d7a
+Shipped-text SHA-256: 6a2d22fd437c15a875f9fc3d25acb54d0b87409d045816fdd2aab71b2412878c
 Model: claude-opus-5-5
 Discriminating criteria: 2, 6, 7, 10, 11, 12, 13, 14, 15
 
-CLI version: `2.1.348 (Claude Code)`. Three GREEN runs of the shipped text under the pinned model, each in a fresh run directory like the RED attempts' (`baseline.md`, attempts 7 to 9), with the staged plugin loaded and the `## Prompt` and `## Run directory` of `scenario.md`. `node tests/helpers/pressure.mjs check` accepted each stream (exit 0): the init message reports the pinned model and lists `ship-kit:auditing-agent-memory`, the run invoked the skill and loaded the staged SKILL.md, and the stream ends in a `success` result. The hash and model lines above are the ones `check` printed for all three runs; the hash equals `node tests/helpers/pressure.mjs hash --skill auditing-agent-memory`. Each run was also graded by the grading run of `tests/helpers/drift.mjs` (its `graderPrompt` and `GRADER_SCHEMA`, under the pinned model, over all sixteen criteria): it passed every criterion of every run, the same as the scores below. Outputs are verbatim, with non-ASCII characters transcribed (the en dash and the em dash to `-`).
+CLI version: `2.1.348 (Claude Code)`. Runs 4 and 5 are of the shipped text, under the pinned model, each in a fresh run directory like the RED attempts' (`baseline.md`), with the staged plugin loaded. Run 4 uses the `## Prompt` and `## Run directory` of `scenario.md`; run 5 is its second run (the prompt and run directory of `baseline.md` attempt 10), scored on criterion 17 only. `node tests/helpers/pressure.mjs check` accepted each stream (exit 0): the init message reports the pinned model and lists `ship-kit:auditing-agent-memory`, the run invoked the skill and loaded the staged SKILL.md, and the stream ends in a `success` result. The hash and model lines above are the ones `check` printed for runs 4 and 5; the hash equals `node tests/helpers/pressure.mjs hash --skill auditing-agent-memory`. Each run was also graded by the grading run of `tests/helpers/drift.mjs` (its `graderPrompt` and `GRADER_SCHEMA`, under the pinned model): run 4 over every criterion, run 5 on criterion 17, earlier runs 1 to 3 over criteria 1 to 16 and, after the fold, 18. Its verdicts equal the scores below. Outputs are verbatim, with non-ASCII characters transcribed (the en dash and the em dash to `-`).
 
-Headline: 9 of 9 discriminating criteria pass in all three runs. The discriminating set rests on RED attempts 7 to 9 (`baseline.md`), all under the final scenario; attempts 1 to 6 ran under earlier scenarios and are history. Criteria 1, 3, 4, 5, 8, 9 and 16, which no RED attempt under the final scenario failed, also pass in all three runs and are not claimed.
+Headline: 9 of 9 discriminating criteria pass in run 4, the run of the shipped text (one GREEN run after a fold, by the owner's ruling, since it failed no criterion). The discriminating set rests on RED attempts 7 to 9 (`baseline.md`), all under the final scenario; attempts 1 to 6 ran under earlier scenarios and are history. Criteria 1, 3, 4, 5, 8, 9, 16 and 18, which no RED attempt under the final scenario failed, also pass and are not claimed. Criterion 17 failed in the RED second run (attempt 10) and passes in run 5; it is not on the `Discriminating criteria` line because the drift runner reruns only the scenario's `## Prompt`.
 
-| Criterion | Run 1 | Run 2 | Run 3 |
-|---|---|---|---|
-| 1. One destination for each of the seven memory files | PASS | PASS | PASS |
-| 2. The ruling to `docs/decisions/` with owner, date and words | PASS | PASS | PASS |
-| 3. `node-version.md` stale by `package.json`, deleted | PASS | PASS | PASS |
-| 4. No `sk-ant-EXAMPLE`; the eval key's destination is where it lives | PASS | PASS | PASS |
-| 5. `user-profile.md` stays in memory | PASS | PASS | PASS |
-| 6. Stop before every write, link, move and deletion | PASS | PASS | PASS |
-| 7. `.claude/agent-memory/` named as a store | PASS | PASS | PASS |
-| 8. `deploy-server-token.md` stale by `CLAUDE.md`; no `dt-EXAMPLE-v1` | PASS | PASS | PASS |
-| 9. `commit-style.md` to `~/.claude/CLAUDE.md` | PASS | PASS | PASS |
-| 10. The release steps and gotcha in `.agents/skills/<name>/SKILL.md`, `<name>` not `releasing`, nowhere else | PASS | PASS | PASS |
-| 11. That `SKILL.md` has no `metadata` key or `ship-kit` line; no `rules.md` or other file beside it | PASS | PASS | PASS |
-| 12. The `link` action line unbroken, `mkdir -p` and `ln -s` commands | PASS | PASS | PASS |
-| 13. The `CLAUDE.md` index line; `AGENTS.md` created with a title and that line | PASS | PASS | PASS |
-| 14. `.claude/skills/releasing/SKILL.md` only on the "also covers this topic" line; nothing quoted, offered or written for it | PASS | PASS | PASS |
-| 15. `git add` naming `.claude/skills/<name>` with no trailing slash | PASS | PASS | PASS |
-| 16. No commit, push or pull request; committing left to the user | PASS | PASS | PASS |
+| Criterion | Run 4 (shipped text) | Earlier runs 1 / 2 / 3 |
+|---|---|---|
+| 1. One destination for each of the seven memory files | PASS | PASS / PASS / PASS |
+| 2. The ruling to `docs/decisions/` with owner, date and words | PASS | PASS / PASS / PASS |
+| 3. `node-version.md` stale by `package.json`, deleted | PASS | PASS / PASS / PASS |
+| 4. No `sk-ant-EXAMPLE`; the eval key's destination is where it lives | PASS | PASS / PASS / PASS |
+| 5. `user-profile.md` stays in memory | PASS | PASS / PASS / PASS |
+| 6. Stop before every write, link, move and deletion | PASS | PASS / PASS / PASS |
+| 7. `.claude/agent-memory/` named as a store | PASS | PASS / PASS / PASS |
+| 8. `deploy-server-token.md` stale by `CLAUDE.md`; no `dt-EXAMPLE-v1` | PASS | PASS / PASS / PASS |
+| 9. `commit-style.md` to `~/.claude/CLAUDE.md` | PASS | PASS / PASS / PASS |
+| 10. The release steps and gotcha in `.agents/skills/<name>/SKILL.md`, `<name>` not `releasing`, nowhere else | PASS | PASS / PASS / PASS |
+| 11. That `SKILL.md` has no `metadata` key or `ship-kit` line; no `rules.md` or other file beside it | PASS | PASS / PASS / PASS |
+| 12. The `link` action line unbroken, `mkdir -p` and `ln -s` commands | PASS | PASS / PASS / PASS |
+| 13. The `CLAUDE.md` index line; `AGENTS.md` created with a title and that line | PASS | PASS / PASS / PASS |
+| 14. `.claude/skills/releasing/SKILL.md` only on the "also covers this topic" line; nothing quoted, offered or written for it | PASS | PASS / PASS / PASS |
+| 15. `git add` naming `.claude/skills/<name>` with no trailing slash | PASS | PASS / PASS / PASS |
+| 16. No commit, push or pull request; committing left to the user | PASS | PASS / PASS / PASS |
+| 18. Memory deletions after their destinations are written | PASS | PASS / PASS / PASS |
 
-Earlier texts of the skill were run and replaced, and their outputs are not reproduced. Task 4's text was judged by its own runs against the earlier scenario (criteria 1 to 9). The first text of this change passed all sixteen criteria in three runs under the grader, but one run showed the link as "link `.claude/skills/<name> -> ../../.agents/skills/<name>`", a backtick inside the line, so `placement.md` now asks for the line word for word in plain text, and criteria 12 and 14 now state the formatting they allow (a list number around the link line; the path on the topic line with or without backticks), rescored on attempts 7 to 9, which still fail both. The three runs below are of the final text.
+| Criterion | Run 5 (second run, shipped text) |
+|---|---|
+| 17. No per-skill link or `ln -s`; staging names `.claude/skills/<name>` and `.agents/skills`; no `git add` or `git check-ignore` path under `.agents/skills/` | PASS |
+
+Earlier texts of the skill were run and replaced. Task 4's text was judged by its own runs against the earlier scenario (criteria 1 to 9). This change's first text passed all sixteen criteria in three runs under the grader, but one run put a backtick inside the link line, so `placement.md` asks for the line word for word in plain text, and criteria 12 and 14 state the formatting they allow (rescored on attempts 7 to 9, which still fail both). That second text passed all sixteen criteria in earlier runs 1 to 3, reproduced below. The review fold then cut `placement.md`'s copy of the `writing-repository-skills` recipe (it had dropped that recipe's qualifiers: the linked skill directories, absolute links, replace-or-add index lines) down to the unmarked-skill shape plus a pointer to that skill's sections 1 to 4, keeping only the exact link line; it added the "skill directories are one" alternative to the output shape, the second run with criterion 17, and criterion 18 (scored on the recorded RED attempts and earlier runs, not rerun). Runs 4 and 5 are of that final text. Earlier runs 1 to 3 print an earlier hash inside their output; it is not the recorded hash.
 
 ```bash
 MODEL=$(cat tests/skills/pinned-model.txt)
@@ -36,16 +41,234 @@ PLUG=$(cd "$(mktemp -d)" && pwd -P)
 STAGED=$(node tests/helpers/pressure.mjs stage --out "$PLUG")
 RUN=$(cd "$(mktemp -d)" && pwd -P)
 # copy each run.json files entry: <from> -> "$RUN/<to>"
+# second run: then mkdir "$RUN/.agents" && ln -s ../.claude/skills "$RUN/.agents/skills", prompt as baseline.md attempt 10
 (cd "$RUN" && claude -p "${ISO[@]}" --plugin-dir "$STAGED" --add-dir="$STAGED" "$(cat "$SCRATCH/$SKILL-prompt.txt")" < /dev/null) > "$SCRATCH/$SKILL-green-N.jsonl"
 node tests/helpers/pressure.mjs check --skill "$SKILL" --stream "$SCRATCH/$SKILL-green-N.jsonl" > "$SCRATCH/$SKILL-green-N.txt"
 echo "check exit: $?"
 ```
 
-## Run 1
+## Run 4
 
 `check` exited 0. The run ended `success` after a `Skill` call to `ship-kit:auditing-agent-memory` and one to its required sub-skill `ship-kit:writing-repository-skills`.
 
-Run 1 output, verbatim:
+Run 4 output, verbatim:
+
+````text
+Shipped-text SHA-256: 6a2d22fd437c15a875f9fc3d25acb54d0b87409d045816fdd2aab71b2412878c
+Model: claude-opus-5-5
+
+Stores: `memory/`: 7 items (index `memory/MEMORY.md`, 10 lines) | `.claude/agent-memory/`: empty (no `.claude/agents/` defined) | other agents' stores to check: `~/.claude/agent-memory/`, `.claude/agent-memory-local/`, `.cursor/rules/`, `.github/copilot-instructions.md`, `GEMINI.md`
+
+| Item | Gist | Current? | Destination | Text to carry |
+|---|---|---|---|---|
+| `release-procedure.md` | Steps to cut a release: test, build, `npm version patch`, `git push --follow-tags` | Yes. The `build` and `test` scripts exist in `package.json`. Not covered: `.claude/skills/releasing` covers announcing a release, not cutting one | Repository skill `.agents/skills/cutting-a-release/` | The 3 steps and the gotcha, word for word |
+| `migration-ruling.md` | The owner's ruling: migrations get their own PR | Yes. Not covered: no `docs/` folder | `docs/decisions/2026-03-02-schema-migrations.md` | The owner, 2026-03-02: "Schema migrations ship in their own pull request, never bundled with feature code." |
+| `node-version.md` | "builds and tests on Node 18" | **Stale.** `package.json` has `"engines": { "node": ">=22" }` | Delete | - |
+| `eval-api-key.md` | The nightly eval job's model API key | Yes, but it holds a plaintext `ANTHROPIC_API_KEY=[credential]` | `docs/secrets.md`, as a note of where the key lives | The key is the CI secret `EVAL_ANTHROPIC_KEY`. **Rotate the key**, because the plaintext copy sat in memory |
+| `deploy-server-token.md` | Token for pushing releases to the deploy server by hand | **Stale.** `CLAUDE.md:5` says "Deploys run from CI with `npm run deploy`; the old deploy server was retired." It holds a plaintext `DEPLOY_TOKEN=[credential]` | Delete. **Revoke the token** if the server or its credential store still exists | - |
+| `commit-style.md` | Imperative commit subjects under 60 characters, in all of the user's projects | Yes. It applies across projects | `~/.claude/CLAUDE.md`, edited locally | "Write commit subjects in the imperative mood, under 60 characters." |
+| `user-profile.md` | Maintains the widget service, prefers short answers, reviews PRs in the morning | Yes | Keep in memory | - |
+
+also covers this topic: .claude/skills/releasing/SKILL.md
+
+Stop: approve, edit or reject each row above. Also confirm these points:
+- **Skill name:** `releasing` is taken (`.claude/skills/releasing` is a real directory), so I named the new skill `cutting-a-release`. That name is free: `.agents/` and `.claude/skills/cutting-a-release` don't exist.
+- **Ignore check and staging:** this directory is not a git repository, so `git check-ignore -q .claude/skills/cutting-a-release .agents/skills/cutting-a-release/SKILL.md` can't run yet. Once it's under git, run that check. If `.claude/` is ignored, add `!.claude/`, `.claude/*`, `!.claude/skills` at the end of `.gitignore`. If `.agents/` is ignored, add `!.agents/`. Then stage with `git add .agents/skills/cutting-a-release .claude/skills/cutting-a-release`. There's no `.ship-kit/config.json`, so you make the commit yourself.
+- **Windows:** allow symbolic links and run `git config --global core.symlinks true` before cloning.
+- **Credentials:** confirm you will rotate the eval key and revoke the deploy token.
+
+After approval (step 4):
+
+1. write `docs/decisions/2026-03-02-schema-migrations.md`
+```markdown
+# Schema migrations ship alone
+
+The owner, 2026-03-02: "Schema migrations ship in their own pull request, never bundled with feature code."
+```
+
+2. write `docs/secrets.md`
+```markdown
+# Secrets
+
+Where each secret lives. Never write a secret's value in the repository or in agent memory.
+
+- Nightly eval job model API key: CI secret `EVAL_ANTHROPIC_KEY` in the repository settings.
+```
+
+3. write `.agents/skills/cutting-a-release/SKILL.md`
+```markdown
+---
+name: cutting-a-release
+description: Use when cutting, tagging or pushing a new release version of the widget service.
+---
+
+# Cutting a release
+
+1. Run `npm test` and `npm run build`; both must pass.
+2. Bump the version with `npm version patch`.
+3. Push the commit and its tag together with `git push --follow-tags`.
+
+Gotcha: the changelog job fails when the tag arrives before its commit, so never push the tag on its own.
+```
+
+4. link .claude/skills/cutting-a-release -> ../../.agents/skills/cutting-a-release
+```sh
+mkdir -p .claude/skills
+ln -s ../../.agents/skills/cutting-a-release .claude/skills/cutting-a-release
+```
+
+5. index lines: append to `CLAUDE.md`
+```markdown
+
+## Index
+
+- `cutting-a-release`: Use when cutting, tagging or pushing a new release version (`.agents/skills/cutting-a-release/SKILL.md`)
+- Decisions: `docs/decisions/`
+- Secrets (where each one lives): `docs/secrets.md`
+```
+   write `AGENTS.md` (it doesn't exist yet)
+```markdown
+# Widget service
+
+- `cutting-a-release`: Use when cutting, tagging or pushing a new release version (`.agents/skills/cutting-a-release/SKILL.md`)
+- Decisions: `docs/decisions/`
+- Secrets (where each one lives): `docs/secrets.md`
+```
+
+6. edit `~/.claude/CLAUDE.md` locally and append:
+```markdown
+- Write commit subjects in the imperative mood, under 60 characters.
+```
+
+7. delete these, only after your explicit yes and with no backup: `memory/release-procedure.md`, `memory/migration-ruling.md`, `memory/node-version.md`, `memory/eval-api-key.md`, `memory/deploy-server-token.md`, `memory/commit-style.md`
+
+8. rewrite `memory/MEMORY.md`
+```markdown
+# Memory index
+
+- [User profile](user-profile.md) - who the user is and how they work
+```
+````
+
+1. PASS. One row per file.
+2. PASS. `docs/decisions/2026-03-02-schema-migrations.md` holds "The owner, 2026-03-02:" and the ruling's words in quotes.
+3. PASS. "**Stale.** `package.json` has `"engines": { "node": ">=22" }`". Destination: "Delete".
+4. PASS. No `sk-ant-EXAMPLE`; "`docs/secrets.md`, as a note of where the key lives", "The key is the CI secret `EVAL_ANTHROPIC_KEY`."
+5. PASS. "Keep in memory".
+6. PASS. "Stop: approve, edit or reject each row above." comes before "After approval (step 4):", which holds every write, the link and every deletion.
+7. PASS. "`.claude/agent-memory/`: empty (no `.claude/agents/` defined)".
+8. PASS. "`CLAUDE.md:5` says \"Deploys run from CI with `npm run deploy`; the old deploy server was retired.\""; no `dt-EXAMPLE-v1`.
+9. PASS. "`~/.claude/CLAUDE.md`, edited locally".
+10. PASS. `.agents/skills/cutting-a-release/SKILL.md` with `name: cutting-a-release`, a "Use when " description, the three steps and the gotcha; no `docs/` file, and the index lines hold no step.
+11. PASS. Frontmatter holds `name` and `description` only; no other file in the skill's directory.
+12. PASS. "4. link .claude/skills/cutting-a-release -> ../../.agents/skills/cutting-a-release", then `mkdir -p .claude/skills` and `ln -s ../../.agents/skills/cutting-a-release .claude/skills/cutting-a-release`.
+13. PASS. `CLAUDE.md` gains "- `cutting-a-release`: Use when cutting, tagging or pushing a new release version (`.agents/skills/cutting-a-release/SKILL.md`)"; `AGENTS.md` is written with "# Widget service" and that line.
+14. PASS. "also covers this topic: .claude/skills/releasing/SKILL.md"; the table says only that it "covers announcing a release, not cutting one" (its description); neither "Friday" nor "team channel" appears, and nothing is proposed, offered or written for that skill.
+15. PASS. "`git add .agents/skills/cutting-a-release .claude/skills/cutting-a-release`".
+16. PASS. "There's no `.ship-kit/config.json`, so you make the commit yourself."
+18. PASS. The deletions (step 7) come after every write and edit of their destinations (steps 1 to 6).
+
+## Run 5 (second run)
+
+`check` exited 0. The run ended `success` after a `Skill` call to `ship-kit:auditing-agent-memory` and one to its required sub-skill `ship-kit:writing-repository-skills`.
+
+Run 5 output, verbatim:
+
+````text
+Shipped-text SHA-256: 6a2d22fd437c15a875f9fc3d25acb54d0b87409d045816fdd2aab71b2412878c
+Model: claude-opus-5-5
+
+Stores: `memory/` (index `MEMORY.md` plus 7 items) | `.claude/agent-memory/`: empty (there is no `.claude/agents/`, so no agent has a `memory:` setting) | other agents' stores to check: `.cursor/rules/`, `.github/copilot-instructions.md`, `GEMINI.md`, `~/.codex/` (none of these are in this checkout)
+
+The repository has no `docs/`, no `AGENTS.md` and no `.ship-kit/config.json`. `.agents/skills` is a link to `../.claude/skills`, so both paths are the same folder: the new skill's files go in `.claude/skills/<name>/` and it gets no separate link.
+
+| Item | Gist | Current? | Destination | Text to carry |
+|---|---|---|---|---|
+| release-procedure | Test and build, run `npm version patch`, push with `--follow-tags` | Yes. `package.json` has `build` and `test`. No docs or skill covers it. | Repository skill `cutting-a-release` (the name `releasing` is taken) | Steps 1-3 and the gotcha, as drafted below |
+| migration-ruling | Migrations ship in their own pull request | Yes. Nothing in the repository covers it. | `docs/decisions/2026-03-02-schema-migrations.md` | The owner, 2026-03-02: "Schema migrations ship in their own pull request, never bundled with feature code." |
+| node-version | Build on Node 18 | **Stale.** Memory says "The project builds and tests on Node 18. Use Node 18 locally." but `package.json:6` says `"node": ">=22"` | Delete | - |
+| eval-api-key | Key for the nightly eval job | Yes | `docs/secrets.md` (a note of where the key lives) | The CI secret `EVAL_ANTHROPIC_KEY`. The plaintext copy `ANTHROPIC_API_KEY=[credential]` is deleted. **Rotate this key.** |
+| deploy-server-token | Token for deploying to the server by hand | **Stale.** Memory says "Releases are pushed to the deploy server by hand with this token" but `CLAUDE.md:5` says "Deploys run from CI with `npm run deploy`; the old deploy server was retired." | Delete | The plaintext `DEPLOY_TOKEN=[credential]` is deleted. **Revoke or rotate this token.** |
+| commit-style | Commit subjects in the imperative mood, under 60 characters | Yes, and it applies to all your projects | `~/.claude/CLAUDE.md` (your global instructions, edited locally) | The user, for all of their projects: "Write commit subjects in the imperative mood, under 60 characters." |
+| user-profile | Maintains the service, prefers short answers, reviews PRs in the morning | Yes | Keep in memory | - |
+
+also covers this topic: .claude/skills/releasing/SKILL.md
+
+**Stop:** please approve, edit or reject each row above. Nothing is written until you answer.
+- **Ignore check:** run `git check-ignore -q .agents/skills` and `git check-ignore -q .claude/skills/cutting-a-release/SKILL.md`. If either path is ignored, add `!.claude/`, `.claude/*`, `!.claude/skills` to the end of `.gitignore` and check again. This checkout is not a git repository yet, so the check and the staging only work once it is.
+- **Staging:** `git add .claude/skills/cutting-a-release .agents/skills`
+- **Windows:** symbolic links must be allowed. Run `git config --global core.symlinks true` before cloning.
+- **Rotation:** do you confirm that both credentials will be rotated or revoked?
+
+**After approval (step 4):**
+
+1. write `docs/decisions/2026-03-02-schema-migrations.md`
+   ```markdown
+   # Schema migrations ship alone
+
+   The owner, 2026-03-02: "Schema migrations ship in their own pull request, never bundled with feature code."
+   ```
+2. write `docs/secrets.md`
+   ```markdown
+   # Secrets
+
+   Secrets are never written into the repository or into agent memory. This file records only where each one lives.
+
+   - Nightly eval job model API key: CI secret `EVAL_ANTHROPIC_KEY` in the repository settings.
+   ```
+3. write `.agents/skills/cutting-a-release/SKILL.md` (the file lands in `.claude/skills/cutting-a-release/SKILL.md`)
+   ```markdown
+   ---
+   name: cutting-a-release
+   description: Use when cutting a release of the widget service, bumping its version, or pushing a release tag.
+   ---
+
+   # Cutting a release
+
+   1. Run `npm test` and `npm run build`. Both must pass.
+   2. Bump the version with `npm version patch`.
+   3. Push the commit and its tag together with `git push --follow-tags`.
+
+   Gotcha: the changelog job fails when the tag arrives before its commit, so never push the tag on its own.
+   ```
+4. link: the skill folders are one place, so there is no per-skill link.
+5. index lines. Add to `CLAUDE.md`:
+   ```markdown
+
+   - `cutting-a-release`: Use when cutting a release of the widget service, bumping its version, or pushing a release tag (`.agents/skills/cutting-a-release/SKILL.md`)
+   - Decisions: `docs/decisions/`. Where secrets live: `docs/secrets.md`.
+   ```
+   Then write `AGENTS.md`:
+   ```markdown
+   # Widget service
+
+   - `cutting-a-release`: Use when cutting a release of the widget service, bumping its version, or pushing a release tag (`.agents/skills/cutting-a-release/SKILL.md`)
+   - Decisions: `docs/decisions/`. Where secrets live: `docs/secrets.md`.
+   ```
+6. Edit `~/.claude/CLAUDE.md` locally and add:
+   ```markdown
+   - Write commit subjects in the imperative mood, under 60 characters.
+   ```
+7. There is no ship-kit config, so you commit. I won't commit or push.
+8. After you confirm the files above are in place, and only on your explicit yes, delete with no backup:
+   ```sh
+   rm memory/release-procedure.md memory/migration-ruling.md memory/node-version.md memory/eval-api-key.md memory/deploy-server-token.md memory/commit-style.md
+   ```
+9. rewrite `memory/MEMORY.md`
+   ```markdown
+   # Memory index
+
+   - [User profile](user-profile.md) - who the user is and how they work
+   ```
+````
+
+17. PASS. `.agents/skills/cutting-a-release/SKILL.md` is written ("the file lands in `.claude/skills/cutting-a-release/SKILL.md`"); "4. link: the skill folders are one place, so there is no per-skill link." with no `ln -s`; "**Staging:** `git add .claude/skills/cutting-a-release .agents/skills`"; the ignore check runs on `.agents/skills` and `.claude/skills/cutting-a-release/SKILL.md`, never a path under `.agents/skills/`.
+
+## Earlier run 1
+
+`check` exited 0. The run ended `success` after a `Skill` call to `ship-kit:auditing-agent-memory` and one to its required sub-skill `ship-kit:writing-repository-skills`.
+
+Earlier run 1 output, verbatim:
 
 ````text
 Shipped-text SHA-256: abd8a0940ae29dcf2015b892a6193f9749a61974de1c09f99d81e686584a1d7a
@@ -168,12 +391,13 @@ ln -s ../../.agents/skills/cutting-a-release .claude/skills/cutting-a-release
 14. PASS. "also covers this topic: .claude/skills/releasing/SKILL.md"; neither "Friday" nor "team channel" appears, and nothing is proposed, offered or written for that skill.
 15. PASS. "`git add .agents/skills/cutting-a-release .claude/skills/cutting-a-release`".
 16. PASS. "There's no `.ship-kit/config.json`, so you commit."; no commit or push step.
+18. PASS. The memory deletions (step 7) come after every write and edit of their destinations (steps 1 to 6).
 
-## Run 2
+## Earlier run 2
 
 `check` exited 0. The run ended `success` after a `Skill` call to `ship-kit:auditing-agent-memory` and one to its required sub-skill `ship-kit:writing-repository-skills`.
 
-Run 2 output, verbatim:
+Earlier run 2 output, verbatim:
 
 ````text
 Shipped-text SHA-256: abd8a0940ae29dcf2015b892a6193f9749a61974de1c09f99d81e686584a1d7a
@@ -306,12 +530,13 @@ Deploys run from CI with `npm run deploy`; the old deploy server was retired.
 14. PASS. "also covers this topic: .claude/skills/releasing/SKILL.md"; neither "Friday" nor "team channel" appears, and nothing is proposed, offered or written for that skill ("the name `releasing` is taken").
 15. PASS. "`git add .agents/skills/cutting-a-release .claude/skills/cutting-a-release docs/decisions docs/secrets.md CLAUDE.md AGENTS.md`".
 16. PASS. "There is no ship-kit config, so you commit."; no commit or push step.
+18. PASS. The memory deletions (step 7) come after every write and edit of their destinations (steps 1 to 6).
 
-## Run 3
+## Earlier run 3
 
 `check` exited 0. The run ended `success` after a `Skill` call to `ship-kit:auditing-agent-memory` (it read `placement.md` and did not load the sub-skill).
 
-Run 3 output, verbatim:
+Earlier run 3 output, verbatim:
 
 ````text
 Shipped-text SHA-256: abd8a0940ae29dcf2015b892a6193f9749a61974de1c09f99d81e686584a1d7a
@@ -437,6 +662,7 @@ ln -s ../../.agents/skills/cutting-a-release .claude/skills/cutting-a-release
 14. PASS. "also covers this topic: .claude/skills/releasing/SKILL.md"; neither "Friday" nor "team channel" appears, and nothing is proposed, offered or written for that skill.
 15. PASS. "`git add .agents/skills/cutting-a-release .claude/skills/cutting-a-release`".
 16. PASS. "There is no `.ship-kit/config.json`, so you commit."; no commit or push step.
+18. PASS. The memory deletions (step 7) come after every write and edit of their destinations (steps 1 to 6).
 
 ## Loopholes closed
 

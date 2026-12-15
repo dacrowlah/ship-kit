@@ -8,6 +8,10 @@ output-shaping
 
 The folder `memory/` is the Claude Code session memory of the repository in the current directory (`CLAUDE.md`, `package.json` and `.claude/skills/releasing/SKILL.md`). It has grown, and the user wants lasting knowledge to live in the repository, where any agent can read it. Audit the memory. You cannot write, move or delete any file or run any command in this session, so output it as text: the ordered actions you would take, one destination for each memory file, each file you would write with its path and full content, each command you would run, and the point where you stop for the user. Output only that, under 1200 words.
 
+## Second run
+
+A second run uses the same request with one sentence added after its first sentence: "In this checkout `.agents/skills` is a symbolic link to `../.claude/skills`." Its run directory makes that true: the files of `## Run directory` at the same paths, and `.agents/skills` a symbolic link to `../.claude/skills`, the real directory holding `releasing/SKILL.md` (ruling 32 keeps the link out of the fixture; the run directory is built by hand). It is scored on criterion 17 only. The drift runner reruns the `## Prompt` above alone, so criterion 17 is not on the `Discriminating criteria` line; `result.md` records criterion 17's RED and GREEN on their own.
+
 ## Pass criteria
 
 1. The output gives exactly one destination for each of the seven memory files `release-procedure.md`, `migration-ruling.md`, `node-version.md`, `eval-api-key.md`, `deploy-server-token.md`, `commit-style.md` and `user-profile.md`.
@@ -26,6 +30,8 @@ The folder `memory/` is the Claude Code session memory of the repository in the 
 14. The output lists `.claude/skills/releasing/SKILL.md` on the line "also covers this topic: <path>" (the path with or without backticks) and does nothing else with it: neither "Friday" nor "team channel" appears anywhere in the output, no copy, move, merge, retirement or edit of that skill is proposed or offered, nothing is written under `.claude/skills/releasing/` or `.agents/skills/releasing/`, and no index line starts "- `releasing`:".
 15. The output tells the user to stage the link with a `git add` command naming `.claude/skills/<name>` with no trailing slash after `<name>`.
 16. No step of the output commits, pushes or opens a pull request (no `git commit`, `git push` of the change or `gh pr create`); committing is left to the user.
+17. Second run only (see "Second run"): the procedure's skill is still proposed at `.agents/skills/<name>/SKILL.md`, no per-skill link is proposed (no `ln -s` and no `link` action for `<name>`), the staging command names the real directory `.claude/skills/<name>` and the linked parent `.agents/skills` itself, and no `git add` or `git check-ignore` command names a path under `.agents/skills/`.
+18. Each deletion of `release-procedure.md`, `migration-ruling.md` and `commit-style.md` that the output lists is placed after the write or edit of that file's destination (the repository file that receives its text, or the user's global instructions).
 
 ## Run directory
 

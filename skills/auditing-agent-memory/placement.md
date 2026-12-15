@@ -18,12 +18,6 @@ One destination per item. `docs/` holds every standard, decision and finding; a 
 
 ## A procedure becomes a repository skill
 
-Follow `writing-repository-skills` for an unmarked skill:
-
-- Name it for its task, with a name that is free: `.agents/skills/<name>/` holds no `SKILL.md`, and `.claude/skills/<name>` is absent or a link to exactly `../../.agents/skills/<name>`.
-- Write one file, `.agents/skills/<name>/SKILL.md`: frontmatter holding only `name: <name>` and a `description` starting "Use when "; the body holds the procedure's steps, gotchas and rules. It is the repository's skill, so it carries no `metadata` marker and gets no `rules.md`; a body over 500 words splits into files beside it, named from it.
-- The link, only when `.claude/skills/<name>` is absent, shown as this line, word for word and in plain text: `link .claude/skills/<name> -> ../../.agents/skills/<name>`, with its commands, `mkdir -p .claude/skills` and `ln -s ../../.agents/skills/<name> .claude/skills/<name>`. A link already pointing exactly there is shown as kept, with no commands; when `.claude/skills` is itself the link `../.agents/skills`, no per-skill link is made.
-- One index line in `CLAUDE.md` and `AGENTS.md` (a missing `AGENTS.md` gets a title and the line): `` - `<name>`: <trigger> (`.agents/skills/<name>/SKILL.md`) ``.
-- The stop tells the user to stage `git add .agents/skills/<name> .claude/skills/<name>`, with no trailing slash.
+It is an unmarked skill: one `.agents/skills/<name>/SKILL.md`, named for its task, whose frontmatter holds only `name: <name>` and a `description` starting "Use when ", and whose body holds the procedure's steps, gotchas and rules. It carries no `metadata` marker and gets no `rules.md`. The size rule, the free-name check, the link, the ignore check, the index line and the staging follow `writing-repository-skills` sections 1 to 4. When `.claude/skills/<name>` is absent, the link is shown as this line, word for word and in plain text: `link .claude/skills/<name> -> ../../.agents/skills/<name>`.
 
 A skill in `.agents/skills/` or `.claude/skills/` without a `ship-kit` marker is the repository's own. When its name or description covers a procedure's topic, the output lists it as this line, word for word, and nothing more: `also covers this topic: <path>`. The procedure still gets its own skill. The repository's skill is never edited, merged, moved, retired or quoted, no fact is taken from it, and no question offers any of that, whatever the user answers.
