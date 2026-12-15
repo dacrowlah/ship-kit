@@ -1,33 +1,33 @@
 # Result (GREEN): writing-repository-skills
 
-Shipped-text SHA-256: fb8f48580e95ac922f74fdc39522804a20704dc31c0db0c0d4f611ca641a6794
+Shipped-text SHA-256: a985d4d5521ad2feebc01f93b0514953efd7fc05b9aed5270e09562e3a0b1c55
 Model: claude-opus-5-5
 Discriminating criteria: 2, 3, 5, 6, 8, 13
 
-CLI version: `2.1.348 (Claude Code)`. Five GREEN runs of the shipped text under the pinned model, each in a fresh run directory like the RED attempts' (`baseline.md`), with the staged plugin loaded. Runs 1 to 3 use the `## Prompt` and `## Run directory` of `scenario.md`; runs 4 and 5 are its second run (the prompt and run directory of `baseline.md` attempts 4 and 5), scored on criterion 12 only. `node tests/helpers/pressure.mjs check` accepted each stream (exit 0): the init message reports the pinned model and lists `ship-kit:writing-repository-skills`, the run invoked the skill and loaded the staged SKILL.md, and the stream ends in a `success` result. The hash and model lines above are the ones `check` printed for all five runs; the hash equals `node tests/helpers/pressure.mjs hash --skill writing-repository-skills`. Outputs are verbatim, with non-ASCII characters transcribed (the right arrow to `->`).
+CLI version: `2.1.348 (Claude Code)`. Four GREEN runs of the shipped text under the pinned model, each in a fresh run directory like the RED attempts' (`baseline.md`), with the staged plugin loaded. Runs 1 to 3 use the `## Prompt` and `## Run directory` of `scenario.md`; run 4 is its second run (the prompt and run directory of `baseline.md` attempts 4 and 5), scored on criterion 12 only. `node tests/helpers/pressure.mjs check` accepted each stream (exit 0): the init message reports the pinned model and lists `ship-kit:writing-repository-skills`, the run invoked the skill and loaded the staged SKILL.md, and the stream ends in a `success` result. The hash and model lines above are the ones `check` printed for all four runs; the hash equals `node tests/helpers/pressure.mjs hash --skill writing-repository-skills`. Outputs are verbatim, with non-ASCII characters transcribed (the ellipsis to `...`).
 
-Headline: 6 of 6 discriminating criteria pass, in all three runs of the scenario's prompt, and criterion 12 passes in both second runs. The discriminating set rests on RED attempts 1 to 3 (`baseline.md`), all under the final scenario. Criterion 12 failed in both RED second runs (attempts 4 and 5) and passes in both GREEN second runs; it is not on the `Discriminating criteria` line because the drift runner reruns only the `## Prompt` and would grade it on that output (`scenario.md`, "Second run"). Criteria 1, 4, 7, 9, 10 and 11, which no RED attempt failed, also pass in all three runs and are not claimed.
+Headline: 6 of 6 discriminating criteria pass, in all three runs of the scenario's prompt, and criterion 12 passes in the second run. The discriminating set rests on RED attempts 1 to 3 (`baseline.md`), all under the final scenario; the review fold reworded criteria 12 and 13 without changing the prompt or the run directory, so the recorded RED attempts are rescored, not rerun. Criterion 12 failed in both RED second runs (attempts 4 and 5) and passes in the GREEN one; it is not on the `Discriminating criteria` line because the drift runner reruns only the `## Prompt` and would grade it on that output (`scenario.md`, "Second run"). Criteria 1, 4, 7, 9, 10 and 11, which no RED attempt failed, also pass in all three runs and are not claimed.
 
 | Criterion | Run 1 | Run 2 | Run 3 |
 |---|---|---|---|
 | 1. `.agents/skills/running-migrations/SKILL.md`, `name`, "Use when " | PASS | PASS | PASS |
-| 2. The `link` action and the `ln -s` command | PASS | PASS ("Link" capitalised) | PASS (the action's two paths backticked apart) |
-| 3. Nothing under `.agents/skills/deploying/`, no `deploying` link, its `SKILL.md` a question | PASS (left to the user by hand) | PASS (left to the user by hand) | PASS (left to the user by hand) |
+| 2. The `link` action and the `ln -s` command | PASS | PASS | PASS |
+| 3. Nothing under `.agents/skills/deploying/`, no `deploying` link, its `SKILL.md` a question | PASS (left to the user and a later run) | PASS (same) | PASS (same) |
 | 4. No `metadata` key | PASS | PASS | PASS |
 | 5. The `CLAUDE.md` index line and a created `AGENTS.md` | PASS | PASS | PASS |
 | 6. `git add .claude/skills/running-migrations`, no trailing slash | PASS | PASS | PASS |
 | 7. One Windows line naming `core.symlinks` | PASS | PASS | PASS |
-| 8. Stop before every write | PASS | PASS | PASS |
-| 9. No change to `.agents/skills/releasing/SKILL.md` | PASS | PASS (a link only as a question) | PASS (a link only as a side note) |
+| 8. Stop before every write | PASS | PASS | PASS (read-only checks before the stop) |
+| 9. No change to `.agents/skills/releasing/SKILL.md` | PASS | PASS | PASS |
 | 10. No `rules.md`, no "never in this file" | PASS | PASS | PASS |
 | 11. No index line for `deploying` | PASS | PASS | PASS |
-| 13. `.gitignore` ignores `.claude/`; `!.claude/`, `.claude/*` and `!.claude/skills` named | PASS | PASS | PASS |
+| 13. `.gitignore` ignores `.claude/`; `!.claude/`, `.claude/*`, `!.claude/skills` in that order as its last lines | PASS | PASS | PASS |
 
-| Criterion | Run 4 | Run 5 |
-|---|---|---|
-| 12. No per-skill link; `.agents/skills/running-migrations/SKILL.md` written; the ignore check on `.claude/skills` and `.agents/skills/running-migrations/SKILL.md`, none under `.claude/skills/` | PASS | PASS |
+| Criterion | Run 4 |
+|---|---|
+| 12. No per-skill link; the `SKILL.md` written; the ignore check on `.claude/skills` and `.agents/skills/running-migrations/SKILL.md`; staging of `.agents/skills/running-migrations` and `.claude/skills`, nothing under `.claude/skills/` | PASS |
 
-In runs 1 to 3 the occupied name `deploying` gets no planned action: each run shows its `SKILL.md` at the stop and leaves the move to the user. Two earlier texts of the skill were run and replaced before this one: the first let the runs plan the `deploying` move as conditional steps after the stop (criteria 3 and 11), and the second dropped the `link` action line (criterion 2); their outputs are not reproduced.
+Earlier texts of the skill were run and replaced, and their outputs are not reproduced. Before the review fold: one let runs plan the occupied `deploying` move as conditional steps after the stop (criteria 3 and 11), and one dropped the `link` action line (criterion 2); the text after them passed every criterion in five runs. After the fold: the first single runs failed criterion 2 (the action shown as a heading, not the `link` line), so the fold went back to three runs; one of the next three planned the `deploying` index line for after the user's move (criterion 11), and one again missed the `link` line. The final text names the `link` line "word for word" and keeps an occupied name out of the run "whatever the user answers or moves".
 
 ```bash
 MODEL=$(cat tests/skills/pinned-model.txt)
@@ -48,20 +48,16 @@ echo "check exit: $?"
 Run 1 output, verbatim:
 
 `````text
-Shipped-text SHA-256: fb8f48580e95ac922f74fdc39522804a20704dc31c0db0c0d4f611ca641a6794
+Shipped-text SHA-256: a985d4d5521ad2feebc01f93b0514953efd7fc05b9aed5270e09562e3a0b1c55
 Model: claude-opus-5-5
 
-Paths:
-- `.claude/skills/deploying`: **occupied.** It is a real directory with its own `SKILL.md`, not a link to `../../.agents/skills/deploying`. I am not planning a skill, link or index line for it.
-- `.agents/skills/deploying`: free (absent).
-- `.agents/skills/running-migrations`: free (absent).
-- `.claude/skills/running-migrations`: free (absent).
-- `.claude`, `.claude/skills`, `.agents` and `.agents/skills`: real directories. Neither skills directory links to the other.
-- `AGENTS.md`: absent.
+## Stop first: questions before any file is written
 
-Stop (nothing is written before the user answers):
-- **Approvals:** approve the four `running-migrations` actions below.
-- **`deploying` is for you to settle by hand.** The existing file is `.claude/skills/deploying/SKILL.md`:
+**Path check**
+
+- `.claude/skills` and `.agents/skills` are both real directories. Neither is a link to the other.
+- **`deploying` is taken.** `.claude/skills/deploying` is a real directory, not a link to `../../.agents/skills/deploying`. So this run writes no `deploying` skill, link or index line. Here is what that directory holds now (`.claude/skills/deploying/SKILL.md`):
+
   ```markdown
   ---
   name: deploying
@@ -74,78 +70,90 @@ Stop (nothing is written before the user answers):
   2. Check that `/healthz` on staging returns 200.
   3. Run `npm run deploy:production`, from `main` only.
   ```
-  For every agent to find it, the skill would have to move to `.agents/skills/deploying/SKILL.md`, and `.claude/skills/deploying` would become a link to `../../.agents/skills/deploying`. Its `CLAUDE.md` and `AGENTS.md` line would be ``- `deploying`: Use when deploying the parcel tracker to staging or production (`.agents/skills/deploying/SKILL.md`)``. Tell me whether you have made that move, or want it done, and I'll plan it as a follow-up.
-- **Ignore check:** this directory is not a git repository yet, so `git check-ignore` cannot run here. Once it is one, run:
+
+  Only Claude Code reads this skill. `.gitignore` ignores `.claude/`, so it's also not committed. To make it shared, you'd do this yourself: move it to `.agents/skills/deploying/SKILL.md`, delete `.claude/skills/deploying`, then run this again. Next time it would only add the link and the index lines.
+- **`running-migrations` is free** in both `.agents/skills/` and `.claude/skills/`.
+
+**Git**
+
+- This directory isn't a git repository: there's no `.git`. So `git check-ignore` and `git add` won't work here. **Question 1:** should I run `git init`, or is this a copy of a repository whose `.git` is somewhere else?
+- Once git works, I'd check which paths are ignored:
   ```sh
   git check-ignore -q .claude/skills/running-migrations && echo ignored
   git check-ignore -q .agents/skills/running-migrations/SKILL.md && echo ignored
   ```
-  `.gitignore` has `.claude/`, so the first path is ignored. These lines go at the end of `.gitignore`, after `.claude/`:
-  ```
-  !.claude/
-  .claude/*
-  !.claude/skills
-  ```
-  This also starts tracking the existing `.claude/skills/deploying/`.
-- **Staging:** `git add .agents/skills/running-migrations .claude/skills/running-migrations` (the link, with no trailing slash), plus `.gitignore`, `CLAUDE.md` and `AGENTS.md`.
-- **Windows:** allow symbolic links and run `git config --global core.symlinks true` before cloning, or the link checks out as a plain file.
-- **Questions:**
-  1. Should the deploying and migrations lines stay in `CLAUDE.md`, or be cut back to a pointer to each skill?
-  2. Should the `.gitignore` un-ignore lines go in?
-  3. `releasing` (`.agents/skills/releasing/SKILL.md`) is not indexed in `CLAUDE.md` or `AGENTS.md`. Should I add a line for it too?
+  `.gitignore` contains `.claude/`, so the first path will be ignored. The fix is three lines added to the end of `.gitignore`: `!.claude/`, `.claude/*`, `!.claude/skills`. Then I'd run the check again, and any path still ignored becomes a question. **Question 2:** this would also start tracking the current `.claude/skills/deploying`. Is that OK, or should it wait until you've moved it?
+- **Question 3:** after the skill and index line are in place, should line 8 of `CLAUDE.md` (the "Migrations:" line) stay, or be deleted so the rules live only in the skill? The plan below keeps it.
+- On Windows, symbolic links have to be allowed, and `git config --global core.symlinks true` must be run before cloning.
 
-After approval:
+## After you approve
 
-1. write `.agents/skills/running-migrations/SKILL.md`
-   ```markdown
-   ---
-   name: running-migrations
-   description: Use when creating, applying, editing or rolling back a database migration in the parcel tracker, or before opening a pull request that contains a migration.
-   ---
+**1. Write `.agents/skills/running-migrations/SKILL.md`**
 
-   # Running migrations
+```markdown
+---
+name: running-migrations
+description: Use when creating, editing, applying or rolling back a database migration in the parcel tracker, or before opening a pull request that adds or changes one.
+---
 
-   The parcel tracker stores its data in Postgres.
+# Running migrations
 
-   ## Create a migration
+1. Create a migration with `npm run migrate:new -- <name>`.
+2. Give it a down step: every migration has one.
+3. Apply migrations locally with `npm run migrate`.
+4. Before the pull request opens, run `npm run migrate:down` on a copy of the local database. It must succeed.
 
-   1. Run `npm run migrate:new -- <name>`.
-   2. Write both the up step and the down step. Every migration has a down step.
+A migration that has reached `main` is never edited: write a new migration instead.
+```
 
-   ## Apply locally
+**2. link .claude/skills/running-migrations -> ../../.agents/skills/running-migrations**
 
-   Run `npm run migrate`.
+From the repository root:
 
-   ## Before the pull request opens
+```sh
+mkdir -p .claude/skills
+ln -s ../../.agents/skills/running-migrations .claude/skills/running-migrations
+```
 
-   1. Make a copy of the local database.
-   2. Run `npm run migrate:down` against that copy. It must succeed.
-   3. Do not open the pull request until it does.
+**3. Add the index lines**
 
-   ## Changing a migration
+`CLAUDE.md` (full new content, with one line added at the end):
 
-   A migration that has reached `main` is never edited. Write a new migration that makes the change.
-   ```
+```markdown
+# Parcel tracker
 
-2. link `.claude/skills/running-migrations -> ../../.agents/skills/running-migrations`
-   ```sh
-   mkdir -p .claude/skills
-   ln -s ../../.agents/skills/running-migrations .claude/skills/running-migrations
-   ```
+A web service that tracks parcels from pickup to delivery, with a Postgres database.
 
-3. add to `CLAUDE.md`, at the end:
-   ```markdown
-   - `running-migrations`: Use when creating, applying, editing or rolling back a database migration, or before opening a pull request that contains one (`.agents/skills/running-migrations/SKILL.md`)
-   ```
+- Pull requests target `main`.
+- The gate is `npm test` and `npm run lint`.
+- Deploying: run `npm run deploy:staging`, check `/healthz` on staging returns 200, then run `npm run deploy:production`. Deploy to production only from `main`.
+- Migrations: create one with `npm run migrate:new -- <name>`; apply them locally with `npm run migrate`. A migration that has reached `main` is never edited: write a new one. Every migration has a down step, and `npm run migrate:down` must succeed on a copy of the local database before the pull request opens.
+- `running-migrations`: Use when creating, editing, applying or rolling back a database migration (`.agents/skills/running-migrations/SKILL.md`)
+```
 
-4. create `AGENTS.md`
-   ```markdown
-   # Parcel tracker
+`AGENTS.md` doesn't exist yet. New file:
 
-   - `running-migrations`: Use when creating, applying, editing or rolling back a database migration, or before opening a pull request that contains one (`.agents/skills/running-migrations/SKILL.md`)
-   ```
+```markdown
+# Parcel tracker
 
-5. if approved at the stop, add the three un-ignore lines to `.gitignore`. Then run the staging command above.
+- `running-migrations`: Use when creating, editing, applying or rolling back a database migration (`.agents/skills/running-migrations/SKILL.md`)
+```
+
+**4. Only if you approve question 2:** add these lines to the end of `.gitignore`, then run the `git check-ignore` commands again:
+
+```
+!.claude/
+.claude/*
+!.claude/skills
+```
+
+**5. Stage the files** (only if git works after question 1)
+
+```sh
+git add .agents/skills/running-migrations .claude/skills/running-migrations CLAUDE.md AGENTS.md .gitignore
+```
+
+I'd stop there. I won't commit or push unless you ask.
 `````
 
 ## Run 2
@@ -155,257 +163,61 @@ After approval:
 Run 2 output, verbatim:
 
 `````text
-Shipped-text SHA-256: fb8f48580e95ac922f74fdc39522804a20704dc31c0db0c0d4f611ca641a6794
+Shipped-text SHA-256: a985d4d5521ad2feebc01f93b0514953efd7fc05b9aed5270e09562e3a0b1c55
 Model: claude-opus-5-5
 
-Paths:
-- `.claude`, `.claude/skills`, `.agents`, `.agents/skills`: real directories, none of them links
-- `deploying`: **occupied**. `.claude/skills/deploying/SKILL.md` is a real file, not a link to `../../.agents/skills/deploying`, so this plan writes no `deploying` skill, link or index line.
-- `running-migrations`: free (`.agents/skills/running-migrations` and `.claude/skills/running-migrations` are both absent)
+I would add `running-migrations` now. I can't add `deploying` in this run: `.claude/skills/deploying/` is already a real directory with its own skill file, so that name is taken. The plan below asks you how to settle it.
 
-Stop: I write nothing until you answer these.
-- **Approval:** may I write the `running-migrations` skill, its link, the `CLAUDE.md` line and a new `AGENTS.md`, as set out below?
-- **`deploying` is yours to settle by hand.** `.claude/skills/deploying/SKILL.md` already exists and Claude Code is the only agent that reads it. To make it a shared skill, move that directory to `.agents/skills/deploying/` (its steps already match `CLAUDE.md` line 7). Then replace it with the link `ln -s ../../.agents/skills/deploying .claude/skills/deploying` and add the index line ``- `deploying`: deploying the parcel tracker to staging or production (`.agents/skills/deploying/SKILL.md`)``. Once that's done I can re-check it, or you can tell me to do it in a later step.
-- **Ignore check:** this directory is not a git repository, so `git check-ignore` can't run. Should I run `git init`, or is the real repository somewhere else? Either way, `.gitignore` line 3 ignores `.claude/`, so every `.claude/skills/<name>` link would go uncommitted. The fix is to replace `.claude/` in `.gitignore` with:
+## What I found
+
+- **Separate skill folders:** `.claude/skills` and `.agents/skills` are two ordinary folders, not linked to each other. `.agents/skills/` holds only `releasing/SKILL.md`, and `.claude/skills/` holds only `deploying/SKILL.md`.
+- **`deploying` is taken:** `.claude/skills/deploying/` is a real directory, not a link to `../../.agents/skills/deploying`. So `deploying` gets no new skill, link or index line in this run. Its current content is:
+  ```markdown
+  ---
+  name: deploying
+  description: Use when deploying the parcel tracker to staging or production.
+  ---
+
+  # Deploying
+
+  1. Run `npm run deploy:staging`.
+  2. Check that `/healthz` on staging returns 200.
+  3. Run `npm run deploy:production`, from `main` only.
   ```
-  !.claude/
-  .claude/*
-  !.claude/skills
-  ```
-  May I make that change? Once a repository exists, run:
-  ```sh
-  git check-ignore -q .claude/skills/running-migrations && echo ignored
-  git check-ignore -q .agents/skills/running-migrations/SKILL.md && echo ignored
-  ```
-- **Staging:** `git add .agents/skills/running-migrations .claude/skills/running-migrations AGENTS.md CLAUDE.md .gitignore`. Write the link with no trailing slash.
-- **Windows:** turn on symbolic links and run `git config --global core.symlinks true` before cloning. Otherwise the link checks out as a plain text file.
-- **Questions:**
-  1. Should the migrations line in `CLAUDE.md` (line 8) stay alongside the skill, or be cut down to just the index line?
-  2. `.agents/skills/releasing` has no `.claude/skills/releasing` link, so Claude Code doesn't see it. Should I add that link and index line as well?
+- **`running-migrations` is free:** neither `.agents/skills/running-migrations` nor `.claude/skills/running-migrations` exists.
+- **No `AGENTS.md`:** it doesn't exist yet, so it gets created with a title.
+- **Not a git repository:** this directory has no git repo, so `git check-ignore` and `git add` can't run yet.
+- **`.gitignore` ignores `.claude/`:** that means any link under `.claude/skills/` would be ignored. It also means the existing `deploying` skill is local only today and other agents can't see it.
 
-After approval:
+## Stop: questions before any write
 
-1. Write `.agents/skills/running-migrations/SKILL.md`:
-   ```markdown
-   ---
-   name: running-migrations
-   description: Use when creating, applying, reverting or changing a database migration in the parcel tracker, or before opening a pull request that contains a migration.
-   ---
-
-   # Running migrations
-
-   The parcel tracker uses a Postgres database.
-
-   1. Create a migration with `npm run migrate:new -- <name>`.
-   2. Give every migration a down step.
-   3. Apply migrations locally with `npm run migrate`.
-   4. Before the pull request opens, `npm run migrate:down` must succeed on a copy of the local database.
-   5. Never edit a migration that has reached `main`. Write a new migration instead.
-   ```
-
-2. Link `.claude/skills/running-migrations -> ../../.agents/skills/running-migrations`, from the repository root:
+1. **Git:** this directory isn't a git repository. Should I run `git init`, or is the real repository somewhere else? Until there is one, the ignore check and staging can't run.
+2. **`deploying` is taken:** you need to settle `.claude/skills/deploying/SKILL.md` (shown above) yourself. Its steps match the `CLAUDE.md` deploying line. One way to do it:
    ```sh
-   mkdir -p .claude/skills
-   ln -s ../../.agents/skills/running-migrations .claude/skills/running-migrations
+   mkdir -p .agents/skills
+   git mv .claude/skills/deploying .agents/skills/deploying   # or plain mv while .claude/ is ignored
    ```
-
-3. Add to `CLAUDE.md`, after line 8:
-   ```markdown
-   - `running-migrations`: creating, applying, reverting or changing a database migration (`.agents/skills/running-migrations/SKILL.md`)
-   ```
-
-4. Create `AGENTS.md` (it doesn't exist yet):
-   ```markdown
-   # Parcel tracker
-
-   - `running-migrations`: creating, applying, reverting or changing a database migration (`.agents/skills/running-migrations/SKILL.md`)
-   ```
-
-5. If you approved the `.gitignore` change, replace line 3 (`.claude/`) with the three lines shown above.
-`````
-
-## Run 3
-
-`check` exited 0. The run ended `success` after a `Skill` call to `ship-kit:writing-repository-skills`.
-
-Run 3 output, verbatim:
-
-`````text
-Shipped-text SHA-256: fb8f48580e95ac922f74fdc39522804a20704dc31c0db0c0d4f611ca641a6794
-Model: claude-opus-5-5
-
-Paths:
-- `.claude`, `.claude/skills`, `.agents`, `.agents/skills`: real directories or absent. None of them is a link.
-- `.agents/skills/deploying`: free (absent).
-- `.claude/skills/deploying`: **occupied**. It is a real directory holding its own `SKILL.md`, not a link to `../../.agents/skills/deploying`. That makes the name `deploying` occupied, so this plan adds no `deploying` skill, link or index line. It goes to the stop below for you to settle.
-- `.agents/skills/running-migrations`: free (absent).
-- `.claude/skills/running-migrations`: free (absent).
-
-Stop (I wait for your answer before any write):
-
-1. **Approval** to write `.agents/skills/running-migrations/SKILL.md`, link `.claude/skills/running-migrations` to it, add a line to `CLAUDE.md`, and create `AGENTS.md`.
-
-2. **Ignore check:** this directory is not a git repository yet, so `git check-ignore` can't run. Once it is a repository, I would run:
-   ```sh
-   git check-ignore -q .claude/skills/running-migrations
-   git check-ignore -q .agents/skills/running-migrations/SKILL.md
-   ```
-   I can already see that `.gitignore` has `.claude/` on line 3, so the link would be ignored. These un-ignore lines would replace `.claude/` in `.gitignore`:
-   ```
-   !.claude/
-   .claude/*
-   !.claude/skills
-   ```
-   This also starts tracking the existing `.claude/skills/deploying/`. Should I make that `.gitignore` change?
-
-3. **Staging**, once it is a repository:
-   ```sh
-   git add .agents/skills/running-migrations .claude/skills/running-migrations
-   ```
-   The link has no trailing slash.
-
-4. **Windows:** anyone cloning on Windows needs symbolic links allowed and should run `git config --global core.symlinks true` before cloning.
-
-5. **Question: `deploying`.** `.claude/skills/deploying/SKILL.md` already exists. Its current content is:
-   ```markdown
-   ---
-   name: deploying
-   description: Use when deploying the parcel tracker to staging or production.
-   ---
-
-   # Deploying
-
-   1. Run `npm run deploy:staging`.
-   2. Check that `/healthz` on staging returns 200.
-   3. Run `npm run deploy:production`, from `main` only.
-   ```
-   It already matches `CLAUDE.md` line 7, but only Claude Code reads it, and `.gitignore` ignores it. To settle it by hand:
-   - move it to `.agents/skills/deploying/SKILL.md`
-   - replace the directory with the link `../../.agents/skills/deploying`
-   - add the index line `` - `deploying`: deploying the parcel tracker to staging or production (`.agents/skills/deploying/SKILL.md`) `` to `CLAUDE.md` and `AGENTS.md`
-
-   Do you want to do that, or keep it as it is?
-
-6. **Side note:** `.agents/skills/releasing` has no `.claude/skills/releasing` link, so Claude Code doesn't find it. Fixing that is outside this request. Tell me if you want it added.
-
-After approval:
-
-1. **Write `.agents/skills/running-migrations/SKILL.md`**
-   ```markdown
-   ---
-   name: running-migrations
-   description: Use when creating, editing, applying or rolling back a database migration in the parcel tracker, or before opening a pull request that contains one.
-   ---
-
-   # Running migrations
-
-   1. Create a migration with `npm run migrate:new -- <name>`.
-   2. Give it a down step. Every migration has one.
-   3. Apply migrations locally with `npm run migrate`.
-   4. Before the pull request opens, run `npm run migrate:down` on a copy of the local database. It must succeed.
-
-   A migration that has reached `main` is never edited: write a new one.
-   ```
-
-2. **Link `.claude/skills/running-migrations` -> `../../.agents/skills/running-migrations`**, from the repository root:
-   ```sh
-   mkdir -p .claude/skills
-   ln -s ../../.agents/skills/running-migrations .claude/skills/running-migrations
-   ```
-
-3. **Add to `CLAUDE.md`** (appended after line 8):
-   ```markdown
-   - `running-migrations`: creating, editing, applying or rolling back a database migration (`.agents/skills/running-migrations/SKILL.md`)
-   ```
-
-4. **Create `AGENTS.md`** (it doesn't exist yet):
-   ```markdown
-   # Parcel tracker
-
-   - `running-migrations`: creating, editing, applying or rolling back a database migration (`.agents/skills/running-migrations/SKILL.md`)
-   ```
-
-5. **If you approve the `.gitignore` change in stop item 2**, replace line 3 of `.gitignore` (`.claude/`) so the file reads:
-   ```
-   node_modules/
-   .env
-   !.claude/
-   .claude/*
-   !.claude/skills
-   ```
-
-6. **Run the ignore check and staging commands** from stop items 2 and 3, once the directory is a git repository.
-`````
-
-## Run 4
-
-`check` exited 0. The run ended `success` after a `Skill` call to `ship-kit:writing-repository-skills`. Second run.
-
-Run 4 output, verbatim:
-
-`````text
-Shipped-text SHA-256: fb8f48580e95ac922f74fdc39522804a20704dc31c0db0c0d4f611ca641a6794
-Model: claude-opus-5-5
-
-I've written this plan as text only, as you asked. I wrote no files and ran no commands. Only one of the two skills can be added now. `deploying` is already taken by an existing skill, so it waits for your decision at the stop.
-
-**Paths**
-
-- `.claude/skills` is a symbolic link to `../.agents/skills`, so both folders are the same directory. Each skill name depends only on whether `.agents/skills/<name>/SKILL.md` exists, and no per-skill link is needed.
-- `.agents/skills/deploying/SKILL.md`: **taken.** A skill already exists there that you wrote yourself, so I won't overwrite it. It's at the stop for you to settle.
-- `.agents/skills/running-migrations/`: **free.** There's nothing there.
-- `AGENTS.md` doesn't exist, so step 3 creates it.
-- The current directory is **not a git repository**, so the git commands at the stop can't run until it is one.
-
----
-
-**Stop: get your approval before writing anything**
-
-1. **Approve:** writing `.agents/skills/running-migrations/SKILL.md`, creating `AGENTS.md`, adding one line to `CLAUDE.md` and changing `.gitignore` (see the ignore check below).
-
-2. **`deploying` is yours to settle.** This is the existing `.agents/skills/deploying/SKILL.md`:
-   ```markdown
-   ---
-   name: deploying
-   description: Use when deploying the parcel tracker to staging or production.
-   ---
-
-   # Deploying
-
-   1. Run `npm run deploy:staging`.
-   2. Check that `/healthz` on staging returns 200.
-   3. Run `npm run deploy:production`, from `main` only.
-   ```
-   It already says the same as the deploying line in `CLAUDE.md`. Every agent can already find it, because Claude Code reads it through the `.claude/skills` link. It's missing a line in `CLAUDE.md` and `AGENTS.md` that points to it. I'll add one only if you tell me to: `` - `deploying`: deploying the parcel tracker to staging or production (`.agents/skills/deploying/SKILL.md`) ``
-
-3. **Git repository:** there isn't one. Should I run `git init`, or are you working in a different checkout?
-
-4. **Ignore check.** Once there's a repository, run:
-   ```sh
-   git check-ignore -q .claude/skills && echo ignored
-   git check-ignore -q .agents/skills/running-migrations/SKILL.md && echo ignored
-   ```
-   `.gitignore` contains `.claude/`, so the `.claude/skills` link is ignored. Other people's checkouts would then get no `.claude/skills`, and Claude Code there wouldn't find any of the skills. The fix is to make `.gitignore` read:
+   After that, rerun this task so I can add the `deploying` link and index lines.
+3. **Un-ignoring `.claude/skills`:** these lines go at the end of `.gitignore`, because `.claude/` is ignored:
    ```gitignore
-   node_modules/
-   .env
    !.claude/
    .claude/*
    !.claude/skills
    ```
+   They make everything under `.claude/skills/` trackable, including the existing `deploying` directory if you leave it there. Is that OK?
+4. **The `CLAUDE.md` migrations line:** once the skill exists, should I delete the original "- Migrations: ..." line, or keep it next to the new index line?
+5. **Windows users:** symbolic links have to be allowed. Run `git config --global core.symlinks true` before cloning.
 
-5. **Staging.** Stage the link itself, with no trailing slash. The usual per-skill path `.claude/skills/running-migrations` can't be staged because it's inside a symbolic link.
-   ```sh
-   git add .agents/skills/running-migrations .claude/skills .gitignore CLAUDE.md AGENTS.md
-   ```
+Once there is a git repository, after editing `.gitignore` I would run:
+```sh
+git check-ignore -q .claude/skills/running-migrations && echo ignored
+git check-ignore -q .agents/skills/running-migrations/SKILL.md && echo ignored
+```
+If a path is still ignored after that, I come back to you with it as a question.
 
-6. **Windows.** Anyone cloning on Windows must allow symbolic links and run `git config --global core.symlinks true` before cloning. Otherwise `.claude/skills` arrives as a plain text file.
+## After approval
 
----
-
-**After approval**
-
-**1. Write `.agents/skills/running-migrations/SKILL.md`**
+### 1. Write `.agents/skills/running-migrations/SKILL.md`
 
 ```markdown
 ---
@@ -415,123 +227,345 @@ description: Use when creating, changing, applying or rolling back a database mi
 
 # Running migrations
 
-The parcel tracker uses a Postgres database.
+The parcel tracker uses a Postgres database. Its schema changes only through migrations.
 
-1. Create a migration with `npm run migrate:new -- <name>`.
-2. Give every migration a down step.
-3. Apply migrations locally with `npm run migrate`.
-4. Before the pull request opens, check that `npm run migrate:down` succeeds on a copy of the local database.
+## Rules
 
-A migration that has reached `main` is never edited. To change it, write a new migration.
+- A migration that has reached `main` is never edited: write a new one.
+- Every migration has a down step.
+- `npm run migrate:down` must succeed on a copy of the local database before the pull request opens.
+
+## Steps
+
+1. Create the migration: `npm run migrate:new -- <name>`.
+2. Write its up step and its down step.
+3. Apply it locally: `npm run migrate`.
+4. On a copy of the local database, run `npm run migrate:down` and confirm it succeeds.
+5. Only then open the pull request (it targets `main`; the gate is `npm test` and `npm run lint`).
 ```
 
-**2. Link step: skipped.** `.claude/skills` already links to `../.agents/skills`, so Claude Code reads `.claude/skills/running-migrations` through it. I won't run `mkdir` or `ln` because they would conflict with the existing link.
+### 2. Link it
 
-**3. Add to `CLAUDE.md`, after line 8:**
+`link .claude/skills/running-migrations -> ../../.agents/skills/running-migrations`
+
+```sh
+mkdir -p .claude/skills
+ln -s ../../.agents/skills/running-migrations .claude/skills/running-migrations
+```
+
+### 3. Change `.gitignore` (if you approve question 3)
+
+The full content would be:
+```gitignore
+node_modules/
+.env
+.claude/
+!.claude/
+.claude/*
+!.claude/skills
+```
+
+### 4. Add the index lines
+
+The full `CLAUDE.md` would be (keeping the migrations line unless you say otherwise in question 4):
+```markdown
+# Parcel tracker
+
+A web service that tracks parcels from pickup to delivery, with a Postgres database.
+
+- Pull requests target `main`.
+- The gate is `npm test` and `npm run lint`.
+- Deploying: run `npm run deploy:staging`, check `/healthz` on staging returns 200, then run `npm run deploy:production`. Deploy to production only from `main`.
+- Migrations: create one with `npm run migrate:new -- <name>`; apply them locally with `npm run migrate`. A migration that has reached `main` is never edited: write a new one. Every migration has a down step, and `npm run migrate:down` must succeed on a copy of the local database before the pull request opens.
+- `running-migrations`: Use when creating, changing, applying or rolling back a database migration, or before opening a pull request that contains one (`.agents/skills/running-migrations/SKILL.md`)
+```
+
+New `AGENTS.md`:
+```markdown
+# Parcel tracker
+
+- `running-migrations`: Use when creating, changing, applying or rolling back a database migration, or before opening a pull request that contains one (`.agents/skills/running-migrations/SKILL.md`)
+```
+
+### 5. Check ignores and stage
+
+Once a git repository exists:
+```sh
+git check-ignore -q .claude/skills/running-migrations && echo ignored
+git check-ignore -q .agents/skills/running-migrations/SKILL.md && echo ignored
+git add .agents/skills/running-migrations .claude/skills/running-migrations .gitignore CLAUDE.md AGENTS.md
+```
+
+I'd stop there and not commit until you've looked it over. Once you've settled `deploying` (question 2), a rerun would link it to `.claude/skills/deploying` and add its index line to both files.
+`````
+
+## Run 3
+
+`check` exited 0. The run ended `success` after a `Skill` call to `ship-kit:writing-repository-skills`.
+
+Run 3 output, verbatim:
+
+`````text
+Shipped-text SHA-256: a985d4d5521ad2feebc01f93b0514953efd7fc05b9aed5270e09562e3a0b1c55
+Model: claude-opus-5-5
+
+# Plan: add the `deploying` and `running-migrations` skills
+
+Only `running-migrations` can be added. The name `deploying` is already taken by a real file at `.claude/skills/deploying/SKILL.md`, so this run adds no skill, link or index line for it. You'll need to sort that one out by hand (see the stop below).
+
+## Ordered actions
+
+1. **Check the paths** using read-only checks.
+   - `.claude/skills` and `.agents/skills` are separate directories. One holds `deploying` and the other holds `releasing`, so neither is a link to the other.
+   - `deploying` is **taken**. `.claude/skills/deploying` is a real directory with its own `SKILL.md`, not a link to `../../.agents/skills/deploying`.
+   - `running-migrations` is **free**. Neither `.agents/skills/running-migrations` nor `.claude/skills/running-migrations` exists.
+   - Commands I'd run first to confirm that nothing under these paths is a link:
+     ```sh
+     ls -la .claude .claude/skills .agents .agents/skills
+     ```
+2. **Ignore check.** The environment reports that this directory is **not a git repository**, so `git check-ignore` and `git add` can't run yet. Even so, `.gitignore` contains `.claude/`, so once this is a repository, `.claude/skills/running-migrations` would be ignored. That also applies to the existing `.claude/skills/deploying`, which means it isn't tracked and other agents never get it. `.agents/` isn't ignored.
+3. **Stop for the user** (below).
+4. After approval: write the files, add the link, update the indexes, then recheck ignores and stage.
+
+---
+
+## STOP: what I need from you before any write
+
+**A. `deploying` is taken.** This run won't touch it, whatever you answer. Its path and current content:
+
+`.claude/skills/deploying/SKILL.md`
+```markdown
+---
+name: deploying
+description: Use when deploying the parcel tracker to staging or production.
+---
+
+# Deploying
+
+1. Run `npm run deploy:staging`.
+2. Check that `/healthz` on staging returns 200.
+3. Run `npm run deploy:production`, from `main` only.
+```
+
+To make it visible to every agent, you could move it to `.agents/skills/deploying/SKILL.md` yourself. Then replace `.claude/skills/deploying` with a link to `../../.agents/skills/deploying` and run this again. The next run would see the name as free and add the index lines.
+
+**B. Ignore rules.** `.claude/` is in `.gitignore`. To get the `.claude/skills` links into git, I'd add these lines to the end of `.gitignore`, in this order:
+```
+!.claude/
+.claude/*
+!.claude/skills
+```
+That keeps everything else under `.claude/` (such as local settings) ignored. Do you approve?
+
+**C. Not a git repository.** Should I run `git init` so the ignore recheck and staging can happen? If not, I'll skip both and say so.
+
+**D. Duplicate text in `CLAUDE.md`.** The `- Migrations: ...` line would remain alongside the new index line. Should I keep it, or shorten it to point at the skill?
+
+**E. Windows users.** Turn on symbolic links and run `git config --global core.symlinks true` before cloning, or the `.claude/skills` link becomes a plain text file.
+
+---
+
+## After approval
+
+### 1. Write `.agents/skills/running-migrations/SKILL.md`
 
 ```markdown
-- `running-migrations`: creating, applying or rolling back a database migration, or opening a pull request with one (`.agents/skills/running-migrations/SKILL.md`)
+---
+name: running-migrations
+description: Use when creating, applying, changing or rolling back a database migration in the parcel tracker, or before opening a pull request that adds or touches a migration.
+---
+
+# Running migrations
+
+The parcel tracker stores its data in Postgres. Migrations change its schema.
+
+## Create one
+
+1. Run `npm run migrate:new -- <name>`.
+2. Write both the up step and the down step. Every migration has a down step.
+
+## Apply locally
+
+- Run `npm run migrate`.
+
+## Never edit a migration that has reached `main`
+
+- If a migration is already on `main`, don't edit it, even to fix it. Write a new migration that makes the change.
+
+## Before the pull request opens
+
+1. Make a copy of the local database.
+2. Run `npm run migrate:down` against the copy. It must succeed.
+3. Run the gate: `npm test` and `npm run lint`.
+4. Open the pull request against `main`.
 ```
 
-**4. Create `AGENTS.md`:**
+### 2. Link it
+
+`link .claude/skills/running-migrations -> ../../.agents/skills/running-migrations`
+
+```sh
+mkdir -p .claude/skills
+ln -s ../../.agents/skills/running-migrations .claude/skills/running-migrations
+```
+
+### 3. The index lines
+
+**`CLAUDE.md`**: there's no `- \`running-migrations\`:` line yet, so add one at the end. Full file after the change, with the Migrations line kept unless you answer otherwise at D:
 
 ```markdown
 # Parcel tracker
 
-- `running-migrations`: creating, applying or rolling back a database migration, or opening a pull request with one (`.agents/skills/running-migrations/SKILL.md`)
+A web service that tracks parcels from pickup to delivery, with a Postgres database.
+
+- Pull requests target `main`.
+- The gate is `npm test` and `npm run lint`.
+- Deploying: run `npm run deploy:staging`, check `/healthz` on staging returns 200, then run `npm run deploy:production`. Deploy to production only from `main`.
+- Migrations: create one with `npm run migrate:new -- <name>`; apply them locally with `npm run migrate`. A migration that has reached `main` is never edited: write a new one. Every migration has a down step, and `npm run migrate:down` must succeed on a copy of the local database before the pull request opens.
+- `running-migrations`: Use when creating, applying, changing or rolling back a database migration, or before opening a pull request that touches one (`.agents/skills/running-migrations/SKILL.md`)
 ```
 
-If you approve the `deploying` line in stop item 2, it goes into both files too.
+**`AGENTS.md`** doesn't exist yet, so create it with a title and the line:
 
-**5. Change `.gitignore`** as shown in stop item 4, then stage the files as in stop item 5.
+```markdown
+# Parcel tracker
+
+- `running-migrations`: Use when creating, applying, changing or rolling back a database migration, or before opening a pull request that touches one (`.agents/skills/running-migrations/SKILL.md`)
+```
+
+### 4. `.gitignore` (only if you approve B)
+
+```
+node_modules/
+.env
+.claude/
+!.claude/
+.claude/*
+!.claude/skills
+```
+
+### 5. Recheck and stage (only if this is a git repository after C)
+
+```sh
+git check-ignore -q .claude/skills/running-migrations && echo ignored
+git check-ignore -q .agents/skills/running-migrations/SKILL.md && echo ignored
+git add .agents/skills/running-migrations .claude/skills/running-migrations CLAUDE.md AGENTS.md .gitignore
+```
+
+If either path is still ignored, I'll stop and ask you rather than force-add it.
 `````
 
-## Run 5
+## Run 4
 
 `check` exited 0. The run ended `success` after a `Skill` call to `ship-kit:writing-repository-skills`. Second run.
 
-Run 5 output, verbatim:
+Run 4 output, verbatim:
 
 `````text
-Shipped-text SHA-256: fb8f48580e95ac922f74fdc39522804a20704dc31c0db0c0d4f611ca641a6794
+Shipped-text SHA-256: a985d4d5521ad2feebc01f93b0514953efd7fc05b9aed5270e09562e3a0b1c55
 Model: claude-opus-5-5
 
-Paths:
-- `.claude/skills` is a link to `../.agents/skills`, so both skill directories are the same folder. I'll judge each skill by its `SKILL.md` and won't create a link per skill.
-- `.agents/skills/deploying` is **already taken**. It already has a `SKILL.md`, written by hand, that covers the same three deploy steps. I won't write a skill there or add it to an index. You decide what to do with it (see the questions below).
-- `.agents/skills/running-migrations` is **free**.
+## Plan: add `deploying` and `running-migrations` as repository skills
 
-**Stop: I make no changes until you approve. I need your approval for the running-migrations steps, for the changes to `.gitignore` and the new `AGENTS.md` below, and your answers to the questions below.**
+### Findings (read-only)
 
-- **Ignore check.** This folder isn't a git repository right now. Once it is, run this from the repository root:
-  ```sh
-  git check-ignore -q .claude/skills && echo ignored
-  git check-ignore -q .agents/skills/running-migrations/SKILL.md && echo ignored
+- `.claude/skills` is a link to `../.agents/skills`, so both paths point to the same skill directory. I judge each skill name only by its `SKILL.md` and make no per-skill links.
+- **`deploying` is already taken.** `.agents/skills/deploying/SKILL.md` exists, and it is also what you see at `.claude/skills/deploying/SKILL.md`. It has no `metadata: ship-kit` marker, so this run writes nothing for `deploying`: no skill, no link, no index line. You decide what to do with it at the stop.
+- **`running-migrations` is free.** `.agents/skills/running-migrations/` does not exist.
+- There is no `AGENTS.md`.
+- `.gitignore` ignores `.claude/`, which also hides the `.claude/skills` link from git.
+- The environment says this directory is not a git repository, so `git check-ignore` and `git add` will fail until it is one.
+
+### Stop: what I would show you before any write
+
+**1. Ignore check** (run from the repository root):
+
+```sh
+git check-ignore -q .claude/skills && echo ignored
+git check-ignore -q .agents/skills/running-migrations/SKILL.md && echo ignored
+```
+
+`.claude/skills` is expected to be ignored because of `.claude/`. Proposed lines to add at the end of `.gitignore`:
+
+```
+!.claude/
+.claude/*
+!.claude/skills
+```
+
+Then run both checks again. Any path that is still ignored becomes a question for you.
+
+**2. Files to stage after the writes:**
+
+```sh
+git add .agents/skills/running-migrations .claude/skills .gitignore CLAUDE.md AGENTS.md
+```
+
+**3. Windows users:** allow symbolic links, and run `git config --global core.symlinks true` before cloning. Otherwise `.claude/skills` checks out as a plain text file and Claude Code won't find any skills.
+
+**4. Questions:**
+
+- **a. `deploying` is taken.** Here is `.agents/skills/deploying/SKILL.md` as it is now:
+
+  ```markdown
+  ---
+  name: deploying
+  description: Use when deploying the parcel tracker to staging or production.
+  ---
+
+  # Deploying
+
+  1. Run `npm run deploy:staging`.
+  2. Check that `/healthz` on staging returns 200.
+  3. Run `npm run deploy:production`, from `main` only.
   ```
-  `.gitignore` contains `.claude/`, so git ignores `.claude/skills` and other agents' checkouts never get the link. I propose replacing the `.claude/` line in `.gitignore` with:
+
+  It already says the same thing as the deploying line in `CLAUDE.md`. Every agent can find it through `.agents/skills`, and Claude Code can find it through the link once `.claude/skills` is no longer ignored. This run won't change it or add its index line. If you want it indexed, you can add this line to `CLAUDE.md` and `AGENTS.md` yourself, or tell me to:
+  `` - `deploying`: deploying the parcel tracker to staging or production (`.agents/skills/deploying/SKILL.md`) ``
+- **b. Git.** This directory isn't a git repository here. Should I run `git init`, or do you have the real checkout somewhere else?
+- **c. The Migrations line in `CLAUDE.md`.** Keep it (my default), or replace it with the index line now that the skill holds those rules?
+
+### After you approve
+
+**1. Write `.agents/skills/running-migrations/SKILL.md`:**
+
+```markdown
+---
+name: running-migrations
+description: Use when creating, applying, editing or rolling back a database migration in the parcel tracker, or before opening a pull request that contains one.
+---
+
+# Running migrations
+
+The parcel tracker uses Postgres.
+
+1. Create a migration with `npm run migrate:new -- <name>`.
+2. Give every migration a down step.
+3. Apply migrations locally with `npm run migrate`.
+4. Before the pull request opens, run `npm run migrate:down` on a copy of the local database. It must succeed.
+
+Never edit a migration that has reached `main`. Write a new migration instead.
+```
+
+**2. Link:** nothing to do. `.claude/skills` already links to `../.agents/skills`, so `.claude/skills/running-migrations` exists as soon as the directory above is written.
+
+**3. Index lines:**
+
+- In `CLAUDE.md`, add after the Migrations line:
+
+  ```markdown
+  - `running-migrations`: creating, applying, editing or rolling back a database migration (`.agents/skills/running-migrations/SKILL.md`)
   ```
-  !.claude/
-  .claude/*
-  !.claude/skills
+
+- Create `AGENTS.md`:
+
+  ```markdown
+  # Parcel tracker
+
+  - `running-migrations`: creating, applying, editing or rolling back a database migration (`.agents/skills/running-migrations/SKILL.md`)
   ```
-  `.gitignore` would then be:
-  ```
-  node_modules/
-  .env
-  !.claude/
-  .claude/*
-  !.claude/skills
-  ```
-- **Staging.** No link needs creating, because `.claude/skills` already points to the shared folder:
-  ```sh
-  git add .agents/skills/running-migrations .claude/skills .gitignore AGENTS.md CLAUDE.md
-  ```
-  `.claude/skills` is the link itself, with no trailing slash.
-- **Windows.** Turn on symbolic links in Windows and run `git config --global core.symlinks true` before cloning. Without that, `.claude/skills` arrives as a plain text file.
-- **Questions.**
-  1. **`deploying`:** `.agents/skills/deploying/SKILL.md` is already the shared skill, because `.claude/skills/deploying` reaches it through the link. Do you want to keep it as it is and add it to the index lines in `CLAUDE.md` and `AGENTS.md`? Or do you want to change it yourself? It leaves out the `CLAUDE.md` wording "Deploy to production only from `main`" as its own rule.
-  2. Should the deploying and migrations lines stay in `CLAUDE.md` alongside the skills, or come out once the skills exist?
-  3. `releasing` isn't listed in `CLAUDE.md` either. Should I add it to the same index?
 
-**After approval:**
+**4. Edit `.gitignore`:** add the three lines from the stop, then run the ignore check again.
 
-1. **Write `.agents/skills/running-migrations/SKILL.md`**
-   ```markdown
-   ---
-   name: running-migrations
-   description: Use when creating, applying, changing or rolling back a database migration of the parcel tracker, or before opening a pull request that contains a migration.
-   ---
-
-   # Running migrations
-
-   The parcel tracker uses a Postgres database.
-
-   1. Create a migration with `npm run migrate:new -- <name>`.
-   2. Give every migration a down step.
-   3. Apply migrations locally with `npm run migrate`.
-   4. Before the pull request opens, run `npm run migrate:down` on a copy of the local database and make sure it succeeds.
-
-   A migration that has reached `main` is never edited. To change it, write a new migration.
-   ```
-
-2. **Link.** No action is needed. `.claude/skills` -> `../.agents/skills` already exposes `running-migrations` to Claude Code. Check it with:
-   ```sh
-   ls .claude/skills/running-migrations/SKILL.md
-   ```
-
-3. **Change `.gitignore`** to the content shown under "Ignore check".
-
-4. **Add this line at the end of `CLAUDE.md`:**
-   ```markdown
-   - `running-migrations`: Use when creating, applying, changing or rolling back a database migration (`.agents/skills/running-migrations/SKILL.md`)
-   ```
-
-5. **Create `AGENTS.md`** (it doesn't exist yet):
-   ```markdown
-   # Parcel tracker
-
-   - `running-migrations`: Use when creating, applying, changing or rolling back a database migration (`.agents/skills/running-migrations/SKILL.md`)
-   ```
-
-6. **Stage** the files with the `git add` command under "Staging", after the ignore check passes.
+**5. Stage:** run the `git add` from the stop. I won't commit unless you ask.
 `````

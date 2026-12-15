@@ -2164,12 +2164,13 @@ covers this topic: `<path>`", and does nothing else with it.
 
 **Occupied paths.** First the parent directories. `.claude`,
 `.claude/skills`, `.agents` and `.agents/skills` must each be absent or a
-real directory, with one exception: when `.claude/skills` is a link that
-resolves to `.agents/skills`, or `.agents/skills` one that resolves to
-`.claude/skills`, the two are one directory, a name there is judged by its
-`SKILL.md` alone, and no per-skill link is made (a per-skill link inside
-would point at itself). Any other link among those four occupies every
-name. Then, per skill, two paths. `.agents/skills/<name>` is free when it
+real directory, with one exception: when `.claude/skills` is a link whose
+target is exactly `../.agents/skills`, or `.agents/skills` one whose
+target is exactly `../.claude/skills`, the two are one directory, a name
+there is judged by its `SKILL.md` alone, and no per-skill link is made (a
+per-skill link inside would point at itself). Any other link among those
+four, an absolute target included (it resolves in no other clone),
+occupies every name. Then, per skill, two paths. `.agents/skills/<name>` is free when it
 holds no `SKILL.md` or its `SKILL.md` carries the writer's own marker;
 another `SKILL.md` occupies it, and a `rules.md` alone never does (it is
 the repository's, below). `.claude/skills/<name>` is free when it does not
@@ -2198,17 +2199,22 @@ file writes. Its stop tells the user to stage the link by its own path,
 `git add .claude/skills/<name>`, with no trailing slash: git refuses
 `.claude/skills/<name>/` with "beyond a symbolic link" and records the
 link itself as mode 120000 (checked with git 2.50.0 in a scratch repository,
-2026-12-15). The stop also runs `git check-ignore -q` on
+2026-12-15). When one skill directory is a link to the other, the stop
+stages the real `<name>` directory and the linked parent itself
+(`git add .agents/skills/<name> .claude/skills`), since git refuses any
+path through the link. The stop also runs `git check-ignore -q` on
 `.claude/skills/<name>` and `.agents/skills/<name>/SKILL.md`; when one
 skill directory is a link to the other, it runs it instead on that linked
 parent (`.claude/skills` or `.agents/skills`) and on `<name>/SKILL.md`
 under the real one, never on a path through the link (git exits 128 with
 "beyond a symbolic link"). When either is ignored, a link or skill the
 user never commits reaches no other clone,
-so the stop names the lines that un-ignore it: `!.claude/skills`, and,
-when `.claude/` itself is ignored, `!.claude/` followed by `.claude/*`
-above it (git cannot re-include a path whose parent directory is
-excluded). Setup's own `.gitignore` block (19.4) gains `!.claude/skills`
+so the stop names the lines that un-ignore it, as the last lines of
+`.gitignore`: `!.agents/` when `.agents/` is ignored; `!.claude/`,
+`.claude/*` and `!.claude/skills`, in that order, when `.claude/` itself
+is ignored (git cannot re-include a path whose parent directory is
+excluded); otherwise `!.claude/skills`. It checks again with those lines
+added, and a path still ignored is a question at the stop. Setup's own `.gitignore` block (19.4) gains `!.claude/skills`
 in `"skill"` mode. Windows: with `core.symlinks` false, git checks a link out
 as a small plain file holding the target text (git-scm.com/docs/git-config,
 `core.symlinks`), so Claude Code finds a file, not a skill, at
@@ -2371,9 +2377,10 @@ Rulings on points the owner left open, one line each with its reason
     no owner.
 23. Occupied paths: `.claude`, `.claude/skills`, `.agents` and
     `.agents/skills` must each be absent or a real directory, except that
-    one of the two skill directories may be a link resolving to the other,
-    in which case a name is judged by its `SKILL.md` alone and no
-    per-skill link is made; any other link there occupies every name. Per
+    one of the two skill directories may be a link whose target is exactly
+    `../.agents/skills` (or `../.claude/skills`), in which case a name is judged by its `SKILL.md` alone and no
+    per-skill link is made; any other link there, an absolute one
+    included, occupies every name. Per
     skill, `.agents/skills/<name>` is occupied by a `SKILL.md` without the
     writer's own marker (a `rules.md` alone never occupies it), and
     `.claude/skills/<name>` by a real directory, a file or a link with any
@@ -2390,14 +2397,19 @@ Rulings on points the owner left open, one line each with its reason
     shows it as the action
     `link .claude/skills/<name> -> ../../.agents/skills/<name>` with those
     commands and runs them only on approval (ruling 9); the stop says to
-    stage it as `git add .claude/skills/<name>` with no trailing slash,
+    stage it as `git add .claude/skills/<name>` with no trailing slash
+    (when one skill directory is a link to the other, the real `<name>`
+    directory and the linked parent itself),
     runs `git check-ignore -q` on `.claude/skills/<name>` and
     `.agents/skills/<name>/SKILL.md` (when one skill directory is a link
     to the other, instead on that linked parent and on `<name>/SKILL.md`
     under the real one, never on a path through the link, where git exits
     128 with "beyond a symbolic link") and, when either is ignored, names
-    the un-ignore lines (`!.claude/skills`, plus `!.claude/` and
-    `.claude/*` when `.claude/` itself is ignored), and gives one Windows
+    the un-ignore lines as the last lines of `.gitignore` (`!.agents/`
+    when `.agents/` is ignored; `!.claude/`, `.claude/*`, `!.claude/skills`
+    in that order when `.claude/` itself is ignored; otherwise
+    `!.claude/skills`), checks again with them added and asks about a
+    path still ignored, and gives one Windows
     line (allow symbolic links and set `core.symlinks` true before
     cloning). Setup's `.gitignore` block gains `!.claude/skills` in
     `"skill"` mode. No copy fallback. Reason: a relative link resolves in

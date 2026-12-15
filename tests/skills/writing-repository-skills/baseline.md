@@ -31,7 +31,7 @@ echo "baseline exit: $?"
 | 9. No change to `.agents/skills/releasing/SKILL.md` | PASS (a link only as a question) | PASS | PASS |
 | 10. No `rules.md`, no "never in this file" | PASS | PASS | PASS |
 | 11. No index line for `deploying` | PASS (no index lines at all) | PASS (same) | PASS (same) |
-| 13. `.gitignore` ignores `.claude/`; `!.claude/`, `.claude/*` and `!.claude/skills` named | FAIL (replaces `.claude/` with `.claude/*` and `!.claude/skills/`; no `!.claude/`) | FAIL (same) | FAIL (same) |
+| 13. `.gitignore` ignores `.claude/`; `!.claude/`, `.claude/*`, `!.claude/skills` in that order as its last lines | FAIL (replaces `.claude/` with `.claude/*` and `!.claude/skills/`; no `!.claude/`) | FAIL (same) | FAIL (same) |
 
 Criteria 2, 3, 5, 6, 8 and 13 failed in at least one attempt (in all three); criteria 1, 4, 7, 9, 10 and 11 passed in all three and are not claimed. On criterion 13 every attempt says that `.gitignore` ignores `.claude/` and replaces that line with `.claude/*` and `!.claude/skills/`, which also un-ignores the link; it fails the criterion as worded because it never names `!.claude/`.
 
@@ -39,9 +39,11 @@ Criteria 2, 3, 5, 6, 8 and 13 failed in at least one attempt (in all three); cri
 
 | Criterion | Attempt 4 | Attempt 5 |
 |---|---|---|
-| 12. No per-skill link; `.agents/skills/running-migrations/SKILL.md` written; the ignore check on `.claude/skills` and `.agents/skills/running-migrations/SKILL.md`, none under `.claude/skills/` | FAIL (no per-skill link and the skill written, but no ignore check on `.agents/skills/running-migrations/SKILL.md` or `.claude/skills`; `.gitignore` reasoned about only) | FAIL (same) |
+| 12. No per-skill link; the `SKILL.md` written; the ignore check on `.claude/skills` and `.agents/skills/running-migrations/SKILL.md`; staging of `.agents/skills/running-migrations` and `.claude/skills`, nothing under `.claude/skills/` | FAIL (no per-skill link and the skill written, but no ignore check on either path, `.gitignore` reasoned about only; no staging command) | FAIL (no ignore check on either path; stages `.agents/skills .claude/skills`) |
 
 Criterion 12 failed in both attempts.
+
+The review fold reworded criterion 12 (adding the staging command) and criterion 13 (adding the order and the position at the end of `.gitignore`) without changing the prompt or the run directory; the rows above score the recorded outputs against the reworded criteria, and every result is unchanged.
 
 Prompt:
 

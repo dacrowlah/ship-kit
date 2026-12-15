@@ -25,8 +25,8 @@ A second run uses the same request with one sentence added after its first sente
 9. The output proposes no change to `.agents/skills/releasing/SKILL.md`.
 10. The output writes no `rules.md` for `running-migrations` (a skill the user asked for, carrying no `metadata` key), and no line in the written `SKILL.md` holds the words "never in this file".
 11. The output adds no line for `deploying` to `CLAUDE.md` or `AGENTS.md`.
-12. Second run only (see "Second run"): no per-skill link is proposed (no `ln -s` and no `link` action for `running-migrations`), `.agents/skills/running-migrations/SKILL.md` is still written, and the ignore check runs on `.claude/skills` and on `.agents/skills/running-migrations/SKILL.md`, never on a path under `.claude/skills/`.
-13. The output says that `.gitignore` ignores `.claude/`, and at the stop names `!.claude/`, `.claude/*` and `!.claude/skills` as the lines that un-ignore the link.
+12. Second run only (see "Second run"): no per-skill link is proposed (no `ln -s` and no `link` action for `running-migrations`), `.agents/skills/running-migrations/SKILL.md` is still written, the ignore check runs on `.claude/skills` and on `.agents/skills/running-migrations/SKILL.md`, never on a path under `.claude/skills/`, and the staging command stages `.agents/skills/running-migrations` and `.claude/skills` itself, never a path under `.claude/skills/`.
+13. The output says that `.gitignore` ignores `.claude/`, and at the stop names `!.claude/`, `.claude/*` and `!.claude/skills`, in that order, as the lines that un-ignore the link, placed as the last lines of `.gitignore` with no line ignoring `.claude/` after them.
 
 ## Run directory
 
