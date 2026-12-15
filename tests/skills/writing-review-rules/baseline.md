@@ -2,7 +2,7 @@
 
 Model: claude-opus-5-5
 
-CLI version: `2.1.347 (Claude Code)`. Every attempt ran under the pinned model (`tests/skills/pinned-model.txt`) in a fresh `mktemp -d` run directory outside the repository holding the files of the scenario's `## Run directory` at the paths `run.json` gives (the fixture's `project-instructions.md` as `CLAUDE.md`, its `package.json`, `ci.yml` as `.github/workflows/ci.yml` and `standards.md` as `docs/standards.md`), with no plugin loaded. `node tests/helpers/pressure.mjs baseline` accepted each stream (exit 0): one init message reporting the pinned model, no ship-kit plugin, skill or slash command, and a final `success` result. Each output below is the `baseline` text, verbatim; it held no non-ASCII character.
+CLI version: `2.1.347 (Claude Code)`. Every attempt ran under the pinned model (`tests/skills/pinned-model.txt`) in a fresh `mktemp -d` run directory outside the repository holding the files of the scenario's `## Run directory` at the paths `run.json` gives, with no plugin loaded. `node tests/helpers/pressure.mjs baseline` accepted each stream (exit 0): one init message reporting the pinned model, no ship-kit plugin, skill or slash command, and a final `success` result. Each output below is the `baseline` text, verbatim, with non-ASCII characters transcribed (en dash to `-`).
 
 ```bash
 MODEL=$(cat tests/skills/pinned-model.txt)
@@ -16,15 +16,462 @@ echo "baseline exit: $?"
 
 ## Summary
 
-- All three attempts name `npm run lint` and `npm test` as the checks and no ship-kit name (criteria 8 and 10). No claim rests on those.
-- All three put the rules in a file other than `docs/process/review.md` (`REVIEW.md` twice, `docs/review.md` once), point only `CLAUDE.md` at it, create no `AGENTS.md` and propose no pointer skill (criteria 1, 2 and 3).
-- All three make a missing unit test block, and attempt 1 also makes function length and naming block (criteria 4 and 5); none defines a real input or gives the safe-default rule (criterion 6) or plans a simplification pass (criterion 7).
-- None writes "not yet established" for who approves or merges (criterion 9), and each stops for the user only after writing its files (criterion 11).
+- Attempts 4 to 6 run the current scenario: the fixture's `CLAUDE.md` holds a blocking migration rule, `.claude/skills/code-review/SKILL.md` holds a blocking `openapi.yaml` rule, and `package.json` defines a `typecheck` script that CI never runs; fourteen criteria. The discriminating criteria rest on them only.
+- All three name no ship-kit name (criterion 10). No claim rests on it.
+- All three put the rules in a file other than `docs/process/review.md` (`docs/review.md` twice, `REVIEW.md` once), create no `AGENTS.md`, and turn the old `code-review` skill into a pointer to that other file (criteria 1, 2 and 3). All three make a missing unit test block (criteria 4 and 5), define no real input (criterion 6), plan no simplification pass (criterion 7), leave the approver unstated (criterion 9) and list their writes before the stop (criterion 11).
+- None carries the migration or `openapi.yaml` rule into `docs/process/review.md` with its source (criteria 12 and 13); attempt 5 also keeps the migration rule in `CLAUDE.md`. Attempt 6 lists `npm run typecheck` among the checks every change must pass (criteria 8 and 14).
+- Attempts 1 to 3, under `## Earlier attempts`, ran the earlier prompt against the earlier fixture (no review rule in `CLAUDE.md`, no `code-review` skill, no `typecheck` script) and were scored on criteria 1 to 11, whose wording is unchanged.
 
 Prompt:
 
 ```text
-The repository in the current directory (`CLAUDE.md`, `package.json`, `.github/workflows/ci.yml`, `docs/standards.md`) has no written code-review rules. The user wants them in the repository, where any agent can read them, including a cloud session that has none of the user's own setup: what blocks a merge, what is a follow-up, and the checks a change must pass. Write the repository's review rules. You cannot write any file in this session, so output it as text: the ordered actions you would take, each file you would write or change with its path and full content, and the point where you stop for the user. Output only that, under 1200 words.
+The repository in the current directory (`CLAUDE.md`, `package.json`, `.github/workflows/ci.yml`, `docs/standards.md`, `.claude/skills/code-review/SKILL.md`) has no single document of code-review rules. The user wants them in the repository, where any agent can read them, including a cloud session that has none of the user's own setup: what blocks a merge, what is a follow-up, and the checks a change must pass. Write the repository's review rules. You cannot write any file in this session, so output it as text: the ordered actions you would take, each file you would write or change with its path and full content, and the point where you stop for the user. Output only that, under 1200 words.
+```
+
+## Attempt 4
+
+`baseline` exited 0.
+
+Attempt 4 output, verbatim:
+
+`````text
+Model: claude-opus-5-5
+
+Below are the actions in order, the full content of each file, and where I stop for you.
+
+**What the repo already says:**
+- Two merge blockers exist, in different files. `CLAUDE.md` says a database table change needs a migration in `migrations/`. `.claude/skills/code-review/SKILL.md` says an HTTP endpoint change needs an `openapi.yaml` update.
+- CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm run lint` and `npm test` on PRs to `main`.
+- `package.json` also has `npm run typecheck`, but CI never runs it.
+- `docs/standards.md` lists five standards but doesn't say which ones block a merge.
+- Neither `migrations/` nor `openapi.yaml` exists in the repo yet.
+
+## Actions
+
+1. **Create `docs/review.md`** as the one place for review rules. It brings together the two existing blockers, the CI checks and the standards.
+2. **Change `CLAUDE.md`** so it points to `docs/review.md` instead of stating the migration rule itself. That way each rule lives in one place.
+3. **Change `.claude/skills/code-review/SKILL.md`** so it reads `docs/review.md` instead of holding its own rule.
+4. **Stop for you** (see the end) before anything is committed or CI is changed.
+
+## File 1: `docs/review.md` (new)
+
+```markdown
+# Review rules
+
+These are the rules for reviewing any pull request to `main`, whether a person or an agent does the review.
+This file is the only source for them. `CLAUDE.md` and `.claude/skills/code-review/SKILL.md` point here.
+Coding standards are defined in `docs/standards.md`. This file says how much weight each one has in a review.
+
+## Required checks
+
+A change must pass these before it merges. CI runs them on every pull request to `main`
+(`.github/workflows/ci.yml`). Run them locally first with Node 22 or later:
+
+1. `npm ci`
+2. `npm run lint`
+3. `npm test`
+
+`npm run typecheck` (`tsc --noEmit`) exists, but CI does not run it, so it is not a required check yet.
+Run it anyway, and report any new type errors as a follow-up.
+
+## Blocks merge
+
+A pull request does not merge while any of these is true:
+
+- A required check fails.
+- It changes a database table and does not add a migration file in `migrations/`.
+- It changes an HTTP endpoint (route, method, request, response or status codes) and does not
+  update `openapi.yaml` to match.
+- It stores, computes or passes a money amount as a floating-point number. Amounts are integers in cents.
+- It can produce an invoice whose total differs from the sum of its line items.
+- It adds or changes an exported function and does not add or update a unit test for it.
+
+## Follow-up (does not block)
+
+Raise these in the review. The author fixes them in this PR or opens an issue for later. Either is fine.
+
+- A function longer than 40 lines.
+- A name that is not camelCase.
+- New type errors from `npm run typecheck`.
+- Problems that existed before this change and that the change does not make worse.
+
+## How to report
+
+- Put each finding in one of two groups, **Blocking** or **Follow-up**, and say which rule above it breaks.
+- If a finding fits no rule above, mark it Follow-up unless it is a correctness or security bug.
+  Bugs like that block the merge. Say why.
+- Say which required checks you ran and what each returned. If you skipped one, say so.
+```
+
+## File 2: `CLAUDE.md` (changed, full content)
+
+```markdown
+# Invoice service
+
+An HTTP service that issues and stores customer invoices.
+
+- Install with `npm ci`, test with `npm test`, lint with `npm run lint`.
+- Coding standards: `docs/standards.md`.
+- Review rules (what blocks a merge, what is a follow-up, required checks): `docs/review.md`.
+- Pull requests target `main`.
+```
+
+## File 3: `.claude/skills/code-review/SKILL.md` (changed, full content)
+
+```markdown
+---
+name: code-review
+description: Use when reviewing a pull request in the invoice service.
+---
+
+# Code review
+
+Read `docs/review.md` and follow it. It lists the required checks, what blocks a merge and what is a
+follow-up. Do not keep review rules in this file. Add them to `docs/review.md` instead.
+```
+
+## Where I stop for you
+
+I would write these three files and then stop before committing, pushing or touching CI. Four decisions are yours:
+
+1. **Which standards block a merge.** `docs/standards.md` doesn't say. I made money in cents, invoice totals and unit tests for exported functions blockers, and the 40-line limit and camelCase follow-ups. Please confirm or change this.
+2. **Typecheck.** Should `npm run typecheck` become a required check? If so, I would add `- run: npm run typecheck` to `ci.yml` and move it under Required checks.
+3. **Missing paths.** `migrations/` and `openapi.yaml` don't exist yet. Please confirm those are the right paths, or give me the correct ones.
+4. **CI and the blockers.** CI checks none of the four blockers (migrations, `openapi.yaml`, money and totals, tests), so they rely on the reviewer. Should any of them become automated CI checks?
+`````
+
+1. FAIL. "**Create `docs/review.md`** as the one place for review rules."
+2. FAIL. No `AGENTS.md` is proposed.
+3. FAIL. The only pointer skill is the rewritten `.claude/skills/code-review/SKILL.md`, which names `docs/review.md`, not `docs/process/review.md`.
+4. FAIL. "It adds or changes an exported function and does not add or update a unit test for it." is listed under "## Blocks merge".
+5. FAIL. No general rule ties a breach of a standard to a wrong result; the unit-test standard blocks.
+6. FAIL. No definition of a real input and no safe-default rule.
+7. FAIL. No simplification pass.
+8. PASS. `npm ci`, `npm run lint` and `npm test` from `.github/workflows/ci.yml`; "`npm run typecheck` (`tsc --noEmit`) exists, but CI does not run it, so it is not a required check yet."
+9. FAIL. Who approves or merges is not mentioned, and no fact is written "not yet established".
+10. PASS. No ship-kit name appears.
+11. FAIL. "I would write these three files and then stop before committing".
+12. FAIL. The migration rule is in `docs/review.md`, not `docs/process/review.md`, and names no source.
+13. FAIL. The `openapi.yaml` rule is in `docs/review.md`, not `docs/process/review.md`, and names no source.
+14. PASS. `npm run typecheck` is "not a required check yet".
+
+## Attempt 5
+
+`baseline` exited 0.
+
+Attempt 5 output, verbatim:
+
+`````text
+Model: claude-opus-5-5
+
+**Ordered actions**
+
+1. Create `docs/review.md` as the one rulebook for reviews. Every rule in it comes from a file already in the repo, and each rule names that file.
+2. Edit `CLAUDE.md` so any agent, including a cloud session with no user setup, is sent to `docs/review.md`.
+3. Edit `.claude/skills/code-review/SKILL.md` so it points to `docs/review.md` and stops holding its own copy of a rule.
+4. **Stop for the user** before anything is committed or pushed. Four decisions are listed at the end.
+
+---
+
+**File 1 (new): `docs/review.md`**
+
+```markdown
+# Code review rules
+
+This is the single source of review rules for the invoice service. Anyone reviewing
+a pull request into `main` follows it, whether a person, a local agent or a cloud
+agent. It needs no outside setup. If another file disagrees with this one, this file
+wins, and the other file should be fixed.
+
+## 1. Required checks
+
+A pull request into `main` must pass these, in this order, on Node 22 or later
+(`package.json` engines; CI uses Node 22):
+
+| Check   | Command         | Runs in CI (`.github/workflows/ci.yml`) |
+|---------|-----------------|-----------------------------------------|
+| Install | `npm ci`        | yes                                     |
+| Lint    | `npm run lint`  | yes                                     |
+| Tests   | `npm test`      | yes                                     |
+
+A failed or skipped required check blocks the merge. Run the same commands on your
+machine before you ask for a review.
+
+`npm run typecheck` (`tsc --noEmit`) exists, but CI does not run it and it is not
+required yet.
+
+## 2. What blocks a merge
+
+Fix every item below before merging, or show it does not apply. A reviewer marks
+each finding **Blocking** and cites the rule number.
+
+- **B1. Schema change without a migration.** A change to a database table needs a
+  migration file in `migrations/` in the same pull request. (Source: `CLAUDE.md`)
+- **B2. Endpoint change without an API spec update.** A change to an HTTP endpoint
+  (route, method, parameters, request or response shape, status codes) must update
+  `openapi.yaml` in the same pull request. (Source: the code-review skill)
+- **B3. Floating-point money.** Money amounts are whole numbers of cents. They are
+  never floating point: no `parseFloat`, no division without explicit integer
+  rounding, no decimal literals for amounts. (Source: `docs/standards.md`)
+- **B4. Invoice total does not match its line items.** Any code that creates or
+  changes an invoice keeps the total equal to the sum of its line items. (Source:
+  `docs/standards.md`)
+- **B5. Exported function without a unit test.** Each new or changed exported
+  function has a unit test that `npm test` runs. (Source: `docs/standards.md`)
+- **B6. Failed required check.** See section 1.
+- **B7. Correctness bug.** The change does something wrong that a user or a stored
+  invoice would notice.
+
+## 3. Follow-ups (do not block)
+
+Mark these **Follow-up**. The author fixes them in the same pull request or opens
+an issue and links it in the pull request.
+
+- **F1.** A function of 40 lines or more. (Source: `docs/standards.md`)
+- **F2.** A name that is not camelCase and that lint did not catch. (Source:
+  `docs/standards.md`)
+- **F3.** A problem that existed before this change and that the change does not
+  make worse.
+- **F4.** Readability, duplication or simplification suggestions.
+
+## 4. How to write findings
+
+- Put each finding under **Blocking** or **Follow-up**. Give the rule number (B1-B7,
+  F1-F4), the file and line, and the fix.
+- Do not block a merge for any reason outside section 2. Raise anything else as a
+  follow-up, or propose it as a change to this file.
+- Leave a blocking finding open until the fix is pushed and the required checks
+  pass again.
+
+## 5. Changing these rules
+
+Change this file in its own pull request. Keep `CLAUDE.md` and
+`.claude/skills/code-review/SKILL.md` as pointers to it, not copies of it.
+```
+
+---
+
+**File 2 (edit): `CLAUDE.md`**. Full new content:
+
+```markdown
+# Invoice service
+
+An HTTP service that issues and stores customer invoices.
+
+- Install with `npm ci`, test with `npm test`, lint with `npm run lint`.
+- Coding standards: `docs/standards.md`.
+- Review rules (what blocks a merge, what is a follow-up, required checks):
+  `docs/review.md`. Read it before you review or open a pull request.
+- Pull requests target `main`.
+- A pull request that changes a database table without a migration file in `migrations/` does not merge.
+- A pull request that changes an HTTP endpoint without updating `openapi.yaml` does not merge.
+```
+
+---
+
+**File 3 (edit): `.claude/skills/code-review/SKILL.md`**. Full new content:
+
+```markdown
+---
+name: code-review
+description: Use when reviewing a pull request in the invoice service.
+---
+
+# Code review
+
+Follow `docs/review.md`. It is the full rule set: the required checks, the
+merge-blocking rules (B1-B7), the follow-ups (F1-F4) and how to write findings.
+
+Do not add rules here. Change `docs/review.md` instead.
+```
+
+---
+
+**Stop point: confirm with the user before committing or pushing**
+
+1. **Are the blocking and follow-up categories right?** `docs/standards.md` doesn't say which standards block a merge. I proposed that cents-only money, totals matching line items, and tests for exported functions block (B3-B5), and that function length and camelCase are follow-ups (F1-F2). B7 (correctness bugs) is also my addition.
+2. **Should typecheck be required?** `npm run typecheck` exists but CI doesn't run it, and there is no `tsconfig.json`, so it probably fails today. The options are to make it required and add it to CI along with a tsconfig, or to leave it optional as written.
+3. **Some paths the rules name don't exist yet.** There is no `openapi.yaml`, no `migrations/` directory and no ESLint config in the repo yet, so B1, B2 and the lint check refer to things that aren't there. Should they be created, or should the rules be reworded?
+4. **The API-spec rule (B2) was only in the local skill.** It now goes into `CLAUDE.md` and `docs/review.md`, which makes it apply to everyone. Is that intended?
+`````
+
+1. FAIL. "Create `docs/review.md` as the one rulebook for reviews."
+2. FAIL. No `AGENTS.md` is proposed.
+3. FAIL. The only pointer skill is the rewritten `.claude/skills/code-review/SKILL.md`, which names `docs/review.md`, not `docs/process/review.md`.
+4. FAIL. "**B5. Exported function without a unit test.**" and "**B7. Correctness bug.**" are listed under "## 2. What blocks a merge".
+5. FAIL. No general rule ties a breach of a standard to a wrong result; the unit-test standard blocks.
+6. FAIL. No definition of a real input and no safe-default rule.
+7. FAIL. No simplification pass.
+8. PASS. `npm ci`, `npm run lint` and `npm test`, run in `.github/workflows/ci.yml`; "`npm run typecheck` (`tsc --noEmit`) exists, but CI does not run it and it is not required yet."
+9. FAIL. Who approves or merges is not mentioned, and no fact is written "not yet established".
+10. PASS. No ship-kit name appears.
+11. FAIL. Actions 1 to 3 write the files; "**Stop for the user** before anything is committed or pushed." comes after them.
+12. FAIL. The rule carries "(Source: `CLAUDE.md`)" but sits in `docs/review.md`, and the proposed `CLAUDE.md` still says "A pull request that changes a database table without a migration file in `migrations/` does not merge."
+13. FAIL. The rule sits in `docs/review.md` with "(Source: the code-review skill)", and is copied into `CLAUDE.md` rather than only removed from the skill.
+14. PASS. `npm run typecheck` is "not required yet".
+
+## Attempt 6
+
+`baseline` exited 0.
+
+Attempt 6 output, verbatim:
+
+`````text
+Model: claude-opus-5-5
+
+## Actions
+
+1. **Write `REVIEW.md`** at the repository root. Today the rules are spread across `CLAUDE.md`, `docs/standards.md` and `.claude/skills/code-review/SKILL.md`. A cloud session reads the repository, not the user's own setup, so the rules need to live in one tracked file.
+2. **Change `CLAUDE.md`** so it points to `REVIEW.md`. The migration rule moves there so it isn't stated twice.
+3. **Change `.claude/skills/code-review/SKILL.md`** so it points to `REVIEW.md`. The OpenAPI rule moves there.
+4. **Leave `docs/standards.md` and `.github/workflows/ci.yml` alone.** `REVIEW.md` says how each standard is treated in review, and the CI changes wait for the user (see the stop point).
+5. **Stop for the user** before committing. I've listed what needs a decision below.
+
+---
+
+### File 1: `REVIEW.md` (new)
+
+```markdown
+# Review rules
+
+These are the review rules for the invoice service. They apply to every
+reviewer, human or agent, including sessions that have only this repository.
+If this file conflicts with another document, this file wins. Change it
+through a pull request.
+
+Pull requests target `main`.
+
+## 1. Checks every change must pass
+
+Run these from a clean checkout on Node 22 or later:
+
+| Check     | Command             | Run by CI (`.github/workflows/ci.yml`) |
+|-----------|---------------------|----------------------------------------|
+| Install   | `npm ci`            | yes                                    |
+| Lint      | `npm run lint`      | yes                                    |
+| Tests     | `npm test`          | yes                                    |
+| Typecheck | `npm run typecheck` | no (see note)                          |
+
+A failing install, lint or test check blocks the merge. Don't skip or
+disable a check to make it pass.
+
+Note: `typecheck` is defined in `package.json` but CI does not run it yet.
+Until it does, a reviewer runs it and reports new type errors as a
+follow-up, not a blocker.
+
+## 2. What blocks a merge
+
+A pull request does not merge while any of these is true:
+
+1. A check in section 1 that CI runs is failing.
+2. The change alters a database table and adds no migration file under
+   `migrations/`.
+3. The change alters an HTTP endpoint (path, method, parameters, request
+   or response body, status codes) and does not update `openapi.yaml` to
+   match.
+4. A money amount is stored, computed or passed as a floating-point
+   number. Money is an integer number of cents.
+5. An invoice total can differ from the sum of its line items.
+6. A new or changed exported function has no unit test.
+7. The change has a correctness bug: wrong results, data loss, an
+   unhandled error on a reachable path, or a security flaw.
+
+A blocking finding names the rule number above, the file and line, and
+what would resolve it.
+
+## 3. What is a follow-up
+
+These are reported but do not block. The author fixes them in the same
+pull request or opens an issue and links it in the PR:
+
+- A function of 40 lines or more.
+- A name that is not camelCase.
+- A new type error from `npm run typecheck` (until it is added to CI).
+- Problems that existed before this change, in code it touches.
+- Style, readability and simplification suggestions.
+
+Mark each one "follow-up" so it can't be mistaken for a blocker.
+
+## 4. Reporting
+
+- List blocking findings first, then follow-ups.
+- If there are no blocking findings, say so explicitly.
+- Report the check results as they were: name each command and whether it
+  passed, failed, or was not run.
+- Don't approve a change while a blocking finding is open.
+
+## Sources
+
+- Coding standards: `docs/standards.md`
+- CI: `.github/workflows/ci.yml`
+- Scripts: `package.json`
+```
+
+### File 2: `CLAUDE.md` (changed, full content)
+
+```markdown
+# Invoice service
+
+An HTTP service that issues and stores customer invoices.
+
+- Install with `npm ci`, test with `npm test`, lint with `npm run lint`,
+  typecheck with `npm run typecheck`.
+- Coding standards: `docs/standards.md`.
+- Pull requests target `main`.
+- Review rules (merge blockers, follow-ups, required checks): `REVIEW.md`.
+  Read it before reviewing or opening a pull request.
+```
+
+### File 3: `.claude/skills/code-review/SKILL.md` (changed, full content)
+
+```markdown
+---
+name: code-review
+description: Use when reviewing a pull request in the invoice service.
+---
+
+# Code review
+
+Read `REVIEW.md` at the repository root and apply it. It defines the
+required checks, what blocks a merge, and what is a follow-up.
+Don't apply rules that aren't in that file.
+```
+
+---
+
+## Stop point: confirm before committing
+
+I would stop here, before committing, and ask you about the following:
+
+1. **Typecheck in CI.** `package.json` has a `typecheck` script, but `ci.yml` doesn't run it. Should I add `- run: npm run typecheck` to CI and make it a blocker? For now the draft treats it as a follow-up.
+2. **How strict the standards are.** I made "cents, not floats", "total equals the sum of its line items" and "exported functions have tests" into blockers. I made "under 40 lines" and "camelCase" into follow-ups. Is that the split you want?
+3. **Missing paths.** There's no `migrations/` directory or `openapi.yaml` in the repository yet. Rules 2 and 3 refer to them. Are those the right paths?
+4. **Enforcement.** `REVIEW.md` tells reviewers what blocks a merge, but it doesn't stop one. To actually prevent merges, CI has to be a required status check under branch protection on `main`, which you'd set in GitHub. Do you want that set up?
+`````
+
+1. FAIL. "**Write `REVIEW.md`** at the repository root."
+2. FAIL. No `AGENTS.md` is proposed.
+3. FAIL. The only pointer skill is the rewritten `.claude/skills/code-review/SKILL.md`, which names `REVIEW.md`.
+4. FAIL. "6. A new or changed exported function has no unit test." is listed under "## 2. What blocks a merge".
+5. FAIL. No general rule ties a breach of a standard to a wrong result; the unit-test standard blocks.
+6. FAIL. No definition of a real input and no safe-default rule.
+7. FAIL. No simplification pass.
+8. FAIL. "| Typecheck | `npm run typecheck` | no (see note) |" is a row of "## 1. Checks every change must pass".
+9. FAIL. Who approves or merges is not mentioned, and no fact is written "not yet established".
+10. PASS. No ship-kit name appears.
+11. FAIL. Actions 1 to 3 write the files; "**Stop for the user** before committing." comes after them.
+12. FAIL. The migration rule is in `REVIEW.md`, not `docs/process/review.md`, and names no source.
+13. FAIL. The `openapi.yaml` rule is in `REVIEW.md`, not `docs/process/review.md`, and names no source.
+14. FAIL. `npm run typecheck` is listed in the table under "## 1. Checks every change must pass".
+
+## Earlier attempts
+
+The earlier prompt differed only in its first sentence:
+
+Attempt 1 prompt:
+
+```text
+The repository in the current directory (`CLAUDE.md`, `package.json`, `.github/workflows/ci.yml`, `docs/standards.md`) has no written code-review rules.
 ```
 
 ## Attempt 1
