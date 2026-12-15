@@ -9,7 +9,7 @@ The result is the repository's review rules in `docs/process/review.md`, where a
 
 ## 1. Read the repository
 
-Read `docs/`, `CONTRIBUTING.md`, `CODEOWNERS`, `CLAUDE.md`, `AGENTS.md`, `.claude/skills/`, CI workflows, hooks, package manifests or Makefile, ignore rules, and any existing `docs/process/review.md`.
+Read `docs/` (every `docs/process/` file included), `CONTRIBUTING.md`, `CODEOWNERS`, `CLAUDE.md`, `AGENTS.md`, `.claude/skills/`, CI workflows, hooks, package manifests or Makefile, and ignore rules.
 
 Record:
 
@@ -38,7 +38,7 @@ Record:
    - Review rules (what blocks, follow-ups, checks): `docs/process/review.md`
    ```
 
-4. For each review rule step 1 found outside the document: the edit that removes it at its old site, now carried in the gates table.
+4. For each review rule now carried in the gates table that step 1 found in `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or a `docs/` file outside `docs/process/`: the edit that removes it there. A line that only points to another `docs/process/` file stays, such as the index line another writer skill added, and the output says so. Every `docs/process/` file, hooks, CI, build files and skills stay as they are.
 
 ## 3. Stop for the user
 

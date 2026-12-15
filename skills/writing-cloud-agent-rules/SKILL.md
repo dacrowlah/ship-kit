@@ -9,7 +9,7 @@ The result is `docs/process/cloud-agents.md` plus thin pointers to it. Rule text
 
 ## 1. Read the repository
 
-Read `docs/` (`docs/process/` included), `CONTRIBUTING.md`, `CLAUDE.md`, `AGENTS.md`, `.claude/skills/`, CI workflows, hook files, package manifests or Makefile, and ignore rules.
+Read `docs/` (every `docs/process/` file included), `CONTRIBUTING.md`, `CLAUDE.md`, `AGENTS.md`, `.claude/skills/`, CI workflows, hook files, package manifests or Makefile, and ignore rules.
 
 Record:
 
@@ -38,7 +38,7 @@ Record:
    - Cloud-job rules (setup, branch, long runs, GitHub limits, review loop, report): `docs/process/cloud-agents.md`
    ```
 
-4. For each cloud-job rule (one that names cloud jobs; a general rule stays) step 1 found in `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or a `docs/` file outside `docs/process/`: the edit that removes it there, whether the document carries it or the rule text contradicts it. Files under `docs/process/`, hooks, CI, build files and skills stay as they are.
+4. For each cloud-job rule (one that names cloud jobs; a general rule stays) step 1 found in `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or a `docs/` file outside `docs/process/`: the edit that removes it there, whether the document carries it or the rule text contradicts it. A line that only points to another `docs/process/` file stays, such as the index line another writer skill added, and the output says so. Every `docs/process/` file, hooks, CI, build files and skills stay as they are.
 
 ## 3. Stop for the user
 

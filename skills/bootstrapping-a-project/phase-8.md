@@ -57,6 +57,10 @@ proven able to fail:
 The scaffold also lands the theme module with the spec's first tokens and the
 shared components the first screen needs.
 
+The plan file is committed as `agents.commitAndPush` allows; with no ship-kit
+config, the implementer commits it as the first commit on its own branch
+(step 4), or the user commits it; the plan step says which.
+
 **Planted violations.** For each gate, a scratch copy gets a deliberate
 violation, the gate goes red for the right reason (each plant pins a message
 naming its rule), the copy is discarded. Commit the plants with a script that

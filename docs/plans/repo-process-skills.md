@@ -30,6 +30,8 @@
 
 15. The interview (ruling 5): each optional part is one question with a default, asked after detection, and runs only on a yes. Setup asks, in order: write each missing process document (review, shipping, cloud agents, dispatching; default yes for a document the repository lacks); render ship-kit's workflow rules into `docs/process/ship-kit.md` with one pointer line in `CLAUDE.md` and `AGENTS.md`, instead of the `CLAUDE.md` block (default yes on a fresh install, no on an update, where a yes migrates the existing block); audit agent memory now (default no); add a memory write gate to the user's own setup (asked last, default no). Bootstrapping asks the same questions at the phases that use them; the cloud-agent and dispatch documents are asked only when the user will run cloud jobs. A no leaves today's behaviour unchanged.
 
+16. Existing repository skills that cover a writer's topic are left as they are; each repository is handled by hand when the writers are first run on it.
+
 ## File map
 
 Every skill task also ships `tests/skills/<skill>/run.json` (`dmi: false`, `jsonSchema: null`, `prompt` equal to the scenario's `## Prompt`, `files` equal to its `## Run directory`).
