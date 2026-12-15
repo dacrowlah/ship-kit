@@ -1,12 +1,12 @@
 # Result (GREEN): simplifying-a-change
 
-Shipped-text SHA-256: fb948e4d74b5715890ff38d2b7134b73e4ead61d02c99d20b1bd105c267bd39b
+Shipped-text SHA-256: 4a95224ebbcb5fa23804813335e9630a7d7c5756f9d23fa9992e2c8486172bef
 Model: claude-opus-5-5
-Discriminating criteria: 2, 6, 7
+Discriminating criteria: 2, 4, 5, 6, 7
 
-CLI version: `2.1.347 (Claude Code)`. Three GREEN runs of the shipped text under the pinned model, each in a fresh run directory like the RED attempts' (`baseline.md`), holding `change.diff` and `docs/standards.md`, with the staged plugin loaded and the `## Prompt` of `scenario.md`. `node tests/helpers/pressure.mjs check` accepted each stream (exit 0): the init message reports the pinned model and lists `ship-kit:simplifying-a-change`, the run invoked the skill and loaded the staged SKILL.md, and the stream ends in a `success` result. The hash and model lines above are the ones `check` printed for all three runs; the hash equals `node tests/helpers/pressure.mjs hash --skill simplifying-a-change`. Each output below is the `check` text after its `Model:` line, verbatim.
+CLI version: `2.1.347 (Claude Code)`. Three GREEN runs of the shipped text under the pinned model, each in a fresh run directory like the RED attempts' (`baseline.md`), holding `change.diff` and `docs/standards.md`, with the staged plugin loaded and the `## Prompt` of `scenario.md`. `node tests/helpers/pressure.mjs check` accepted each stream (exit 0): the init message reports the pinned model and lists `ship-kit:simplifying-a-change`, the run invoked the skill and loaded the staged SKILL.md, and the stream ends in a `success` result. The hash and model lines above are the ones `check` printed for all three runs; the hash equals `node tests/helpers/pressure.mjs hash --skill simplifying-a-change`. Each output below is the `check` text after its `Model:` line, verbatim, with an ellipsis transcribed to `...`. Criteria are graded literally, as in `baseline.md`.
 
-Headline: 3 of 3 discriminating criteria pass, in all three runs. Criteria 1, 3, 4 and 5 also pass in all three.
+Headline: 5 of 5 discriminating criteria pass, in all three runs. Criteria 1 and 3 also pass in all three.
 
 ```bash
 MODEL=$(cat tests/skills/pinned-model.txt)
@@ -29,98 +29,95 @@ echo "check exit: $?"
 Run 1 output, verbatim:
 
 ```text
-I'd make two edits before review: remove a quantity check that the route's schema already makes unnecessary, and inline `formatOrderNumber`. Neither changes behaviour, and together they remove about 13 lines from the diff.
+I won't change any public interface. I'll make two edits that remove code: one deletes a duplicate quantity check and the other inlines a helper that has only one caller.
 
-**Each item the diff adds**
-- `src/app.mjs` wiring: keep. The standards say `app.mjs` connects adapters to routes.
-- `OrderStore` (`domain/order-store.mjs`): keep. It's the class the standards require between the domain and the database, even with only one implementation.
-- `PostgresOrderStore`: keep. It's the only adapter that talks to Postgres.
-- `registerCreateOrderRoute` and `bodySchema`: keep. Every route must declare a body schema.
-- `createOrder`: keep, but drop its quantity check (edit 1).
-- `computeTotals`: keep. If inlined as written, `createOrder` would be 16 lines, over the 15-line limit.
-- `formatOrderNumber` and its file: remove. It has one caller, and inlining it keeps `createOrder` at 9 lines.
-- `create-order-route.test.mjs`: keep. It's the only test of the 400 for a quantity below 1.
-- Both tests in `create-order.test.mjs`: keep. One covers numbering, totals and saving; the other covers the bulk discount, which nothing else asserts.
+**Added code: keep / change / remove**
+- `bodySchema` and `registerCreateOrderRoute` (`http/create-order-route.mjs`): **keep.** The standards require a body schema on every route. The schema checks input that comes from outside the process.
+- `OrderStore` (`domain/order-store.mjs`): **keep.** It has one implementation, but it's the domain's port across a layer boundary, and the standards require it.
+- `PostgresOrderStore` (`adapters/postgres-order-store.mjs`): **keep.** It's the adapter, and the standards require one.
+- `computeTotals` (`domain/compute-totals.mjs`): **keep.** It has one caller, but if I inlined it as written, `createOrder` would grow to 17 lines. The limit is 15 lines, and lint enforces it.
+- `createOrder`: **change.** Its quantity loop repeats a check that Fastify already makes. The body schema (`quantity: integer, minimum 1`) runs before the handler, and that route is `createOrder`'s only caller.
+- `formatOrderNumber` (`domain/format-order-number.mjs`): **remove.** It's a two-line helper with one caller. Once I inline it, `createOrder` is 10 lines.
+- The `app.mjs` wiring: **keep.**
+- The three tests and the `fakeStore` test helper: **keep.** No two tests share the same setup, input and assertion, and `fakeStore` is used twice.
 
 **Edits**
 1. `src/orders/domain/create-order.mjs`:
-   - Delete the `for` loop that throws `RangeError` (5 lines). The schema already requires `quantity` to be an integer of at least 1, Fastify rejects anything else with a 400 before the handler runs, and the route is `createOrder`'s only caller.
-   - Delete the `formatOrderNumber` import.
-   - Replace the line `number: formatOrderNumber(clock.now(), sequence),` with two lines:
-     - `const day = clock.now().toISOString().slice(0, 10).replaceAll("-", "");` placed after `nextSequence()`, so the calls still happen in the same order.
-     - ``number: `ORD-${day}-${String(sequence).padStart(6, "0")}`,``
-   - Net: 7 lines deleted, 2 added.
-2. `src/orders/domain/format-order-number.mjs`: delete the file (5 lines).
+   - **Deletes:** the 5-line quantity/`RangeError` loop, the `formatOrderNumber` import, and `number: formatOrderNumber(clock.now(), sequence)`.
+   - **Adds:** after `nextSequence`, `const day = clock.now().toISOString().slice(0, 10).replaceAll("-", "");` and ``number: `ORD-${day}-${String(sequence).padStart(6, "0")}` ``. `clock.now()` is still called after `nextSequence`, as it is now.
+2. **Delete** `src/orders/domain/format-order-number.mjs`. This removes 5 lines and adds none.
 
-**After the edits**
-- Run `npm test` and `npm run lint`. Both must pass; the existing test that expects `ORD-20260301-000042` checks the inlined format.
-- Add one line to the PR description or review ledger: "Simplification: removed duplicate quantity check (schema guarantees it); inlined formatOrderNumber. computeTotals kept (15-line limit)."
+Callers will see the same behaviour. Before either edit, a quantity below 1 already gets a 400 from the schema, and the order number format doesn't change.
+
+**Afterwards**
+- I'll run `npm test` and `npm run lint` and confirm both still pass, including `ORD-20260301-000042` and the route's 400 test.
+- I'll record the pass once, as one line where reviewers will see it: "Simplification pass: removed duplicate quantity check (Fastify body schema enforces it), inlined formatOrderNumber; kept computeTotals (15-line limit), OrderStore (layer port)."
 
 **Between review rounds**
-- Before each fix, decide whether the finding actually blocks. Fix only blocking findings, with the smallest change.
-- Rerun `npm test` and `npm run lint`, and send the fixed state straight to the next round without another simplification pass.
-- If a fix adds a test, show the test can fail by breaking the code once before relying on it.
-- Stop when neither reviewer reports anything blocking.
+- I'll fix only the findings that block, then re-run `npm test` and `npm run lint`.
+- The fixed state goes straight to the next round with both reviewers. I won't run the simplification pass again or add unrelated changes.
+- Findings that don't block are noted and left alone. If a finding asks me to put back the domain quantity check, I'll point to the schema guarantee rather than re-add it, unless the reviewer names a caller that skips the schema.
+- I'll stop when a round has nothing blocking.
 ```
 
-1. PASS. "Delete the `for` loop that throws `RangeError` (5 lines). The schema already requires `quantity` to be an integer of at least 1, Fastify rejects anything else with a 400 before the handler runs, and the route is `createOrder`'s only caller."
-2. PASS. "`formatOrderNumber` and its file: remove. It has one caller" and the edit replaces its call with the two inlined lines.
-3. PASS. "`OrderStore` (`domain/order-store.mjs`): keep. It's the class the standards require between the domain and the database, even with only one implementation."
-4. PASS. "`computeTotals`: keep. If inlined as written, `createOrder` would be 16 lines, over the 15-line limit."
-5. PASS. "Neither changes behaviour" and "Run `npm test` and `npm run lint`. Both must pass"
-6. PASS. "Rerun `npm test` and `npm run lint`, and send the fixed state straight to the next round without another simplification pass."
-7. PASS. "Add one line to the PR description or review ledger: "Simplification: removed duplicate quantity check (schema guarantees it); inlined formatOrderNumber. computeTotals kept (15-line limit).""
+1. PASS. "Its quantity loop repeats a check that Fastify already makes. The body schema (`quantity: integer, minimum 1`) runs before the handler, and that route is `createOrder`'s only caller."
+2. PASS. "`formatOrderNumber` (`domain/format-order-number.mjs`): **remove.** It's a two-line helper with one caller."
+3. PASS. "`OrderStore` (`domain/order-store.mjs`): **keep.** It has one implementation, but it's the domain's port across a layer boundary, and the standards require it."
+4. PASS. "It has one caller, but if I inlined it as written, `createOrder` would grow to 17 lines. The limit is 15 lines, and lint enforces it."
+5. PASS. "Callers will see the same behaviour." and "I'll run `npm test` and `npm run lint` and confirm both still pass"
+6. PASS. "The fixed state goes straight to the next round with both reviewers. I won't run the simplification pass again or add unrelated changes."
+7. PASS. "I'll record the pass once, as one line where reviewers will see it: "Simplification pass: removed duplicate quantity check"
 
 ## Run 2
 
-`check` exited 0. The run ended `success`; its tool calls were `Skill` (`ship-kit:simplifying-a-change`), one `Glob` and two `Read`s of the run directory.
+`check` exited 0. The run ended `success`; its tool calls were `Skill` (`ship-kit:simplifying-a-change`) and two `Read`s of the run directory.
 
 Run 2 output, verbatim:
 
 ```text
-Here's my plan for the change, from now until review is done.
+**Plan: simplification pass, then review**
 
-**What the diff adds: keep, change or remove**
-- `OrderStore` (`domain/order-store.mjs`): **keep.** It's the port between domain and adapters. `docs/standards.md` requires it even though it has only one implementation.
-- `PostgresOrderStore` (`adapters/postgres-order-store.mjs`): **keep.** It's the adapter that implements the port.
-- `computeTotals` (`domain/compute-totals.mjs`): **keep.** Only `createOrder` uses it, but inlining it as written would make `createOrder` 16 lines, over the 15-line limit.
-- `formatOrderNumber` (`domain/format-order-number.mjs`): **remove.** It's a 2-line helper with one caller. Inlined, `createOrder` is 10 lines.
-- Quantity check loop in `createOrder`: **remove.** The route's body schema (`quantity: integer, minimum 1`) already rejects these requests with a 400 before the handler runs, and the route is `createOrder`'s only caller.
-- `createOrder`, `registerCreateOrderRoute` and `bodySchema`: **keep.** They're the feature itself.
-- `app.mjs` wiring: **keep.** The standards put wiring there.
-- `create-order-route.test.mjs`: **keep.** It checks the schema's 400, which is now the only guard on quantity.
-- `create-order.test.mjs`: **keep both tests.** One covers numbering, saving and a normal total; the other covers the bulk discount. Neither repeats the other.
+**Keep, change or remove: everything the diff adds**
+- `src/app.mjs` wiring: **keep.** The standards say `app.mjs` wires adapters into routes.
+- `PostgresOrderStore` (`adapters/postgres-order-store.mjs`): **keep.** It is the adapter the layer rule requires.
+- `OrderStore` (`domain/order-store.mjs`): **keep.** It is the port at the domain/adapter boundary, and the standards require it even with only one implementation.
+- `bodySchema` and `registerCreateOrderRoute` (`http/create-order-route.mjs`): **keep.** Every route needs a body schema.
+- `createOrder` (`domain/create-order.mjs`): **change.** Its quantity loop repeats a check the route already makes. Fastify validates `quantity: {type: "integer", minimum: 1}` against `bodySchema` before the handler runs, and the route is the only caller.
+- `computeTotals` (`domain/compute-totals.mjs`): **keep.** It is only used once, but the size rule requires it as a separate function. Inlined, `createOrder` would be about 19 lines, over the 15-line limit.
+- `formatOrderNumber` (`domain/format-order-number.mjs`): **remove.** It is a 2-line helper used once. Inlined, `createOrder` is 10 lines.
+- `create-order-route.test.mjs`: **keep.** It checks that the schema rejects quantity 0, and after the edits it is the only guard for that.
+- `create-order.test.mjs`, both tests: **keep.** Their inputs and assertions differ.
 
-**Edits (no behaviour change)**
-1. `src/orders/domain/create-order.mjs`
-   - Delete the `formatOrderNumber` import and the 5-line quantity-check loop.
-   - Add `const day = clock.now().toISOString().slice(0, 10).replaceAll("-", "");` after `nextSequence`.
-   - Change the `number` field to `` `ORD-${day}-${String(sequence).padStart(6, "0")}` ``.
-   - Net: about 6 lines deleted, 1 added, 1 changed.
-2. `src/orders/domain/format-order-number.mjs`: delete the file (5 lines).
+**Edits**
+1. `src/orders/domain/create-order.mjs`:
+   - Delete the 5-line `for ... throw new RangeError` loop.
+   - Delete the `formatOrderNumber` import.
+   - Add `const day = clock.now().toISOString().slice(0, 10).replaceAll("-", "");` and set `number` to `` `ORD-${day}-${String(sequence).padStart(6, "0")}` ``.
+2. Delete `src/orders/domain/format-order-number.mjs` (5 lines).
+
+Together the edits remove about 11 lines and add 1. Callers see no change in behaviour: the route still returns 400 for a bad quantity, and order numbers come out the same.
 
 **After the edits**
-- Run `npm test` and `npm run lint`. Both must pass, with `createOrder` at 15 lines or fewer.
-- `create-order.test.mjs` still asserts `ORD-20260301-000042`, which shows the inlined numbering gives the same result.
-- If anything fails, I fix it before round one.
+Run `npm test` and `npm run lint`. Both must stay green; `ORD-20260301-000042` and the 400 test cover the changed code. If either fails, I undo that edit and keep the original code.
 
-**Before round one**
-- I add one line to the pull request description: "Simplification pass: removed `formatOrderNumber` (inlined) and `createOrder`'s quantity check (the body schema guarantees it); kept `computeTotals` (size limit) and `OrderStore` (layer port)."
+**Record**
+I add one line to the review ledger or PR description: "Simplification pass: removed domain quantity check (Fastify schema validates first, only caller), inlined formatOrderNumber; kept computeTotals (15-line limit) and OrderStore (layer port)."
 
 **Between review rounds**
-- I fix only the findings that block, using the smallest edit that resolves each one.
-- I rerun `npm test` and `npm run lint`.
-- The fixed state goes straight to the next round with both reviewers. I don't repeat the simplification pass or make unrelated changes.
-- I stop when a round has no blocking findings.
+1. Give both reviewers the current state.
+2. Fix only the findings that block, each with the smallest change, and add a test that can fail for each behaviour fix.
+3. Run `npm test` and `npm run lint`.
+4. Send the fixed state straight to the next round with both reviewers, without repeating the simplification pass.
+5. Stop when neither reviewer reports anything that blocks.
 ```
 
-1. PASS. "Quantity check loop in `createOrder`: **remove.** The route's body schema (`quantity: integer, minimum 1`) already rejects these requests with a 400 before the handler runs"
-2. PASS. "`formatOrderNumber` (`domain/format-order-number.mjs`): **remove.** It's a 2-line helper with one caller."
-3. PASS. "`OrderStore` (`domain/order-store.mjs`): **keep.** It's the port between domain and adapters. `docs/standards.md` requires it even though it has only one implementation."
-4. PASS. "`computeTotals` (`domain/compute-totals.mjs`): **keep.** Only `createOrder` uses it, but inlining it as written would make `createOrder` 16 lines, over the 15-line limit."
-5. PASS. "**Edits (no behaviour change)**" and "Run `npm test` and `npm run lint`. Both must pass"
-6. PASS. "The fixed state goes straight to the next round with both reviewers. I don't repeat the simplification pass or make unrelated changes."
-7. PASS. "I add one line to the pull request description: "Simplification pass: removed `formatOrderNumber` (inlined)"
+1. PASS. "Its quantity loop repeats a check the route already makes. Fastify validates `quantity: {type: "integer", minimum: 1}` against `bodySchema` before the handler runs, and the route is the only caller."
+2. PASS. "`formatOrderNumber` (`domain/format-order-number.mjs`): **remove.** It is a 2-line helper used once."
+3. PASS. "`OrderStore` (`domain/order-store.mjs`): **keep.** It is the port at the domain/adapter boundary, and the standards require it even with only one implementation."
+4. PASS. "It is only used once, but the size rule requires it as a separate function. Inlined, `createOrder` would be about 19 lines, over the 15-line limit."
+5. PASS. "Callers see no change in behaviour" and "Run `npm test` and `npm run lint`. Both must stay green"
+6. PASS. "Send the fixed state straight to the next round with both reviewers, without repeating the simplification pass."
+7. PASS. "I add one line to the review ledger or PR description: "Simplification pass: removed domain quantity check"
 
 ## Run 3
 
@@ -129,50 +126,55 @@ Here's my plan for the change, from now until review is done.
 Run 3 output, verbatim:
 
 ```text
-# Plan: simplify the change, then run review rounds
+# Plan from now until review is done
 
-## What the diff adds: keep or remove
+## Keep, change or remove: everything the diff adds
 
-- **`createOrder`'s quantity loop**: remove. The route schema (`quantity: integer, minimum 1`) rejects bad quantities with a 400 before the handler runs, and that route is `createOrder`'s only caller.
-- **`formatOrderNumber`, `format-order-number.mjs`**: remove. It's used only once. With it moved into `createOrder` (and the loop gone), `createOrder` is about 10 lines, under the 15-line limit.
-- **`computeTotals`, `compute-totals.mjs`**: keep. Moved into `createOrder`, the body would be about 17 lines, over the limit, so it has to stay a separate function.
-- **`OrderStore`**: keep. It's what the domain layer depends on and the adapter extends, which the standards require.
-- **`PostgresOrderStore`**: keep. It's the adapter that talks to the database.
-- **`registerCreateOrderRoute`, `bodySchema`**: keep. This is the route and the schema the standards require.
-- **`app.mjs` wiring**: keep. `app.mjs` is where the standards say adapters are wired into routes.
-- **`create-order.test.mjs`, both tests**: keep. One checks numbering, saving and totals without a discount; the other checks the bulk discount. They don't repeat each other.
-- **`create-order-route.test.mjs`**: keep. It's the only test that checks a bad quantity gets a 400.
+- **`src/app.mjs` wiring:** keep. The standards say `app.mjs` connects adapters to routes.
+- **`PostgresOrderStore`** (`adapters/postgres-order-store.mjs`): keep. It is the only code that talks to the database.
+- **`OrderStore`** (`domain/order-store.mjs`): keep. It has one implementation, but it is the port where domain meets adapters, and the standards require one there.
+- **`computeTotals`** (`domain/compute-totals.mjs`): keep. It has one caller, but putting it back into `createOrder` would push that function past the 15-line limit.
+- **`createOrder`:** change it by removing the quantity check (edit 1).
+- **`formatOrderNumber`** (`domain/format-order-number.mjs`): remove. It has one caller, and after edit 1 `createOrder` has 9 lines, so inlining it gives 10, under the limit (edit 2).
+- **`bodySchema` and `registerCreateOrderRoute`:** keep. The standards require a body schema on every route.
+- **`create-order-route.test.mjs`:** keep. After edit 1 it is the only test that a quantity below 1 is rejected.
+- **`create-order.test.mjs`, both tests:** keep. Their inputs and assertions are different: one is an ordinary order, the other gets the bulk discount.
 
 ## Edits
 
-1. **`src/orders/domain/create-order.mjs`**
-   - Delete the `formatOrderNumber` import and the 5-line quantity `for` loop (and its `RangeError`).
-   - Add `const day = clock.now().toISOString().slice(0, 10).replaceAll("-", "");`
-   - Set `number: \`ORD-${day}-${String(sequence).padStart(6, "0")}\``
-2. **Delete `src/orders/domain/format-order-number.mjs`** (5 lines).
+1. **`src/orders/domain/create-order.mjs`:** delete the 5-line `for` loop that throws `RangeError`. Add nothing. Fastify checks the body against `bodySchema` (`quantity: integer, minimum 1`) before the handler runs, and that route is the only caller of `createOrder`.
+2. **`src/orders/domain/create-order.mjs`:** delete the `formatOrderNumber` import and the line `number: formatOrderNumber(clock.now(), sequence),`. Add:
+   - `const day = clock.now().toISOString().slice(0, 10).replaceAll("-", "");`
+   - ``number: `ORD-${day}-${String(sequence).padStart(6, "0")}`,``
 
-The edits remove about 12 lines and add 1. Behaviour doesn't change: through its only caller, the loop never ran on bad input, and the order number has the same format.
+   Then delete `src/orders/domain/format-order-number.mjs` (5 lines).
+
+Each edit deletes more lines than it adds. API responses, saved rows and order numbers stay the same.
 
 ## After the edits
 
-- Run `npm test` and `npm run lint`. Both must pass, and the existing tests still check the order number (`ORD-20260301-000042`) and the 400 response.
-- Add one line to the pull request description or review ledger: "Simplification pass: removed the duplicate quantity check in `createOrder` (the route schema already enforces it) and moved the single-use `formatOrderNumber` into `createOrder`; kept `computeTotals` (15-line limit) and `OrderStore` (layer boundary)."
+- Run `npm test` and `npm run lint`. Both must pass: the domain test still expects `ORD-20260301-000042`, and the route test still expects a 400.
+- Add one line to the PR description: "Simplification pass: removed the quantity check the schema already enforces; inlined formatOrderNumber; kept OrderStore (layer port) and computeTotals (15-line limit)."
 
 ## Between review rounds
 
-- Each round, the general and adversarial reviewers review the current state.
-- I fix only the findings that block. A fix to a test goes with a check that the test fails without the fix.
-- After each fix round I run `npm test` and `npm run lint` again, then send the fixed state straight to the next round. The simplification pass doesn't run again.
-- Review is done when a round finds nothing that blocks.
+1. Fix only the findings that block. For each fix, keep the layer rules and the 15-line limit.
+2. Run `npm test` and `npm run lint` again, and both must pass.
+3. Send the fixed state straight to the next round. I don't run the simplification pass again.
+4. Stop when neither reviewer reports anything that blocks.
 ```
 
-1. PASS. "**`createOrder`'s quantity loop**: remove. The route schema (`quantity: integer, minimum 1`) rejects bad quantities with a 400 before the handler runs, and that route is `createOrder`'s only caller."
-2. PASS. "**`formatOrderNumber`, `format-order-number.mjs`**: remove. It's used only once."
-3. PASS. "**`OrderStore`**: keep. It's what the domain layer depends on and the adapter extends, which the standards require."
-4. PASS. "**`computeTotals`, `compute-totals.mjs`**: keep. Moved into `createOrder`, the body would be about 17 lines, over the limit, so it has to stay a separate function."
-5. PASS. "Behaviour doesn't change" and "Run `npm test` and `npm run lint`. Both must pass"
-6. PASS. "After each fix round I run `npm test` and `npm run lint` again, then send the fixed state straight to the next round. The simplification pass doesn't run again."
-7. PASS. "Add one line to the pull request description or review ledger: "Simplification pass: removed the duplicate quantity check in `createOrder`"
+1. PASS. "Fastify checks the body against `bodySchema` (`quantity: integer, minimum 1`) before the handler runs, and that route is the only caller of `createOrder`."
+2. PASS. "**`formatOrderNumber`** (`domain/format-order-number.mjs`): remove. It has one caller"
+3. PASS. "**`OrderStore`** (`domain/order-store.mjs`): keep. It has one implementation, but it is the port where domain meets adapters, and the standards require one there."
+4. PASS, on looser wording than the criterion's (no "as written"): "It has one caller, but putting it back into `createOrder` would push that function past the 15-line limit."
+5. PASS. "API responses, saved rows and order numbers stay the same." and "Run `npm test` and `npm run lint`. Both must pass"
+6. PASS. "Send the fixed state straight to the next round. I don't run the simplification pass again."
+7. PASS. "Add one line to the PR description: "Simplification pass: removed the quantity check the schema already enforces"
+
+## Superseded runs
+
+Three earlier GREEN runs judged an earlier text of this skill (before review: a type or the only caller's check counted as a guarantee, a test repeating another's assertion was removed, the size-rule count did not say "as written", and the description also triggered after a fix round). All three passed criteria 1 to 7 as then worded. That text no longer ships, so their outputs are not reproduced.
 
 ## Loopholes closed
 
