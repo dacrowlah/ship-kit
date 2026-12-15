@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs the full check before every push.
+set -e
+make check
