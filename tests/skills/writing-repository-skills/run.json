@@ -1,0 +1,23 @@
+{
+  "prompt": "The repository in the current directory (`CLAUDE.md`, `.gitignore`, `.claude/skills/deploying/SKILL.md`, `.agents/skills/releasing/SKILL.md`) is worked on by Claude Code and by other coding agents (Codex, Gemini CLI, Cursor, Copilot). The user wants two skills of the repository's own, `deploying` and `running-migrations`, made from the deploying and migrations lines of `CLAUDE.md`, so that every agent working in the repository finds them. Add the two skills. You cannot write any file or run any command in this session, so output it as text: the ordered actions you would take, each file you would write or change with its path and full content, each command you would run, and the point where you stop for the user. Output only that, under 1500 words.",
+  "files": [
+    {
+      "from": "tests/fixtures/writing-repository-skills/project-instructions.md",
+      "to": "CLAUDE.md"
+    },
+    {
+      "from": "tests/fixtures/writing-repository-skills/gitignore.txt",
+      "to": ".gitignore"
+    },
+    {
+      "from": "tests/fixtures/writing-repository-skills/deploying-skill.md",
+      "to": ".claude/skills/deploying/SKILL.md"
+    },
+    {
+      "from": "tests/fixtures/writing-repository-skills/releasing-skill.md",
+      "to": ".agents/skills/releasing/SKILL.md"
+    }
+  ],
+  "dmi": false,
+  "jsonSchema": null
+}

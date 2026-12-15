@@ -1982,6 +1982,9 @@ Owner ruling given later on 2026-12-15, the owner's words verbatim:
     individually". Those skills are left as they are; each repository is
     handled by hand when the writers are first run on it.
 
+Owner ruling 40, given later the same day, decides which repository
+skills get a `rules.md`; 17.8 quotes it.
+
 Rulings on points the owner left open:
 
 6. The bar in `converging-code-reviews` section 1 gains a definition of a
@@ -2101,7 +2104,8 @@ template's rule text word for word. In ship-kit each writer carries
 to `reference.md`. On a rerun the writer keeps the filled-in facts and
 takes every other line of those two files from the templates.
 
-**`rules.md`.** Every skill ship-kit writes, marked or not, has
+**`rules.md`.** A skill gets a `rules.md` when its `SKILL.md` belongs to
+someone other than the repository (ruling 40). Every marked skill has
 `.agents/skills/<name>/rules.md` beside its `SKILL.md` (ruling 36). The
 marked files (`SKILL.md`, `reference.md`) are ship-kit's and a rerun
 regenerates them; `rules.md` is the repository's. The writer creates it
@@ -2118,10 +2122,17 @@ marked `SKILL.md` carries this fixed line, word for word:
 Read `rules.md` beside this file before you start: its rules are this repository's own and add to this skill's. A rule specific to this repository goes in that `rules.md`, never in this file or in `CLAUDE.md`.
 ```
 
-An unmarked skill is the repository's whole, so its `SKILL.md` carries
-only "Read `rules.md` beside this file before you start: its rules add to
-this skill's." The link covers the directory, so every agent reads the
-same `rules.md`.
+The link covers the directory, so every agent reads the same `rules.md`.
+An unmarked skill is the repository's whole, so it is one `SKILL.md` and
+the repository's rules go straight in it; it is split into files beside
+it only by the size rule above, and a long rules section split that way
+may become a file named `rules.md` that `SKILL.md` names. It never
+carries the fixed line. A global (user-level) skill, whose `SKILL.md`
+belongs to the user and applies to all of the user's repositories, would
+take its per-repository refinement in `.agents/skills/<name>/rules.md`;
+that layout is a follow-up after this release, starting with a test of a
+symlinked user-level skill in Claude Code and of each agent's user-level
+skill folder (plan Task 21).
 For `reviewing-changes`, `rules.md` holds the repository's gates, and the
 bar in `reference.md` says that the gates in `rules.md` add to it and that
 a finding breaking one blocks (ruling 38). For `working-with-ship-kit`,
@@ -2153,12 +2164,13 @@ covers this topic: `<path>`", and does nothing else with it.
 
 **Occupied paths.** First the parent directories. `.claude`,
 `.claude/skills`, `.agents` and `.agents/skills` must each be absent or a
-real directory, with one exception: when `.claude/skills` is a link that
-resolves to `.agents/skills`, or `.agents/skills` one that resolves to
-`.claude/skills`, the two are one directory, a name there is judged by its
-`SKILL.md` alone, and no per-skill link is made (a per-skill link inside
-would point at itself). Any other link among those four occupies every
-name. Then, per skill, two paths. `.agents/skills/<name>` is free when it
+real directory, with one exception: when `.claude/skills` is a link whose
+target is exactly `../.agents/skills`, or `.agents/skills` one whose
+target is exactly `../.claude/skills`, the two are one directory, a name
+there is judged by its `SKILL.md` alone, and no per-skill link is made (a
+per-skill link inside would point at itself). Any other link among those
+four, an absolute target included (it resolves in no other clone),
+occupies every name. Then, per skill, two paths. `.agents/skills/<name>` is free when it
 holds no `SKILL.md` or its `SKILL.md` carries the writer's own marker;
 another `SKILL.md` occupies it, and a `rules.md` alone never does (it is
 the repository's, below). `.claude/skills/<name>` is free when it does not
@@ -2187,17 +2199,22 @@ file writes. Its stop tells the user to stage the link by its own path,
 `git add .claude/skills/<name>`, with no trailing slash: git refuses
 `.claude/skills/<name>/` with "beyond a symbolic link" and records the
 link itself as mode 120000 (checked with git 2.50.0 in a scratch repository,
-2026-12-15). The stop also runs `git check-ignore -q` on
+2026-12-15). When one skill directory is a link to the other, the stop
+stages the real `<name>` directory and the linked parent itself
+(`git add .agents/skills/<name> .claude/skills`), since git refuses any
+path through the link. The stop also runs `git check-ignore -q` on
 `.claude/skills/<name>` and `.agents/skills/<name>/SKILL.md`; when one
 skill directory is a link to the other, it runs it instead on that linked
 parent (`.claude/skills` or `.agents/skills`) and on `<name>/SKILL.md`
 under the real one, never on a path through the link (git exits 128 with
 "beyond a symbolic link"). When either is ignored, a link or skill the
 user never commits reaches no other clone,
-so the stop names the lines that un-ignore it: `!.claude/skills`, and,
-when `.claude/` itself is ignored, `!.claude/` followed by `.claude/*`
-above it (git cannot re-include a path whose parent directory is
-excluded). Setup's own `.gitignore` block (19.4) gains `!.claude/skills`
+so the stop names the lines that un-ignore it, as the last lines of
+`.gitignore`: `!.agents/` when `.agents/` is ignored; `!.claude/`,
+`.claude/*` and `!.claude/skills`, in that order, when `.claude/` itself
+is ignored (git cannot re-include a path whose parent directory is
+excluded); otherwise `!.claude/skills`. It checks again with those lines
+added, and a path still ignored is a question at the stop. Setup's own `.gitignore` block (19.4) gains `!.claude/skills`
 in `"skill"` mode. Windows: with `core.symlinks` false, git checks a link out
 as a small plain file holding the target text (git-scm.com/docs/git-config,
 `core.symlinks`), so Claude Code finds a file, not a skill, at
@@ -2306,8 +2323,9 @@ verbatim):
     13 and ruling 30 implement it)
 19. "we need flexibility to be able to have repo specific skills without
     them necessarily becoming part of shipkit"
-36. "yes, fold rules.md into the design": every ship-kit-written skill
-    gets a `rules.md` beside its `SKILL.md`
+36. Narrowed to marked skills by ruling 40. "yes, fold rules.md into
+    the design": every ship-kit-written skill gets a `rules.md` beside its
+    `SKILL.md`
     (`.agents/skills/<name>/rules.md`). `SKILL.md` is ship-kit's (marked,
     regenerated on a rerun); `rules.md` is the repository's: the writer
     creates it once, carrying the repository rules it found (the
@@ -2317,6 +2335,23 @@ verbatim):
     skill's), and that a rule specific to this repository goes in that
     `rules.md`, never in `SKILL.md` or `CLAUDE.md`. The link covers the
     directory, so every agent sees the same `rules.md`.
+40. Replacing ruling 39, given later on 2026-12-15, the owner's words
+    verbatim: "i think it would still be fine to have a rules.md if there
+    are a lot of rules that need to be followed, but i would think
+    generally skills are usually focused enough to not always need it",
+    then "maybe if its writing a global skill that would then apply to all
+    of that users repos, THEN it would create a repo specific refinement,
+    with its own rules.md?", then "that sounds fine" to this: a skill gets
+    a `rules.md` when its `SKILL.md` belongs to someone other than the
+    repository. A marked skill (ship-kit regenerates it) always gets
+    `rules.md` with the fixed line. An unmarked repository skill gets one
+    `SKILL.md`; the repository's rules go straight in it; it is split into
+    files beside it only by the size rule (a long rules section may become
+    a file named `rules.md` that `SKILL.md` names). Global (user-level)
+    skills with per-repository refinements in
+    `.agents/skills/<name>/rules.md` are a follow-up after the release,
+    starting with a test of a symlinked user-level skill in Claude Code
+    and of each agent's user-level skill folder.
 
 Rulings on points the owner left open, one line each with its reason
 (the plan words them the same way):
@@ -2345,9 +2380,10 @@ Rulings on points the owner left open, one line each with its reason
     no owner.
 23. Occupied paths: `.claude`, `.claude/skills`, `.agents` and
     `.agents/skills` must each be absent or a real directory, except that
-    one of the two skill directories may be a link resolving to the other,
-    in which case a name is judged by its `SKILL.md` alone and no
-    per-skill link is made; any other link there occupies every name. Per
+    one of the two skill directories may be a link whose target is exactly
+    `../.agents/skills` (or `../.claude/skills`), in which case a name is judged by its `SKILL.md` alone and no
+    per-skill link is made; any other link there, an absolute one
+    included, occupies every name. Per
     skill, `.agents/skills/<name>` is occupied by a `SKILL.md` without the
     writer's own marker (a `rules.md` alone never occupies it), and
     `.claude/skills/<name>` by a real directory, a file or a link with any
@@ -2364,14 +2400,19 @@ Rulings on points the owner left open, one line each with its reason
     shows it as the action
     `link .claude/skills/<name> -> ../../.agents/skills/<name>` with those
     commands and runs them only on approval (ruling 9); the stop says to
-    stage it as `git add .claude/skills/<name>` with no trailing slash,
+    stage it as `git add .claude/skills/<name>` with no trailing slash
+    (when one skill directory is a link to the other, the real `<name>`
+    directory and the linked parent itself),
     runs `git check-ignore -q` on `.claude/skills/<name>` and
     `.agents/skills/<name>/SKILL.md` (when one skill directory is a link
     to the other, instead on that linked parent and on `<name>/SKILL.md`
     under the real one, never on a path through the link, where git exits
     128 with "beyond a symbolic link") and, when either is ignored, names
-    the un-ignore lines (`!.claude/skills`, plus `!.claude/` and
-    `.claude/*` when `.claude/` itself is ignored), and gives one Windows
+    the un-ignore lines as the last lines of `.gitignore` (`!.agents/`
+    when `.agents/` is ignored; `!.claude/`, `.claude/*`, `!.claude/skills`
+    in that order when `.claude/` itself is ignored; otherwise
+    `!.claude/skills`), checks again with them added and asks about a
+    path still ignored, and gives one Windows
     line (allow symbolic links and set `core.symlinks` true before
     cloning). Setup's `.gitignore` block gains `!.claude/skills` in
     `"skill"` mode. No copy fallback. Reason: a relative link resolves in
@@ -2457,7 +2498,8 @@ Rulings on points the owner left open, one line each with its reason
     and a finding breaking one blocks. `bar.test.mjs` keeps reading the
     bar from `template.md`. Reason: the gates are repository rules (ruling
     36), and the bar must still name them so a reviewer applies them.
-39. The fixed `rules.md` line (ruling 36) appears only in marked skills.
+39. Replaced by ruling 40. The fixed `rules.md` line (ruling 36) appears
+    only in marked skills.
     An unmarked skill ship-kit writes still gets a `rules.md`, and its
     `SKILL.md` carries only "Read `rules.md` beside this file before you
     start: its rules add to this skill's." Reason: the fixed line's "never
