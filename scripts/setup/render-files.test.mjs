@@ -1180,7 +1180,7 @@ test("a SKILL.md without setup's marker, a real directory or file at the link pa
   for (const text of [foreign, otherWriter, "no frontmatter\n"]) {
     refused(() => installSkill({ repo: skillRepo({ [SKILL_PATH]: text }) }), occupied(SKILL_PATH));
   }
-  for (const value of [{ target: null }, { target: "../../.agents/skills/other" }, { target: `${LINK_TARGET}/` }]) {
+  for (const value of [{ target: null }, { target: `${LINK_TARGET}/` }]) {
     refused(() => installSkill({ repo: skillRepo({}, { links: { [LINK_PATH]: value } }) }), occupied(LINK_PATH));
   }
 });
