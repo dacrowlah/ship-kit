@@ -1,30 +1,6 @@
 # Shipping rules
 
-How a branch becomes merged code in this repository. Every person, agent and cloud job follows these steps, and a task brief does not override them. "The lead" is the session that dispatched the work and talks to the owner; "the owner" approves approaches. The sections "Facts about this repository" and "Repository rules" hold this repository's own values; every other section is the rule text.
-
-## Facts about this repository
-
-| Fact | Value | Source |
-|---|---|---|
-| Main branch | `main` | `CLAUDE.md` |
-| Where worktrees live, and the command that makes one | not yet established | - |
-| Full preflight: the checks a push needs | `make check` | `.githooks/pre-push` |
-| Pre-push hook | `.githooks/pre-push`, turned on with `git config core.hooksPath .githooks` | `CLAUDE.md` |
-| Checks beyond the preflight (browser, device, manual) | not yet established | - |
-| How CI reports checks and review findings | `.github/workflows/ci.yml`: `make install` then `make check`, on pull requests to `main`; CI reviewer not yet established | `.github/workflows/ci.yml` |
-| Merge method flag | `--squash` | `CLAUDE.md` |
-| Owner (approves approaches) | not yet established | - |
-| Merge limits the owner set | not yet established | - |
-
-A value written "not yet established" is open: ask the user before relying on it.
-
-## Repository rules
-
-Each rule this repository adds to the steps below, with the file it came from.
-
-| Rule | Source |
-|---|---|
-| A pull request that changes `migrations/` needs a second approval. | moved from `CONTRIBUTING.md` |
+How a branch becomes merged code in this repository. Every person, agent and cloud job follows these steps, and a task brief does not override them. "The lead" is the session that dispatched the work and talks to the owner; "the owner" approves approaches. "The facts" are the table in `SKILL.md` beside this file; the repository's own rules are in `rules.md` and add to these steps.
 
 ## 1. Branches
 
@@ -50,11 +26,11 @@ Every push runs the hook: never `--no-verify`. When CI fails on something the pr
 
 ## 3. Dual review to convergence
 
-Reviews follow `docs/process/review.md`: what blocks, what is a follow-up, and the simplification pass.
+Reviews follow the `reviewing-changes` skill: what blocks, what is a follow-up, and the simplification pass.
 
-1. **Simplify once.** Before round one, the author runs the simplification pass of `docs/process/review.md` once; fix rounds go straight to the next round.
+1. **Simplify once.** Before round one, the author runs the simplification pass of the `reviewing-changes` skill once; fix rounds go straight to the next round.
 2. **Preflight first.** Each round reviews a committed tree that passes the gate.
-3. **Two reviewers, fresh each round,** on the top model tier: a general one given the whole branch diff, the task and the rules; an adversarial one given the diff and the rules only, never earlier findings, each finding with its reproduction. A cloud job runs its own reviewers; a dispatched local agent commits and reports, and the lead runs the rounds. Each reviewer reads the author's worktree without changing it, runs checks in its own copy, grades findings by `docs/process/review.md` and ends with a verdict line.
+3. **Two reviewers, fresh each round,** on the top model tier: a general one given the whole branch diff, the task and the rules; an adversarial one given the diff and the rules only, never earlier findings, each finding with its reproduction. A cloud job runs its own reviewers; a dispatched local agent commits and reports, and the lead runs the rounds. Each reviewer reads the author's worktree without changing it, runs checks in its own copy, grades findings by the `reviewing-changes` skill and ends with a verdict line.
 4. **Weigh, then fix.** Check each finding against its source. One that is wrong, strips approved behaviour, widens scope or adds a rule nobody asked for is recorded in the ledger with the reason and left unapplied. Fix every sound blocking finding.
 5. **Converged** means both reviewers returned a full report and neither has a sound blocking finding. A reviewer that errors is rerun once; if it fails again, stop and report.
 6. **Repeated defect:** the second time a fixed finding comes back in the same class, re-derive the approach instead of patching again.
@@ -68,7 +44,7 @@ Reviews follow `docs/process/review.md`: what blocks, what is a follow-up, and t
 
 ## 5. The CI loop
 
-CI reports as the facts say. A red check is fixed on the branch with a new commit, which starts a new review round; CI review findings are weighed as section 3 step 4 says. A check red in code the change cannot affect is rerun once, then reported.
+CI reports as the facts say. A red check is fixed on the branch with a new commit, which starts a new review round; CI review findings are weighed as section 3 step 4 says.
 
 ## 6. Merging
 
