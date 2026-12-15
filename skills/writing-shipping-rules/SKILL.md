@@ -5,7 +5,7 @@ description: Use when a repository has no written shipping rules, when asked to 
 
 # Writing shipping rules
 
-The result is `docs/process/shipping.md`, where any agent reads it, plus thin pointers to it. Rule text comes from `template.md` beside this skill; the repository supplies facts and its own rules.
+The result is `docs/process/shipping.md` plus thin pointers to it. Rule text comes from `template.md` beside this skill; the repository supplies facts and its own rules.
 
 ## 1. Read the repository
 
@@ -13,12 +13,12 @@ Read `docs/`, `CONTRIBUTING.md`, `CLAUDE.md`, `AGENTS.md`, `.claude/skills/`, CI
 
 Record:
 
-- each row of the facts table in `template.md`, with its source file. A check is a command a hook, a CI workflow or the instructions run, quoted as written there; an installed tool nothing runs is not a check. The merge method flag comes from a file that names the method (`--squash`, `--rebase`, `--merge`). A fact no file states is "not yet established".
+- each row of the facts table in `template.md`, with its source file. A check is a command a hook, a CI workflow or the instructions run, quoted as written; an installed tool nothing runs is not one. The merge method flag (`--squash`, `--rebase`, `--merge`) comes from a file naming the method. A fact no file states is "not yet established".
 - every shipping rule (branches, pushes, pull requests, merging) that is not `template.md`'s own text, an existing `docs/process/shipping.md` included, with its file and line.
 
 ## 2. Propose the files, in this order
 
-1. `docs/process/shipping.md`: `template.md` word for word, with the facts table filled and each value's source in its row. "Repository rules" carries each rule step 1 found that the facts do not hold and the rule text does not contradict, in its own words with its source. On a rerun, keep the existing file's fact values and repository rules, except a value its source file now states differently; take all rule text from `template.md`.
+1. `docs/process/shipping.md`: `template.md` word for word, with the facts table filled and each value's source in its row. "Repository rules" carries each rule step 1 found that the facts do not hold and the rule text does not contradict, in its own words with its source. A value step 4 removes from its old site gets the source "moved from `<file>`". On a rerun, keep the existing values and repository rules, moved ones included; a value cited to a file that now states it differently takes the file's value, and one that file no longer states is a question. Take all rule text from `template.md`.
 2. `.claude/skills/shipping-a-branch/SKILL.md`, this content; when that path already exists, report it and show its current content instead:
 
    ```markdown
@@ -38,7 +38,7 @@ Record:
    - Shipping rules (branches, pre-push gate, review, pull requests, CI, merging): `docs/process/shipping.md`
    ```
 
-4. For each rule step 1 found in another file and now carried in the document: the edit that removes it there.
+4. For each rule now carried in the document that step 1 found in `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or `docs/`: the edit that removes it there. Hooks, CI, build files and skills stay as they are.
 
 ## 3. Stop for the user
 
