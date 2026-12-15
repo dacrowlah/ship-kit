@@ -13,6 +13,7 @@ import { callerArgs, gateScriptText, loadFixture, renderCaller, templateText } f
 import { checkHuntList } from "../../tests/hunt-lists/format.mjs";
 import { REGISTRY, checkManifestMatchesDisk, templateFilesOnDisk } from "../../tests/helpers/rendered-templates.mjs";
 import { yamlExpressionViolations } from "../../tests/helpers/run-bodies.mjs";
+import { parseFrontmatter } from "../../tests/helpers/skills.mjs";
 import { parseYaml } from "../../tests/helpers/yaml.mjs";
 import {
   CALLER_TEMPLATE,
@@ -47,8 +48,10 @@ const BOOT = fixture("caller-values-boot.json");
 /** The answers' config: no shipKit (setup sets it from the pin), everything else default. */
 const answers = (extra = {}) => ({ schemaVersion: 1, ...extra });
 
-/** A repo whose every file setup reads is absent, with the given files present. */
-function repoOf(present = {}, { claudeIgnored = false, defaultBranch = "main" } = {}) {
+const LINK_PATHS = [".claude", ".claude/skills", ".agents", ".agents/skills", ".claude/skills/working-with-ship-kit", "AGENTS.md"];
+
+/** A repo whose every file and link setup reads is absent, with the given files and links present. */
+function repoOf(present = {}, { claudeIgnored = false, defaultBranch = "main", links = {} } = {}) {
   const files = new Map([
     ["CLAUDE.md", null],
     [".claude/settings.json", null],
@@ -57,8 +60,16 @@ function repoOf(present = {}, { claudeIgnored = false, defaultBranch = "main" } 
     ...(claudeIgnored ? [[".gitignore", null]] : []),
   ]);
   for (const [path, text] of Object.entries(present)) files.set(path, text);
-  return { defaultBranch, claudeIgnored, files };
+  const linkMap = new Map(LINK_PATHS.map((path) => [path, null]));
+  for (const [path, value] of Object.entries(links)) linkMap.set(path, value);
+  return { defaultBranch, claudeIgnored, files, links: linkMap };
 }
+
+const SKILL_PATH = ".agents/skills/working-with-ship-kit/SKILL.md";
+const RULES_PATH = ".agents/skills/working-with-ship-kit/rules.md";
+
+/** A repo for skill mode: AGENTS.md and the skill's two files absent unless given. */
+const skillRepo = (present = {}, options = {}) => repoOf({ "AGENTS.md": null, [SKILL_PATH]: null, [RULES_PATH]: null, ...present }, options);
 
 const install = (over = {}) => renderInstall({ config: answers(), pin: PIN, repo: repoOf(), pluginRoot: REPO, ...over });
 const content = (result, path) => result.get(path).content;
@@ -130,12 +141,12 @@ test("a template file with CRLF line endings is read as LF, so a Windows checkou
 test("a full install uses every manifest entry: no listed template is dead, and no output comes from an unlisted one", () => {
   const seats = ["general", "adversarial", "security", "test-integrity"];
   const result = install({ config: answers({ render: { seats } }), repo: repoOf({}, { claudeIgnored: true }) });
-  const docs = install({ config: answers({ render: { seats, processDocs: "docs" } }), repo: repoOf({ "AGENTS.md": null }, { claudeIgnored: true }) });
-  const used = new Set([...result.values(), ...docs.values()].map((item) => item.template).filter((template) => template !== null));
+  const skill = install({ config: answers({ render: { seats, processDocs: "skill" } }), repo: skillRepo({}, { claudeIgnored: true }) });
+  const used = new Set([...result.values(), ...skill.values()].map((item) => item.template).filter((template) => template !== null && template !== undefined));
   const fragments = TEMPLATE_MANIFEST.filter((item) => item.role === "fragment").map((item) => item.template);
   assert.deepEqual([...used, ...fragments].sort(), TEMPLATE_MANIFEST.map((item) => item.template).sort());
   const workflowTemplates = new Set(TEMPLATE_MANIFEST.filter((item) => item.role === "workflow").map((item) => item.template));
-  for (const [path, item] of [...result, ...docs]) {
+  for (const [path, item] of [...result, ...skill]) {
     if (path.toLowerCase().startsWith(".github/")) assert.ok(workflowTemplates.has(item.template), `${path} is not rendered from a manifest workflow`);
   }
 });
@@ -644,7 +655,7 @@ test("a repo.files entry that is neither text nor null is refused", () => {
 });
 
 test("a repo that is not shaped as documented is refused", () => {
-  for (const repo of [null, {}, { files: {}, claudeIgnored: false }, { files: new Map(), claudeIgnored: "yes" }, { files: new Map() }]) {
+  for (const repo of [null, {}, { files: {}, claudeIgnored: false, links: new Map() }, { files: new Map(), claudeIgnored: "yes", links: new Map() }, { files: new Map(), links: new Map() }, { files: repoOf().files, claudeIgnored: false }, { files: repoOf().files, claudeIgnored: false, links: {} }]) {
     refused(() => install({ repo }), /repo must hold/);
   }
 });
@@ -792,7 +803,7 @@ test("the real template's code-review line is marked 0.2.0: dropped at 0.1.0, ke
   const marked = template.split("\n").filter((line) => line.includes("/ship-kit:converging-code-reviews"));
   assert.equal(marked.length, 1);
   assert.ok(marked[0].startsWith("- [since 0.2.0] Before any code review (your own changes, an uncommitted diff, a branch, or a pull request"));
-  assert.ok(marked[0].endsWith("in a project skill, `.claude/skills/<name>/SKILL.md`."));
+  assert.ok(marked[0].endsWith("keep this repository's own review rules (gates, what blocks here) in `.agents/skills/reviewing-changes/rules.md`."));
   const line = marked[0].replace("- [since 0.2.0] ", "- ");
   assert.equal(claudeMdBlock(template, "0.1.0").includes("converging-code-reviews"), false);
   for (const version of ["0.2.0-rc.1", "0.2.0", "0.3.0", "1.0.0"]) {
@@ -1075,76 +1086,217 @@ test("the .gitignore block is a hash-syntax managed block holding the three nega
 
 const POINTER_TEMPLATE = "blocks/process-pointer.md";
 const PROCESS_TEMPLATE = "files/ship-kit-process.md";
-const PROCESS_PATH = "docs/process/ship-kit.md";
-const POINTER_BODY = "This repository's ship-kit workflow rules are in `docs/process/ship-kit.md`.\n";
-const DOCS_ANSWERS = answers({ render: { processDocs: "docs" } });
+const RULES_TEMPLATE = "files/ship-kit-rules.md";
+const LINK_PATH = ".claude/skills/working-with-ship-kit";
+const LINK_TARGET = "../../.agents/skills/working-with-ship-kit";
+const LINK_ENTRY = { kind: "link", target: LINK_TARGET, content: null };
+const POINTER_BODY = "- `working-with-ship-kit`: use when starting, testing, reviewing, pushing or planning a change in this repository (`.agents/skills/working-with-ship-kit/SKILL.md`)\n";
+const RULES_LINE = "Read `rules.md` beside this file before you start: its rules are this repository's own and add to this skill's. A rule specific to this repository goes in that `rules.md`, never in this file or in `CLAUDE.md`.";
+const SKILL_ANSWERS = answers({ render: { processDocs: "skill" } });
 const processFixture = (name) => readFileSync(join(REPO, "tests", "fixtures", "render-default", name), "utf8");
-const installDocs = (over = {}) =>
-  renderInstall({ config: DOCS_ANSWERS, pin: PIN_030, repo: repoOf({ "AGENTS.md": null }), pluginRoot: REPO, ...over });
+const installSkill = (over = {}) => renderInstall({ config: SKILL_ANSWERS, pin: PIN_030, repo: skillRepo(), pluginRoot: REPO, ...over });
+const backToClaudeMd = (repo) => renderInstall({ config: answers(), pin: PIN_030, repo, pluginRoot: REPO });
 const blocksOf = (text, template) => findManagedBlocks(text).filter((block) => block.stamp.template === template);
 
-test("processDocs docs on a fresh install writes the managed process file and a pointer block in CLAUDE.md and AGENTS.md", () => {
-  const result = installDocs();
-  const file = result.get(PROCESS_PATH);
-  assert.deepEqual([file.kind, file.template], ["managed-file", PROCESS_TEMPLATE]);
-  const managed = readManagedFile(file.content);
+test("processDocs skill on a fresh install writes the stamped SKILL.md, the index block in CLAUDE.md and AGENTS.md, the rules.md seed and the link", () => {
+  const result = installSkill();
+  const skill = result.get(SKILL_PATH);
+  assert.deepEqual([skill.kind, skill.template], ["managed-file", PROCESS_TEMPLATE]);
+  const lines = skill.content.split("\n");
+  assert.equal(lines[0], "---");
+  assert.ok(lines[1].startsWith("# ship-kit-managed: "));
+  const managed = readManagedFile(skill.content);
   assert.deepEqual([managed.stamp.template, managed.stamp.version, managed.stamp.sha, managed.bodyMatches], [PROCESS_TEMPLATE, "0.3.0", SHA_B, true]);
-  assert.ok(managed.body.includes("- Test code follows the same design rules as production code.\n"));
-  assert.ok(managed.body.includes("- Start every change with `/ship-kit:develop`.\n"));
+  const fields = parseFrontmatter(skill.content);
+  assert.equal(fields.name, "working-with-ship-kit");
+  assert.equal(fields.description, "Use when starting, testing, reviewing, pushing or planning a change in this repository.");
+  assert.deepEqual(fields.metadata, { "ship-kit": "setup" });
+  assert.ok(lines.includes(RULES_LINE));
+  assert.ok(lines.includes("- Start every change with `/ship-kit:develop`."));
+  assert.deepEqual(result.get(LINK_PATH), LINK_ENTRY);
+  assert.deepEqual(result.get(RULES_PATH), { content: readTemplate(REPO, RULES_TEMPLATE), kind: "user-owned", template: RULES_TEMPLATE });
   for (const path of ["CLAUDE.md", "AGENTS.md"]) {
     assert.deepEqual([result.get(path).kind, result.get(path).template], ["managed-block", POINTER_TEMPLATE], path);
     const [block] = blocksOf(content(result, path), POINTER_TEMPLATE);
     assert.deepEqual([block.body, block.bodyMatches], [POINTER_BODY, true], path);
     assert.equal(blocksOf(content(result, path), BLOCK_TEMPLATE).length, 0, path);
-    assert.equal(content(result, path).includes("Test code follows"), false, path);
   }
 });
 
-test("processDocs docs lists its outputs in order: pointers after the seeds, then the process file, then the settings", () => {
-  assert.deepEqual(
-    [...installDocs().keys()],
-    [".ship-kit/config.json", ".github/workflows/ship-kit-general.yml", ".github/workflows/ship-kit-adversarial.yml", CODE_LIST, DESIGN_LIST, "CLAUDE.md", "AGENTS.md", PROCESS_PATH, ".claude/settings.json"],
+test("the rules.md seed is a title and one sentence about the repository's own rules", () => {
+  assert.equal(
+    readTemplate(REPO, RULES_TEMPLATE),
+    "# working-with-ship-kit: this repository's rules\n\nThis file holds this repository's own rules for the `working-with-ship-kit` skill: they add to the skill's, and ship-kit never edits this file.\n",
   );
 });
 
-test("processDocs docs keeps the text around an AGENTS.md and replaces its own pointer in place", () => {
-  const first = content(installDocs({ repo: repoOf({ "AGENTS.md": "# Agents\n\nkeep\n" }) }), "AGENTS.md");
-  assert.ok(first.startsWith("# Agents\n\nkeep\n\n<!-- ship-kit-managed-begin "));
-  const again = content(installDocs({ repo: repoOf({ "AGENTS.md": first }) }), "AGENTS.md");
-  assert.equal(again, first);
+test("processDocs skill lists its outputs in order: index blocks after the seeds, then the skill, its rules.md and the link, then the settings", () => {
+  assert.deepEqual(
+    [...installSkill().keys()],
+    [".ship-kit/config.json", ".github/workflows/ship-kit-general.yml", ".github/workflows/ship-kit-adversarial.yml", CODE_LIST, DESIGN_LIST, "CLAUDE.md", "AGENTS.md", SKILL_PATH, RULES_PATH, LINK_PATH, ".claude/settings.json"],
+  );
 });
 
-test("processDocs docs refuses a repo that does not say whether AGENTS.md exists, and a hunt list on the process file", () => {
-  refused(() => installDocs({ repo: repoOf() }), /repo\.files has no entry for AGENTS\.md/);
-  const config = answers({ render: { processDocs: "docs" }, review: { huntLists: { code: PROCESS_PATH } } });
-  refused(() => installDocs({ config, repo: repoOf({ "AGENTS.md": null, [PROCESS_PATH]: null }) }), /share the path/);
+test("a second render over its own output keeps the user's rules.md and returns no entry for it", () => {
+  const first = installSkill();
+  const repo = skillRepo({ "CLAUDE.md": content(first, "CLAUDE.md"), "AGENTS.md": content(first, "AGENTS.md"), [SKILL_PATH]: content(first, SKILL_PATH), [RULES_PATH]: "# Mine\n" }, { links: { [LINK_PATH]: { target: LINK_TARGET } } });
+  const again = installSkill({ repo });
+  assert.equal(again.has(RULES_PATH), false);
+  for (const path of ["CLAUDE.md", "AGENTS.md", SKILL_PATH]) assert.equal(content(again, path), content(first, path), path);
+  assert.deepEqual(again.get(LINK_PATH), LINK_ENTRY);
 });
 
-test("the process file carries the CLAUDE.md block's rule lines, version markers applied the same way", () => {
-  for (const pin of [PIN, PIN_030]) {
-    const rules = readManagedFile(content(installDocs({ pin }), PROCESS_PATH)).body.split("\n").slice(1);
-    const block = claudeMdBlock(readTemplate(REPO, BLOCK_TEMPLATE), pin.version).split("\n").slice(1);
-    const keep = (lines) => lines.filter((line) => !line.startsWith("- Model tiers:"));
-    assert.deepEqual(keep(rules), keep(block), pin.version);
+test("processDocs skill refuses a repo that does not say what is at a path it reads", () => {
+  for (const path of [SKILL_PATH, RULES_PATH, "AGENTS.md"]) {
+    const repo = skillRepo();
+    repo.files.delete(path);
+    refused(() => installSkill({ repo }), new RegExp(`repo\\.files has no entry for ${path.replace(/\./g, "\\.")}`));
+  }
+  for (const path of LINK_PATHS) {
+    const repo = skillRepo();
+    repo.links.delete(path);
+    refused(() => installSkill({ repo }), new RegExp(`repo\\.links has no entry for ${path.replace(/\./g, "\\.")}`));
+  }
+  for (const value of [undefined, "x", {}, { target: 5 }]) {
+    refused(() => installSkill({ repo: skillRepo({}, { links: { ".claude": value } }) }), /repo\.links entry for \.claude must be/);
   }
 });
 
-test("the process template and the CLAUDE.md template carry the same raw rule lines, [since] markers included", () => {
-  const raw = (name) => readTemplate(REPO, name).split("\n").slice(1).filter((line) => !line.startsWith("- Model tiers:"));
-  assert.deepEqual(raw(PROCESS_TEMPLATE), raw(BLOCK_TEMPLATE));
+const occupied = (path) => new RegExp(`^${path.replace(/[./]/g, "\\$&")} is occupied`);
+
+test("a parent directory that is a link, other than one skill directory linked to the other, occupies the skill", () => {
+  for (const [path, target] of [[".claude", "../elsewhere"], [".agents", "other"], [".agents/skills", "../other/skills"], [".claude/skills", "../other"], [".claude/skills", "/abs/.agents/skills"]]) {
+    refused(() => installSkill({ repo: skillRepo({}, { links: { [path]: { target } } }) }), occupied(path));
+  }
+  const both = { ".claude/skills": { target: "../.agents/skills" }, ".agents/skills": { target: "../.claude/skills" } };
+  refused(() => installSkill({ repo: skillRepo({}, { links: both }) }), occupied(".agents/skills"));
+  const withParent = { ".claude/skills": { target: "../.agents/skills" }, ".agents": { target: "x" } };
+  refused(() => installSkill({ repo: skillRepo({}, { links: withParent }) }), occupied(".agents"));
 });
 
-test("the pointer template's manifest entry names both files it is written to", () => {
-  const item = TEMPLATE_MANIFEST.find((found) => found.template === POINTER_TEMPLATE);
-  assert.equal(item.destination, "CLAUDE.md and AGENTS.md");
+test("a SKILL.md without setup's marker, a real directory or file at the link path, or a link elsewhere occupies the skill", () => {
+  const foreign = "---\nname: working-with-ship-kit\ndescription: Use when x.\n---\n\n# Mine\n";
+  const otherWriter = "---\nname: working-with-ship-kit\nmetadata:\n  ship-kit: writing-review-rules\n---\n";
+  for (const text of [foreign, otherWriter, "no frontmatter\n"]) {
+    refused(() => installSkill({ repo: skillRepo({ [SKILL_PATH]: text }) }), occupied(SKILL_PATH));
+  }
+  for (const value of [{ target: null }, { target: "../../.agents/skills/other" }, { target: `${LINK_TARGET}/` }]) {
+    refused(() => installSkill({ repo: skillRepo({}, { links: { [LINK_PATH]: value } }) }), occupied(LINK_PATH));
+  }
 });
 
-test("a hunt list on AGENTS.md is refused in docs mode", () => {
-  const config = answers({ render: { processDocs: "docs" }, review: { huntLists: { design: "AGENTS.md" } } });
-  refused(() => installDocs({ config, repo: repoOf({ "AGENTS.md": null }) }), /share the path/);
+test("a SKILL.md that carries setup's marker, stamped or not, is setup's to rewrite", () => {
+  const marked = "---\nname: working-with-ship-kit\nmetadata:\n  ship-kit: setup\n---\n\nedited by hand\n";
+  assert.equal(content(installSkill({ repo: skillRepo({ [SKILL_PATH]: marked }) }), SKILL_PATH), content(installSkill(), SKILL_PATH));
+  const crlf = marked.replace(/\n/g, "\r\n");
+  assert.equal(content(installSkill({ repo: skillRepo({ [SKILL_PATH]: crlf }) }), SKILL_PATH), content(installSkill(), SKILL_PATH));
 });
 
-test("processDocs claude-md and an absent key render the default files byte for byte, and write no AGENTS.md or process file", () => {
+test("one skill directory linked to the other renders the skill with no link entry, in either direction", () => {
+  for (const links of [{ ".claude/skills": { target: "../.agents/skills" } }, { ".agents/skills": { target: "../.claude/skills/" } }]) {
+    const result = installSkill({ repo: skillRepo({}, { links: { ...links, [LINK_PATH]: { target: null } } }) });
+    assert.equal(result.has(LINK_PATH), false, JSON.stringify(links));
+    assert.equal(result.get(SKILL_PATH).kind, "managed-file");
+  }
+});
+
+test("AGENTS.md linked to CLAUDE.md gets no AGENTS.md entry on install or on a switch back, and the CLAUDE.md block survives the switch back", () => {
+  const links = { "AGENTS.md": { target: "CLAUDE.md" } };
+  const first = installSkill({ repo: skillRepo({}, { links }) });
+  assert.equal(first.has("AGENTS.md"), false);
+  assert.equal(blocksOf(content(first, "CLAUDE.md"), POINTER_TEMPLATE).length, 1);
+  const pointerOnly = content(first, "CLAUDE.md");
+  const back = backToClaudeMd(skillRepo({ "CLAUDE.md": pointerOnly, "AGENTS.md": pointerOnly }, { links: { "AGENTS.md": { target: "./CLAUDE.md" } } }));
+  assert.equal(back.has("AGENTS.md"), false);
+  assert.equal(content(back, "CLAUDE.md"), processFixture("claude-md-fresh.md"));
+});
+
+test("skill, then claude-md, then skill keeps the user's rules.md and judges the directory free by its SKILL.md", () => {
+  const mine = "# Our rules\n\n- Run the migrations first.\n";
+  const first = installSkill({ repo: skillRepo({ [RULES_PATH]: mine }) });
+  assert.equal(first.has(RULES_PATH), false);
+  const back = backToClaudeMd(skillRepo({ "CLAUDE.md": content(first, "CLAUDE.md"), "AGENTS.md": content(first, "AGENTS.md"), [SKILL_PATH]: content(first, SKILL_PATH), [RULES_PATH]: mine }, { links: { [LINK_PATH]: { target: LINK_TARGET } } }));
+  assert.equal(back.has(RULES_PATH), false);
+  const again = installSkill({ repo: skillRepo({ "CLAUDE.md": content(back, "CLAUDE.md"), "AGENTS.md": content(back, "AGENTS.md"), [RULES_PATH]: mine }) });
+  assert.equal(again.has(RULES_PATH), false);
+  assert.equal(content(again, SKILL_PATH), content(first, SKILL_PATH));
+  assert.deepEqual(again.get(LINK_PATH), LINK_ENTRY);
+});
+
+test("the switch back returns the SKILL.md and the link as removed entries, and leaves rules.md", () => {
+  const first = installSkill({ repo: skillRepo({ "AGENTS.md": "# Agents\n\nkeep\n" }) });
+  const files = { "CLAUDE.md": content(first, "CLAUDE.md"), "AGENTS.md": content(first, "AGENTS.md"), [SKILL_PATH]: content(first, SKILL_PATH), [RULES_PATH]: content(first, RULES_PATH) };
+  const back = backToClaudeMd(skillRepo(files, { links: { [LINK_PATH]: { target: LINK_TARGET } } }));
+  assert.equal(content(back, "CLAUDE.md"), processFixture("claude-md-fresh.md"));
+  assert.deepEqual(back.get("AGENTS.md"), { content: "# Agents\n\nkeep\n", kind: "managed-block", template: POINTER_TEMPLATE });
+  assert.deepEqual(back.get(SKILL_PATH), { content: null, kind: "managed-file", template: PROCESS_TEMPLATE, removed: true });
+  assert.deepEqual(back.get(LINK_PATH), { ...LINK_ENTRY, removed: true });
+  assert.equal(back.has(RULES_PATH), false);
+});
+
+test("a link that points elsewhere is not removed on the switch back, and occupies the skill on the next skill render", () => {
+  const links = { [LINK_PATH]: { target: "../../.agents/skills/other" } };
+  assert.equal(backToClaudeMd(skillRepo({}, { links })).has(LINK_PATH), false);
+  assert.equal(backToClaudeMd(skillRepo({}, { links: { [LINK_PATH]: { target: null } } })).has(LINK_PATH), false);
+  refused(() => installSkill({ repo: skillRepo({}, { links }) }), occupied(LINK_PATH));
+});
+
+test("a back-switch leaves an AGENTS.md that was only the index block empty, and text after it in place", () => {
+  const only = content(installSkill(), "AGENTS.md");
+  assert.equal(content(backToClaudeMd(repoOf({ "AGENTS.md": only })), "AGENTS.md"), "");
+  assert.equal(content(backToClaudeMd(repoOf({ "AGENTS.md": `top\n\n${only}\nbottom\n` })), "AGENTS.md"), "top\n\n\nbottom\n");
+});
+
+test("claude-md mode writes nothing for an AGENTS.md or SKILL.md that is absent, has no block, or is not ours", () => {
+  const unstamped = readManagedFile(content(installSkill(), SKILL_PATH)).body;
+  const callerStamp = `# ship-kit-managed: {"template":"callers/review.yml","version":"0.3.0","sha":"${SHA_B}","body":"${"0".repeat(64)}"}\nx\n`;
+  for (const files of [{ "AGENTS.md": null }, { "AGENTS.md": "# Agents\n" }, { [SKILL_PATH]: null }, { [SKILL_PATH]: unstamped }, { [SKILL_PATH]: `---\n${callerStamp}` }, { [SKILL_PATH]: 42 }]) {
+    const result = backToClaudeMd(repoOf(files));
+    assert.equal(result.has("AGENTS.md"), false, JSON.stringify(files));
+    assert.equal(result.has(SKILL_PATH), false, JSON.stringify(files));
+    assert.equal(result.has(LINK_PATH), false, JSON.stringify(files));
+  }
+});
+
+test("a back-switch refuses a SKILL.md whose stamp line is not valid, and two index blocks in AGENTS.md", () => {
+  refused(() => backToClaudeMd(repoOf({ [SKILL_PATH]: "---\n# ship-kit-managed: {nope}\n" })), /\.agents\/skills\/working-with-ship-kit\/SKILL\.md: /);
+  const pointer = content(installSkill(), "AGENTS.md");
+  refused(() => backToClaudeMd(repoOf({ "AGENTS.md": `${pointer}\n${pointer}` })), /AGENTS\.md holds 2/);
+});
+
+test("processDocs skill with .claude/ ignored renders the .gitignore block with !.claude/skills, replacing the default block in place", () => {
+  const plain = content(install({ pin: PIN_030, repo: repoOf({ ".gitignore": "a\n" }, { claudeIgnored: true }) }), ".gitignore");
+  const result = installSkill({ repo: skillRepo({ ".gitignore": `${plain}b\n` }, { claudeIgnored: true }) });
+  const file = content(result, ".gitignore");
+  const [block] = findManagedBlocks(file);
+  assert.equal(findManagedBlocks(file).length, 1);
+  assert.deepEqual([block.stamp.template, block.body, block.bodyMatches], ["blocks/gitignore-skill.txt", "!.claude/\n.claude/*\n!.claude/settings.json\n!.claude/skills\n", true]);
+  assert.ok(file.startsWith("a\n\n# ship-kit-managed-begin") && file.endsWith("b\n"));
+  const back = content(backToClaudeMd(repoOf({ ".gitignore": file }, { claudeIgnored: true })), ".gitignore");
+  assert.equal(back, `${plain}b\n`);
+  assert.equal(installSkill().has(".gitignore"), false);
+});
+
+test("with .claude/ ignored, the skill-mode block un-ignores settings.json and the skills directory only", () => {
+  withIgnoreFixture(null, (dir, config) => {
+    assert.equal(ignored(dir, ".claude/skills/x/SKILL.md", config), true, "the fixture must start with the skill ignored");
+    writeFileSync(join(dir, ".gitignore"), content(installSkill({ repo: skillRepo({}, { claudeIgnored: true }) }), ".gitignore"));
+    assert.equal(ignored(dir, ".claude/settings.json", config), false);
+    assert.equal(ignored(dir, ".claude/skills/x/SKILL.md", config), false);
+    assert.equal(ignored(dir, ".claude/other", config), true);
+  });
+});
+
+test("an update from claude-md to skill replaces the old block with the index block and leaves the rest of CLAUDE.md alone", () => {
+  const before = "# Project\n\nintro\n";
+  const old = content(renderInstall({ config: answers(), pin: PIN_030, repo: repoOf({ "CLAUDE.md": before }), pluginRoot: REPO }), "CLAUDE.md");
+  const updated = content(installSkill({ repo: skillRepo({ "CLAUDE.md": `${old}\nfooter\n` }) }), "CLAUDE.md");
+  assert.ok(updated.startsWith(`${before}\n<!-- ship-kit-managed-begin {"template":"${POINTER_TEMPLATE}"`));
+  assert.ok(updated.endsWith("<!-- ship-kit-managed-end -->\n\nfooter\n"));
+  assert.equal(blocksOf(updated, BLOCK_TEMPLATE).length, 0);
+});
+
+test("processDocs claude-md and an absent key render the default files byte for byte, and write no AGENTS.md, skill or link", () => {
   for (const config of [answers(), answers({ render: { processDocs: "claude-md" } })]) {
     const fresh = renderInstall({ config, pin: PIN_030, repo: repoOf(), pluginRoot: REPO });
     assert.equal(content(fresh, "CLAUDE.md"), processFixture("claude-md-fresh.md"));
@@ -1157,50 +1309,42 @@ test("processDocs claude-md and an absent key render the default files byte for 
   }
 });
 
-test("an update from claude-md to docs replaces the old block with the pointer and leaves the rest of CLAUDE.md alone", () => {
-  const before = "# Project\n\nintro\n";
-  const old = content(renderInstall({ config: answers(), pin: PIN_030, repo: repoOf({ "CLAUDE.md": before }), pluginRoot: REPO }), "CLAUDE.md");
-  const updated = content(installDocs({ repo: repoOf({ "CLAUDE.md": `${old}\nfooter\n`, "AGENTS.md": null }) }), "CLAUDE.md");
-  assert.ok(updated.startsWith(`${before}\n<!-- ship-kit-managed-begin {"template":"${POINTER_TEMPLATE}"`));
-  assert.ok(updated.endsWith("<!-- ship-kit-managed-end -->\n\nfooter\n"));
-  assert.equal(blocksOf(updated, BLOCK_TEMPLATE).length, 0);
-  assert.equal(blocksOf(updated, POINTER_TEMPLATE).length, 1);
-  assert.equal(updated.includes("Test code follows"), false);
+test("the skill carries the CLAUDE.md block's rule lines, version markers applied the same way, and its own model-tier line", () => {
+  const rules = (text) => text.split("\n").filter((line) => line.startsWith("- ") && !line.startsWith("- Model tiers:"));
+  for (const pin of [PIN, PIN_030]) {
+    const skill = content(installSkill({ pin }), SKILL_PATH);
+    assert.deepEqual(rules(skill), rules(claudeMdBlock(readTemplate(REPO, BLOCK_TEMPLATE), pin.version)), pin.version);
+  }
+  assert.deepEqual(rules(readTemplate(REPO, PROCESS_TEMPLATE)), rules(readTemplate(REPO, BLOCK_TEMPLATE)));
+  const tiers = readTemplate(REPO, PROCESS_TEMPLATE).split("\n").filter((line) => line.startsWith("- Model tiers:"));
+  assert.deepEqual(tiers, ["- Model tiers: write this repository's guidance on which model tier suits which kind of work in `rules.md`, not in this file, because ship-kit rewrites this file on update."]);
 });
 
-const docsRepo = (extra = {}) => {
-  const first = installDocs({ repo: repoOf({ "AGENTS.md": "# Agents\n\nkeep\n" }) });
-  return repoOf({ "CLAUDE.md": content(first, "CLAUDE.md"), "AGENTS.md": content(first, "AGENTS.md"), [PROCESS_PATH]: content(first, PROCESS_PATH), ...extra });
-};
-const backToClaudeMd = (repo) => renderInstall({ config: answers(), pin: PIN_030, repo, pluginRoot: REPO });
-
-test("an update from docs back to claude-md replaces the CLAUDE.md pointer, removes the AGENTS.md pointer and the process file", () => {
-  const back = backToClaudeMd(docsRepo());
-  assert.equal(content(back, "CLAUDE.md"), processFixture("claude-md-fresh.md"));
-  assert.equal(content(back, "AGENTS.md"), "# Agents\n\nkeep\n");
-  assert.equal(back.get("AGENTS.md").template, POINTER_TEMPLATE);
-  assert.deepEqual([back.get(PROCESS_PATH).content, back.get(PROCESS_PATH).removed, back.get(PROCESS_PATH).template], [null, true, PROCESS_TEMPLATE]);
-});
-
-test("a back-switch leaves an AGENTS.md that was only the pointer empty, and text after the pointer in place", () => {
-  const only = content(installDocs(), "AGENTS.md");
-  assert.equal(content(backToClaudeMd(repoOf({ "AGENTS.md": only })), "AGENTS.md"), "");
-  const middle = `top\n\n${only}\nbottom\n`;
-  assert.equal(content(backToClaudeMd(repoOf({ "AGENTS.md": middle })), "AGENTS.md"), "top\n\n\nbottom\n");
-});
-
-test("claude-md mode writes nothing for an AGENTS.md or process file that is absent, has no pointer, or is not ours", () => {
-  const foreign = readManagedFile(content(installDocs(), PROCESS_PATH)).body;
-  for (const files of [{ "AGENTS.md": null }, { "AGENTS.md": "# Agents\n" }, { [PROCESS_PATH]: null }, { [PROCESS_PATH]: foreign }, { [PROCESS_PATH]: "<!-- ship-kit-managed: {\"template\":\"callers/review.yml\",\"version\":\"0.3.0\",\"sha\":\"" + SHA_B + "\",\"body\":\"" + "0".repeat(64) + "\"} -->\nx\n" }]) {
-    const result = backToClaudeMd(repoOf(files));
-    assert.equal(result.has("AGENTS.md"), false, JSON.stringify(files));
-    assert.equal(result.has(PROCESS_PATH), false, JSON.stringify(files));
+test("both rule templates send the repository's own review gates to the reviewing-changes skill's rules.md", () => {
+  for (const name of [BLOCK_TEMPLATE, PROCESS_TEMPLATE]) {
+    const [line] = readTemplate(REPO, name).split("\n").filter((found) => found.includes("/ship-kit:converging-code-reviews"));
+    assert.ok(line.endsWith("keep this repository's own review rules (gates, what blocks here) in `.agents/skills/reviewing-changes/rules.md`."), name);
   }
 });
 
-test("a back-switch refuses a process file whose stamp line is not valid, and two pointer blocks in AGENTS.md", () => {
-  refused(() => backToClaudeMd(repoOf({ [PROCESS_PATH]: "<!-- ship-kit-managed: {nope} -->\n" })), /docs\/process\/ship-kit\.md: /);
-  const pointer = content(installDocs(), "AGENTS.md");
-  refused(() => backToClaudeMd(repoOf({ "AGENTS.md": `${pointer}\n${pointer}` })), /AGENTS\.md holds 2/);
-  assert.equal(backToClaudeMd(repoOf({ [PROCESS_PATH]: 42 })).has(PROCESS_PATH), false);
+test("a SKILL template that does not open with --- is refused", () => {
+  withPluginRoot({ [PROCESS_TEMPLATE]: "# no frontmatter\n" }, (root) => {
+    refused(() => installSkill({ pluginRoot: root }), /files\/ship-kit-process\.md must open with a --- frontmatter line/);
+  });
+});
+
+test("the manifest names where the skill-mode templates are written", () => {
+  const destination = (template) => TEMPLATE_MANIFEST.find((item) => item.template === template).destination;
+  assert.equal(destination(POINTER_TEMPLATE), "CLAUDE.md and AGENTS.md");
+  assert.equal(destination(PROCESS_TEMPLATE), SKILL_PATH);
+  assert.equal(destination(RULES_TEMPLATE), RULES_PATH);
+  assert.equal(TEMPLATE_MANIFEST.find((item) => item.template === RULES_TEMPLATE).role, "seed");
+  assert.equal(destination("blocks/gitignore-skill.txt"), ".gitignore");
+});
+
+test("a hunt list on a path skill mode writes is refused", () => {
+  for (const path of ["AGENTS.md", SKILL_PATH, RULES_PATH]) {
+    const config = answers({ render: { processDocs: "skill" }, review: { huntLists: { design: path } } });
+    refused(() => installSkill({ config }), /share the path/);
+  }
 });

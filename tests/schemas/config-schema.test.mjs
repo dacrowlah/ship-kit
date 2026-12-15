@@ -149,3 +149,12 @@ test("every schema pattern finishes in under 50 ms on adversarial 10,000-charact
     }
   }
 });
+
+test("render.processDocs takes claude-md (the default) or skill, and refuses docs", () => {
+  const configWith = (render) => JSON.stringify({ schemaVersion: 1, shipKit: { version: "0.2.0", sha: "0".repeat(40) }, render });
+  assert.equal(loadConfig(configWith({})).config.render.processDocs, "claude-md");
+  for (const value of ["claude-md", "skill"]) assert.equal(loadConfig(configWith({ processDocs: value })).config.render.processDocs, value);
+  const refused = loadConfig(configWith({ processDocs: "docs" }));
+  assert.equal(refused.ok, false);
+  assert.match(refused.reason, /processDocs/);
+});

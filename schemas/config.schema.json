@@ -193,7 +193,7 @@
           "type": "string",
           "enum": [
             "claude-md",
-            "docs"
+            "skill"
           ],
           "default": "claude-md"
         }

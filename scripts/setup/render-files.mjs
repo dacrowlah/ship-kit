@@ -31,7 +31,7 @@
 // strings in both are accepted.
 
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, posix } from "node:path";
 import { loadConfig } from "../lib/config.mjs";
 import { PLACEHOLDER, render } from "../lib/render.mjs";
 import { RELEASE_TAG } from "../lib/release-tags.mjs";
@@ -50,14 +50,23 @@ const CONFIG_TEMPLATE = "files/config.json";
 const CLAUDE_MD_TEMPLATE = "blocks/claude-md-workflow.md";
 const POINTER_TEMPLATE = "blocks/process-pointer.md";
 const PROCESS_TEMPLATE = "files/ship-kit-process.md";
+const RULES_SEED_TEMPLATE = "files/ship-kit-rules.md";
 const GITIGNORE_TEMPLATE = "blocks/gitignore.txt";
+const GITIGNORE_SKILL_TEMPLATE = "blocks/gitignore-skill.txt";
 const CODE_SEED_TEMPLATE = "files/hunt-list-code.md";
 const DESIGN_SEED_TEMPLATE = "files/hunt-list-design.md";
 
 export const CONFIG_PATH = ".ship-kit/config.json";
 export const CLAUDE_MD_PATH = "CLAUDE.md";
 const AGENTS_MD_PATH = "AGENTS.md";
-const PROCESS_DOC_PATH = "docs/process/ship-kit.md";
+const SKILL_PATH = ".agents/skills/working-with-ship-kit/SKILL.md";
+const RULES_PATH = ".agents/skills/working-with-ship-kit/rules.md";
+const LINK_PATH = ".claude/skills/working-with-ship-kit";
+const LINK_TARGET = "../../.agents/skills/working-with-ship-kit";
+// The parents of the skill and its link (design 17.8, "Occupied paths"), and
+// for each skill directory the other one it may be a link to.
+const SKILL_PARENTS = [".claude", ".claude/skills", ".agents", ".agents/skills"];
+const OTHER_SKILL_DIR = Object.freeze({ ".claude/skills": ".agents/skills", ".agents/skills": ".claude/skills" });
 export const GITIGNORE_PATH = ".gitignore";
 export const SETTINGS_PATH = ".claude/settings.json";
 
@@ -88,8 +97,10 @@ export const TEMPLATE_MANIFEST = Object.freeze([
   entry(GATE_TEMPLATE, "fragment", null),
   entry(CLAUDE_MD_TEMPLATE, "block", CLAUDE_MD_PATH),
   entry(POINTER_TEMPLATE, "block", `${CLAUDE_MD_PATH} and ${AGENTS_MD_PATH}`),
-  entry(PROCESS_TEMPLATE, "file", PROCESS_DOC_PATH),
+  entry(PROCESS_TEMPLATE, "file", SKILL_PATH),
+  entry(RULES_SEED_TEMPLATE, "seed", RULES_PATH),
   entry(GITIGNORE_TEMPLATE, "block", GITIGNORE_PATH),
+  entry(GITIGNORE_SKILL_TEMPLATE, "block", GITIGNORE_PATH),
   entry(CONFIG_TEMPLATE, "file", CONFIG_PATH),
   entry(CODE_SEED_TEMPLATE, "seed", "review.huntLists.code"),
   entry(DESIGN_SEED_TEMPLATE, "seed", "review.huntLists.design"),
@@ -473,7 +484,7 @@ function ruleBlockOutput({ repo, path, body, template, meta }) {
 }
 
 /** @returns {boolean} whether a file's text is a managed file of this template */
-function isOurProcessDoc(text, label) {
+function isOurProcessFile(text, label) {
   if (typeof text !== "string") return false;
   try {
     return readManagedFile(text)?.stamp.template === PROCESS_TEMPLATE;
@@ -483,57 +494,152 @@ function isOurProcessDoc(text, label) {
 }
 
 /**
- * What a switch back to "claude-md" retires: the pointer block in an
- * AGENTS.md the repo has, and the process file when its stamp is ours. A file
- * the repo does not have, or that holds nothing of ours, produces no entry. A
- * removed file is an entry with `content: null` and `removed: true`.
+ * What is at a path the caller described in `repo.links`.
+ * @returns {null | {target: string | null}} null when nothing is there,
+ *   `{target}` for a symbolic link, `{target: null}` for anything else
  */
-function docsRemovals(repo) {
-  const agents = withoutManagedBlock(repo.files.get(AGENTS_MD_PATH) ?? null, POINTER_TEMPLATE, AGENTS_MD_PATH);
-  const removed = { content: null, kind: "managed-file", template: PROCESS_TEMPLATE, removed: true };
+function linkAt(repo, path) {
+  if (!repo.links.has(path)) {
+    throw new RenderFilesError(`repo.links has no entry for ${path}; pass null when nothing is there`);
+  }
+  const value = repo.links.get(path);
+  const valid = value === null || (isPlainObject(value) && (value.target === null || typeof value.target === "string"));
+  if (!valid) throw new RenderFilesError(`repo.links entry for ${path} must be null, {target: null} or {target: <string>}`);
+  return value;
+}
+
+/** @returns {boolean} whether `path` is a symbolic link resolving to `other` */
+function isLinkTo(repo, path, other) {
+  const target = linkAt(repo, path)?.target;
+  if (typeof target !== "string" || posix.isAbsolute(target)) return false;
+  return posix.join(posix.dirname(path), target).replace(/\/$/, "") === other;
+}
+
+const occupied = (path, why) => new RenderFilesError(`${path} is occupied: ${why}; settle it by hand, then run setup again`);
+
+/**
+ * The parent directories must be absent or real, except that one skill
+ * directory may be a link to the other (design 17.8).
+ * @returns {boolean} whether the two skill directories are one directory
+ */
+function checkSkillParents(repo) {
+  const linked = SKILL_PARENTS.filter((path) => typeof linkAt(repo, path)?.target === "string");
+  const oneDirectory = (path) => OTHER_SKILL_DIR[path] !== undefined && isLinkTo(repo, path, OTHER_SKILL_DIR[path]);
+  if (linked.length === 0) return false;
+  if (linked.length === 1 && oneDirectory(linked[0])) return true;
+  throw occupied(linked.find((path) => !oneDirectory(path)) ?? linked[1], "it is a symbolic link the skill cannot be written through");
+}
+
+// `metadata:` in a frontmatter, with `ship-kit: setup` among its indented lines.
+const SETUP_MARKER = /^metadata:[ \t]*\n(?:[ \t]+.*\n)*?[ \t]+ship-kit:[ \t]*(["']?)setup\1[ \t]*$/m;
+
+/** @returns {boolean} whether a SKILL.md's frontmatter carries setup's marker */
+function hasSetupMarker(text) {
+  const frontmatter = /^---\n([\s\S]*?\n)---(?:\n|$)/.exec(text.replace(/\r\n/g, "\n"));
+  return frontmatter !== null && SETUP_MARKER.test(frontmatter[1]);
+}
+
+/**
+ * Refuses a skill path another owner holds (design 17.8, "Occupied paths").
+ * @returns {boolean} whether the link is to be made (false when the two skill directories are one)
+ */
+function checkSkillPaths(repo) {
+  const oneDirectory = checkSkillParents(repo);
+  const skill = currentFile(repo, SKILL_PATH);
+  if (skill !== null && !hasSetupMarker(skill)) throw occupied(SKILL_PATH, "its SKILL.md does not carry metadata ship-kit: setup");
+  if (oneDirectory) return false;
+  const link = linkAt(repo, LINK_PATH);
+  if (link !== null && link.target !== LINK_TARGET) throw occupied(LINK_PATH, `it is not a symbolic link to ${LINK_TARGET}`);
+  return true;
+}
+
+/** The skill's SKILL.md, stamped on line 2 inside its frontmatter (design 17.8). */
+function skillFileOutput({ pluginRoot, pin, meta }) {
+  const text = claudeMdBlock(readTemplate(pluginRoot, PROCESS_TEMPLATE), pin.version);
+  assertNoPlaceholders(text, PROCESS_TEMPLATE);
+  if (!text.startsWith("---\n")) throw new RenderFilesError(`${PROCESS_TEMPLATE} must open with a --- frontmatter line`);
+  const content = stampFile(text.slice("---\n".length), meta(PROCESS_TEMPLATE), "hash", "---");
+  return [SKILL_PATH, { content, kind: "managed-file", template: PROCESS_TEMPLATE }];
+}
+
+/** The rules.md seed, only when the repository has none: it is the repository's file. */
+function rulesSeedOutputs(repo, pluginRoot) {
+  if (currentFile(repo, RULES_PATH) !== null) return [];
+  const content = readTemplate(pluginRoot, RULES_SEED_TEMPLATE);
+  assertNoPlaceholders(content, RULES_SEED_TEMPLATE);
+  return [[RULES_PATH, { content, kind: "user-owned", template: RULES_SEED_TEMPLATE }]];
+}
+
+const linkEntry = (extra = {}) => ({ kind: "link", target: LINK_TARGET, content: null, ...extra });
+
+/**
+ * What a switch back to "claude-md" retires: the index block in an AGENTS.md
+ * the repo has (none when AGENTS.md is a link to CLAUDE.md), the SKILL.md
+ * when its stamp is ours, and the link when its target is exactly ours.
+ * `rules.md` and its directory stay: they are the repository's.
+ */
+function skillRemovals(repo, agentsIsClaudeMd) {
+  const agents = agentsIsClaudeMd ? null : withoutManagedBlock(repo.files.get(AGENTS_MD_PATH) ?? null, POINTER_TEMPLATE, AGENTS_MD_PATH);
+  const removedSkill = { content: null, kind: "managed-file", template: PROCESS_TEMPLATE, removed: true };
   return [
     ...(agents === null ? [] : [[AGENTS_MD_PATH, { content: agents, kind: "managed-block", template: POINTER_TEMPLATE }]]),
-    ...(isOurProcessDoc(repo.files.get(PROCESS_DOC_PATH), PROCESS_DOC_PATH) ? [[PROCESS_DOC_PATH, removed]] : []),
+    ...(isOurProcessFile(repo.files.get(SKILL_PATH), SKILL_PATH) ? [[SKILL_PATH, removedSkill]] : []),
+    ...(linkAt(repo, LINK_PATH)?.target === LINK_TARGET ? [[LINK_PATH, linkEntry({ removed: true })]] : []),
   ];
 }
 
 /**
  * The files that hold ship-kit's workflow rules: with `render.processDocs`
- * "claude-md" the `CLAUDE.md` block; with "docs" a pointer block in
- * `CLAUDE.md` and `AGENTS.md` and the rules as a managed file. With
- * "claude-md" it also returns what a switch back retires: `AGENTS.md` without
- * the pointer block, and `docs/process/ship-kit.md` as a removed entry.
- * @returns {Array<[string, {content: string | null, kind: string, template: string, removed?: true}]>}
- *   an entry with `removed: true` (and `content: null`) means delete the file;
- *   the caller must not write it
+ * "claude-md" the `CLAUDE.md` block, plus what a switch back retires; with
+ * "skill" the index block in `CLAUDE.md` and `AGENTS.md`, the
+ * `working-with-ship-kit` skill, its `rules.md` seed and its link.
+ * @returns {Array<[string, object]>}
  */
-function ruleOutputs({ docs, repo, pin, pluginRoot, meta }) {
+function ruleOutputs({ skill, repo, pin, pluginRoot, meta }) {
   const block = (path, body, template) => ruleBlockOutput({ repo, path, body, template, meta });
-  if (!docs) {
+  const agentsIsClaudeMd = isLinkTo(repo, AGENTS_MD_PATH, CLAUDE_MD_PATH);
+  if (!skill) {
     const rules = claudeMdBlock(readTemplate(pluginRoot, CLAUDE_MD_TEMPLATE), pin.version);
-    return [block(CLAUDE_MD_PATH, rules, CLAUDE_MD_TEMPLATE), ...docsRemovals(repo)];
+    return [block(CLAUDE_MD_PATH, rules, CLAUDE_MD_TEMPLATE), ...skillRemovals(repo, agentsIsClaudeMd)];
   }
+  const withLink = checkSkillPaths(repo);
   const pointer = readTemplate(pluginRoot, POINTER_TEMPLATE);
-  const rules = claudeMdBlock(readTemplate(pluginRoot, PROCESS_TEMPLATE), pin.version);
-  assertNoPlaceholders(rules, PROCESS_TEMPLATE);
   return [
     block(CLAUDE_MD_PATH, pointer, POINTER_TEMPLATE),
-    block(AGENTS_MD_PATH, pointer, POINTER_TEMPLATE),
-    [PROCESS_DOC_PATH, { content: stampFile(rules, meta(PROCESS_TEMPLATE), "html"), kind: "managed-file", template: PROCESS_TEMPLATE }],
+    ...(agentsIsClaudeMd ? [] : [block(AGENTS_MD_PATH, pointer, POINTER_TEMPLATE)]),
+    skillFileOutput({ pluginRoot, pin, meta }),
+    ...rulesSeedOutputs(repo, pluginRoot),
+    ...(withLink ? [[LINK_PATH, linkEntry()]] : []),
   ];
+}
+
+/** The `.gitignore` block, with `!.claude/skills` in skill mode; either replaces the other in place. */
+function gitignoreOutput({ skill, repo, pluginRoot, meta }) {
+  const template = skill ? GITIGNORE_SKILL_TEMPLATE : GITIGNORE_TEMPLATE;
+  const body = readTemplate(pluginRoot, template);
+  assertNoPlaceholders(body, template);
+  const retired = [GITIGNORE_TEMPLATE, GITIGNORE_SKILL_TEMPLATE].filter((other) => other !== template);
+  const block = renderManagedBlock(body, meta(template), "hash");
+  return { content: withManagedBlock(currentFile(repo, GITIGNORE_PATH), block, template, GITIGNORE_PATH, retired), kind: "managed-block", template };
 }
 
 /**
  * Everything setup writes for an install.
- * @param {{config: object, pin: {tag: string, sha: string, version: string}, repo: {defaultBranch: string, claudeIgnored: boolean, files: Map<string, string | null>}, pluginRoot: string}} args
+ * @param {{config: object, pin: {tag: string, sha: string, version: string}, repo: {defaultBranch: string, claudeIgnored: boolean, files: Map<string, string | null>, links: Map<string, {target: string | null} | null>}, pluginRoot: string}} args
  *   `config` is the answers' config (its `shipKit` is replaced by the pin);
  *   `repo.files` maps each path setup needs to read (CLAUDE.md,
  *   .claude/settings.json, both hunt list paths, .gitignore when
- *   `claudeIgnored`, and in every mode AGENTS.md and docs/process/ship-kit.md)
- *   to its current text, or null when it does not exist. With
- *   `render.processDocs` "docs" a missing AGENTS.md key is refused; with
- *   "claude-md" a missing AGENTS.md or docs/process/ship-kit.md key, like a
- *   null, means there is nothing to retire.
+ *   `claudeIgnored`, and in every mode AGENTS.md and
+ *   .agents/skills/working-with-ship-kit/SKILL.md, plus its rules.md with
+ *   `render.processDocs` "skill") to its current text, or null when it does
+ *   not exist. With "skill" a missing key is refused; with "claude-md" a
+ *   missing AGENTS.md or SKILL.md key, like a null, means there is nothing
+ *   to retire. `repo.links` maps each of .claude, .claude/skills, .agents,
+ *   .agents/skills, .claude/skills/working-with-ship-kit and AGENTS.md to
+ *   `{target: <string>}` for a symbolic link, `{target: null}` for anything
+ *   else there, or null when nothing is there; a missing key is refused in
+ *   every mode. With "skill" a path another owner holds (design 17.8,
+ *   "Occupied paths") is refused, naming it.
  *   `claudeIgnored` must be true whenever `.claude/` needs the block, and
  *   also when the file already holds our block: once the block is applied,
  *   `git check-ignore .claude/settings.json` reports "not ignored", so a
@@ -541,23 +647,25 @@ function ruleOutputs({ docs, repo, pin, pluginRoot, meta }) {
  *   path missing from the map is refused, never read as absent. An existing
  *   managed block is replaced whatever its state: deciding whether a modified
  *   block may be replaced belongs to the caller.
- * @returns {Map<string, {content: string | null, kind: "managed-file" | "managed-block" | "user-owned" | "merge", template: string | null, removed?: true}>}
- *   an entry with `removed: true` (and `content: null`) means delete that
- *   file: the caller must not write it. Only a switch back to "claude-md"
- *   produces one, for docs/process/ship-kit.md when its stamp is ours.
+ * @returns {Map<string, {content: string | null, kind: "managed-file" | "managed-block" | "user-owned" | "merge" | "link", template?: string | null, target?: string, removed?: true}>}
+ *   a `kind: "link"` entry means make a symbolic link at that path to
+ *   `target`; an entry with `removed: true` (and `content: null`) means
+ *   delete that file or link: the caller must not write it. Only a switch
+ *   back to "claude-md" produces one, for the SKILL.md when its stamp is ours
+ *   and for the link when its target is exactly ours.
  */
 export function renderInstall({ config, pin, repo, pluginRoot }) {
   checkPin(pin);
-  if (!isPlainObject(repo) || !(repo.files instanceof Map) || typeof repo.claudeIgnored !== "boolean") {
-    throw new RenderFilesError("repo must hold defaultBranch, claudeIgnored (boolean) and files (Map)");
+  if (!isPlainObject(repo) || !(repo.files instanceof Map) || !(repo.links instanceof Map) || typeof repo.claudeIgnored !== "boolean") {
+    throw new RenderFilesError("repo must hold defaultBranch, claudeIgnored (boolean), files (Map) and links (Map)");
   }
   const rendered = renderConfig(readTemplate(pluginRoot, CONFIG_TEMPLATE), config, pin);
   const loaded = rendered.config;
   const { code, design } = loaded.review.huntLists;
   const callerPaths = loaded.render.seats.map((seat) => `.github/workflows/ship-kit-${seat}.yml`);
-  const docs = loaded.render.processDocs === "docs";
+  const skill = loaded.render.processDocs === "skill";
   assertDistinct([
-    ...(docs ? [AGENTS_MD_PATH, PROCESS_DOC_PATH] : []),
+    ...(skill ? [AGENTS_MD_PATH, SKILL_PATH, RULES_PATH, LINK_PATH] : []),
     CONFIG_PATH,
     ...callerPaths,
     checkSeedPath(code),
@@ -585,7 +693,7 @@ export function renderInstall({ config, pin, repo, pluginRoot }) {
   }
 
   const meta = (template) => ({ template, version: pin.version, sha: pin.sha });
-  for (const [path, item] of ruleOutputs({ docs, repo, pin, pluginRoot, meta })) out.set(path, item);
+  for (const [path, item] of ruleOutputs({ skill, repo, pin, pluginRoot, meta })) out.set(path, item);
 
   out.set(SETTINGS_PATH, {
     content: mergeSettings(currentFile(repo, SETTINGS_PATH), pin, { withRef: SETTINGS_WITH_REF }),
@@ -593,14 +701,6 @@ export function renderInstall({ config, pin, repo, pluginRoot }) {
     template: null,
   });
 
-  if (repo.claudeIgnored) {
-    const body = readTemplate(pluginRoot, GITIGNORE_TEMPLATE);
-    assertNoPlaceholders(body, GITIGNORE_TEMPLATE);
-    out.set(GITIGNORE_PATH, {
-      content: withManagedBlock(currentFile(repo, GITIGNORE_PATH), renderManagedBlock(body, meta(GITIGNORE_TEMPLATE), "hash"), GITIGNORE_TEMPLATE, GITIGNORE_PATH),
-      kind: "managed-block",
-      template: GITIGNORE_TEMPLATE,
-    });
-  }
+  if (repo.claudeIgnored) out.set(GITIGNORE_PATH, gitignoreOutput({ skill, repo, pluginRoot, meta }));
   return out;
 }
