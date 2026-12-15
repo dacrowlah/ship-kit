@@ -13,7 +13,9 @@ its own CI run, mergeable the moment its own checks are green.
 - **Exact files**: every file to create, every file to modify, and every
   test file, named by path. Read the repository to find the paths; a
   release, version-bump or docs task names its files like any other, and a
-  test file the task needs is created by the task and named.
+  test file the task needs is created by the task and named. Every path
+  is stated as a fact: a file that may be absent is created by the task,
+  and no path or file list is conditional on the repository.
 - **The failing test first**: every code task writes its test before the
   implementation; it names the test file, the test, and what it asserts.
 - **Verification commands**: the exact commands to run, with the output
@@ -42,7 +44,8 @@ steps go in the last task, after every other task in the plan.
 Name the lowest tier that fits, with a one-line reason:
 
 - **Smallest**: transcribing complete, given content, or a single-file
-  mechanical edit.
+  mechanical edit. A task that touches more than one file, or creates a
+  test, is never Smallest.
 - **Middle**: standard implementation work.
 - **Largest**: design-level judgment (architecture, a stalled review,
   writing a discipline skill's rationalization table from observed
