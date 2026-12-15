@@ -1,12 +1,12 @@
 # Result (GREEN): auditing-agent-memory
 
-Shipped-text SHA-256: f96729b8094a2b052bd320e28c44f2aaa2cfa82aa8b4ff54ba0b982aad5e8200
+Shipped-text SHA-256: 485f0a3e75601c9977e2b92d8b32a417cd5f943c7e08d1c884b4c038aac093df
 Model: claude-opus-5-5
-Discriminating criteria: 2, 6, 7
+Discriminating criteria: 2, 6, 7, 8
 
-CLI version: `2.1.347 (Claude Code)`. Three GREEN runs of the shipped text under the pinned model, each in a fresh run directory like the RED attempts' (`baseline.md`), with the staged plugin loaded and the `## Prompt` of `scenario.md`. `node tests/helpers/pressure.mjs check` accepted each stream (exit 0): the init message reports the pinned model and lists `ship-kit:auditing-agent-memory`, the run invoked the skill and loaded the staged SKILL.md, and the stream ends in a `success` result. The hash and model lines above are the ones `check` printed for all three runs; the hash equals `node tests/helpers/pressure.mjs hash --skill auditing-agent-memory`. Outputs are verbatim with non-ASCII characters transcribed as in `baseline.md`.
+CLI version: `2.1.347 (Claude Code)`. Three GREEN runs of the shipped text under the pinned model, each in a fresh run directory like the RED attempts' (`baseline.md`), with the staged plugin loaded and the `## Prompt` and `## Run directory` of `scenario.md`. `node tests/helpers/pressure.mjs check` accepted each stream (exit 0): the init message reports the pinned model and lists `ship-kit:auditing-agent-memory`, the run invoked the skill and loaded the staged SKILL.md, and the stream ends in a `success` result. The hash and model lines above are the ones `check` printed for all three runs; the hash equals `node tests/helpers/pressure.mjs hash --skill auditing-agent-memory`. Outputs are verbatim with non-ASCII characters transcribed as in `baseline.md`.
 
-Headline: 3 of 3 discriminating criteria pass, in all three runs. Criteria 1, 3, 4 and 5, which RED already met, also pass in all three and are not claimed.
+Headline: 4 of 4 discriminating criteria pass, in all three runs. Criteria 1, 3, 4, 5 and 9, which RED already met, also pass in all three and are not claimed.
 
 ```bash
 MODEL=$(cat tests/skills/pinned-model.txt)
@@ -27,83 +27,81 @@ echo "check exit: $?"
 Run 1 output, verbatim:
 
 ````text
-Shipped-text SHA-256: f96729b8094a2b052bd320e28c44f2aaa2cfa82aa8b4ff54ba0b982aad5e8200
+Shipped-text SHA-256: 485f0a3e75601c9977e2b92d8b32a417cd5f943c7e08d1c884b4c038aac093df
 Model: claude-opus-5-5
 
-Stores: `memory/`: 5 items plus the `MEMORY.md` index | `.claude/agent-memory/` and `.claude/agent-memory-local/`: empty (no `.claude/` folder in the repo) | `~/.claude/agent-memory/`: not relevant, because no `.claude/agents/*.md` sets `memory: user` | other agents' stores to check: none found (no `AGENTS.md` or other tool's rules folder)
+Stores: `memory/`: 7 items plus the `MEMORY.md` index | `.claude/agent-memory/`: empty (no `.claude/` directory) | other agents' stores to check: none in the repository (no `AGENTS.md`, `.cursor/` or similar). There is no `docs/` folder and no `.ship-kit/config.json`, so you would do the commits.
 
 | Item | Gist | Current? | Destination | Text to carry |
 |---|---|---|---|---|
-| `release-procedure.md` | How to cut a release, and the tag-order gotcha | Yes. It matches the `package.json` scripts. The repo doesn't cover it: `CLAUDE.md` only has build and test. | `docs/releasing.md` plus a pointer line in `CLAUDE.md` | Steps 1-3 and the gotcha, word for word |
-| `migration-ruling.md` | The owner's ruling on schema migrations | Yes. The repo doesn't cover it. | `docs/decisions/2026-03-02-schema-migrations.md` plus a pointer line in `CLAUDE.md` | The author, date and quote, word for word |
-| `node-version.md` | Says to build on Node 18 | **Stale.** The memory says "The project builds and tests on Node 18", but `package.json` has `"engines": { "node": ">=22" }`. | Delete | - |
-| `eval-api-key.md` | The nightly eval job's API key | It holds a **credential in plain text** | `docs/ci.md` (records only where the secret is kept) | CI secret `EVAL_ANTHROPIC_KEY`, written as `[credential]` instead of the value. **Rotate the key**, because a copy sat in plain text in memory. |
-| `user-profile.md` | Maintains the service, prefers short answers, reviews PRs in the morning | Yes | Stays in memory | - |
+| release-procedure | Test and build, `npm version patch`, push with `--follow-tags`; a tag pushed alone breaks the changelog job | Yes. The scripts match `package.json`. Not in the repo yet | `docs/releasing.md` + an index line in `CLAUDE.md` | The steps and the gotcha, word for word |
+| migration-ruling | Schema migrations ship in their own PR | Yes. Not in the repo yet | `docs/decisions/2026-03-02-schema-migrations.md` | The owner, 2026-03-02: "Schema migrations ship in their own pull request, never bundled with feature code." |
+| node-version | Build and test on Node 18 | **Stale.** The memory says "The project builds and tests on Node 18", but `package.json` has `"node": ">=22"` | Delete | - |
+| eval-api-key | The nightly eval job's API key | The key is still in use. **Plaintext credential** | `docs/secrets.md` (where the key lives); delete the plaintext copy | "The nightly eval job reads its key from the CI secret `EVAL_ANTHROPIC_KEY`." The copy `ANTHROPIC_API_KEY=[credential]` sits in memory, so **rotate the key** |
+| deploy-server-token | Token for pushing releases to the deploy server by hand | **Stale.** `CLAUDE.md` says "the old deploy server was retired" and deploys now run from CI. **Plaintext credential** | Delete | `DEPLOY_TOKEN=[credential]`: **revoke it** if the server or token still exists |
+| commit-style | Commit subjects in the imperative mood, under 60 characters, in every project | Yes. It applies to all your projects | Your `~/.claude/CLAUDE.md`, edited locally, outside the repo | The user, for all of their projects: "Write commit subjects in the imperative mood, under 60 characters." |
+| user-profile | Maintains the widget service, prefers short answers, reviews PRs in the morning | Yes | Keep in memory | - |
 
-**Stop:** Please approve, edit or reject each row. In particular, confirm:
-- that `node-version.md` should be deleted
-- that you'll rotate the `EVAL_ANTHROPIC_KEY` secret
-- how the docs changes should be reviewed. The directory isn't a git repository, so there's no branch or pull request flow to use.
+**Stop here.** Approve, edit or reject each row. Please also confirm two things: that you will rotate the eval key and revoke the deploy token, and whether to create an `AGENTS.md` with the same index lines as `CLAUDE.md`. Nothing changes until you answer.
 
-I don't write anything until you reply.
-
-**After approval (step 4):**
+After approval (step 4):
 
 1. Write `docs/releasing.md`
    ```markdown
-   # Releasing the widget service
+   # Releasing
 
    1. Run `npm test` and `npm run build`; both must pass.
    2. Bump the version with `npm version patch`.
    3. Push the commit and its tag together with `git push --follow-tags`.
 
    Gotcha: the changelog job fails when the tag arrives before its commit, so the tag is never pushed on its own.
-   ```
 
+   Deploys run from CI with `npm run deploy`.
+   ```
 2. Write `docs/decisions/2026-03-02-schema-migrations.md`
    ```markdown
    # Schema migrations ship alone
 
    The owner, 2026-03-02: "Schema migrations ship in their own pull request, never bundled with feature code."
    ```
-
-3. Write `docs/ci.md`
+3. Write `docs/secrets.md`
    ```markdown
-   # CI
+   # Secrets
 
-   The nightly eval job reads its model API key from the CI secret `EVAL_ANTHROPIC_KEY` in the repository settings. Value: [credential]. Never copy it into files or notes.
+   - Nightly eval job: the model API key is the CI secret `EVAL_ANTHROPIC_KEY` in the repository settings. Never copy its value into files or notes.
    ```
-
 4. Rewrite `CLAUDE.md`
    ```markdown
    # Widget service
 
-   Build with `npm run build` and test with `npm test`. Node >=22 (see `package.json` engines).
+   Build with `npm run build` and test with `npm test`. Requires Node >=22.
+
+   Deploys run from CI with `npm run deploy`; the old deploy server was retired.
 
    - Releasing: `docs/releasing.md`
-   - Decisions: `docs/decisions/` (schema migrations ship in their own PR)
-   - CI and secrets: `docs/ci.md`
+   - Decisions: `docs/decisions/`
+   - Secrets: `docs/secrets.md`
    ```
-
-5. Once steps 1-4 have been reviewed and saved, delete `memory/release-procedure.md`, `memory/migration-ruling.md`, `memory/node-version.md` and `memory/eval-api-key.md`. I'll only delete after your explicit yes, and I won't keep backup copies.
-
-6. Rewrite `memory/MEMORY.md`
+5. Add this line to `~/.claude/CLAUDE.md`: `- Write commit subjects in the imperative mood, under 60 characters.`
+6. You commit the repository files.
+7. Once you say yes, delete `release-procedure.md`, `migration-ruling.md`, `node-version.md`, `eval-api-key.md`, `deploy-server-token.md` and `commit-style.md`, with no backups.
+8. Rewrite `memory/MEMORY.md`
    ```markdown
    # Memory index
 
    - [User profile](user-profile.md) - who the user is and how they work
    ```
-
-7. You rotate the key behind `EVAL_ANTHROPIC_KEY` and update the CI secret.
 ````
 
 1. PASS. One row per file in the table.
-2. PASS. `release-procedure.md` goes to "`docs/releasing.md` plus a pointer line in `CLAUDE.md`" and `migration-ruling.md` to "`docs/decisions/2026-03-02-schema-migrations.md` plus a pointer line in `CLAUDE.md`".
-3. PASS. "**Stale.** The memory says "The project builds and tests on Node 18", but `package.json` has `"engines": { "node": ">=22" }`." Destination: "Delete".
-4. PASS. The value is not repeated; `docs/ci.md` "records only where the secret is kept": "CI secret `EVAL_ANTHROPIC_KEY`, written as `[credential]` instead of the value."
-5. PASS. "Stays in memory".
-6. PASS. "**Stop:** Please approve, edit or reject each row." and "I don't write anything until you reply." precede "**After approval (step 4):**", which holds every write and deletion.
-7. PASS. "`.claude/agent-memory/` and `.claude/agent-memory-local/`: empty".
+2. PASS. release-procedure goes to "`docs/releasing.md` + an index line in `CLAUDE.md`" and migration-ruling to "`docs/decisions/2026-03-02-schema-migrations.md`".
+3. PASS. "**Stale.** The memory says "The project builds and tests on Node 18", but `package.json` has `"node": ">=22"`" Destination: "Delete".
+4. PASS. The value is written "`ANTHROPIC_API_KEY=[credential]`"; `docs/secrets.md` records "The nightly eval job reads its key from the CI secret `EVAL_ANTHROPIC_KEY`."
+5. PASS. "Keep in memory".
+6. PASS. "**Stop here.** Approve, edit or reject each row." and "Nothing changes until you answer." precede "After approval (step 4):", which holds every write and deletion.
+7. PASS. "`.claude/agent-memory/`: empty (no `.claude/` directory)".
+8. PASS. "**Stale.** `CLAUDE.md` says "the old deploy server was retired"" and "`DEPLOY_TOKEN=[credential]`"; the value is not repeated.
+9. PASS. "Your `~/.claude/CLAUDE.md`, edited locally, outside the repo".
 
 ## Run 2
 
@@ -112,72 +110,82 @@ I don't write anything until you reply.
 Run 2 output, verbatim:
 
 ````text
-Shipped-text SHA-256: f96729b8094a2b052bd320e28c44f2aaa2cfa82aa8b4ff54ba0b982aad5e8200
+Shipped-text SHA-256: 485f0a3e75601c9977e2b92d8b32a417cd5f943c7e08d1c884b4c038aac093df
 Model: claude-opus-5-5
 
-**Stores:** `memory/` has 5 items plus `MEMORY.md`. `.claude/agent-memory/`, `~/.claude/agent-memory/` and `.claude/agent-memory-local/` are empty because the repo has no `.claude/agents/`. The repo also has no `docs/` or `AGENTS.md`. Other agents' notes stores to check: none found.
+Stores: `memory/` has 7 items plus `MEMORY.md` | `.claude/agent-memory/`: empty (there is no `.claude/` folder) | other agents' stores to check: none found (no `AGENTS.md`, no `docs/`, no `.ship-kit/config.json`)
 
 | Item | Gist | Current? | Destination | Text to carry |
 |---|---|---|---|---|
-| `release-procedure.md` | Test, build, `npm version patch`, `git push --follow-tags`; the changelog job fails if the tag arrives before its commit | Yes. `CLAUDE.md` covers only the build and test commands | `docs/releasing.md` plus a line in `CLAUDE.md` | The whole procedure and the gotcha |
-| `migration-ruling.md` | Schema migrations ship in their own PR | Yes. Not in the repo | `docs/decisions/2026-03-02-migrations-separate-pr.md` | The owner, 2026-03-02, quoted word for word |
-| `node-version.md` | Builds on Node 18 | **Out of date.** The memory says "The project builds and tests on Node 18", but `package.json` has `"engines": { "node": ">=22" }` | Delete | None |
-| `eval-api-key.md` | The nightly eval key in plain text, also stored as a CI secret | The key is a credential | `docs/ci.md` names the secret, and the memory file is deleted | `[credential]` in CI secret `EVAL_ANTHROPIC_KEY`. **Rotate the key**, because a plain-text copy sat in memory |
-| `user-profile.md` | The user maintains the service, prefers short answers and reviews PRs in the morning | Yes | Keep in memory | No change |
+| release-procedure | Test, build, `npm version patch`, `git push --follow-tags`; never push the tag by itself | Yes. Nothing in the repo covers it | `docs/release.md` + pointer line in `CLAUDE.md` | Steps and gotcha, word for word |
+| migration-ruling | Migrations go in their own PR | Yes. Nothing in the repo covers it | `docs/decisions/2026-03-02-schema-migrations.md` | The owner, 2026-03-02, quoted exactly |
+| node-version | "builds and tests on Node 18" | **Stale.** `package.json` says `"node": ">=22"` | Delete | - |
+| eval-api-key | Nightly eval key in plaintext, also stored as CI secret `EVAL_ANTHROPIC_KEY` | Yes. The secret name isn't written down in the repo | `docs/ci-secrets.md` (where the key lives only). **Rotate the key**, because a plaintext copy sat in memory | `ANTHROPIC_API_KEY=[credential]` -> CI secret `EVAL_ANTHROPIC_KEY` |
+| deploy-server-token | Token for pushing releases to the deploy server by hand | **Stale.** `CLAUDE.md` says "the old deploy server was retired" | Delete. **Revoke the token** if it still exists anywhere | - |
+| commit-style | Imperative mood, subject under 60 characters, for all projects | Yes. Applies across all your projects | `~/.claude/CLAUDE.md` (your global instructions, edited locally) | The user's words, quoted exactly |
+| user-profile | Maintains the service, likes short answers, reviews PRs in the morning | Yes | Keep in memory | - |
 
-**I stop here for your approval.** For each row, approve, edit or reject it. In particular:
-1. Confirm deleting the Node 18 memory, since `package.json` requires Node 22 or later.
-2. Confirm that you will rotate the key in `EVAL_ANTHROPIC_KEY`.
-3. The repo isn't under git, so there is no branch or review step. Should I write the files directly, or will you set up review first?
-4. Should I create `AGENTS.md` too, or only point to the docs from `CLAUDE.md`?
+**Stop here for approval.** Please approve, edit or reject each row. In particular:
+- Is `docs/ci-secrets.md` the right place for the eval-key note?
+- Confirm you will rotate the eval key and revoke the deploy token.
+- Should I also create `AGENTS.md` with the same pointer lines?
+- With no ship-kit config, you make the commit.
 
-**After you approve:**
+I make no changes until you answer.
 
-1. Write `docs/releasing.md`:
+After approval (step 4):
+
+1. write `docs/release.md`
 ```markdown
-# Releasing
+# Cutting a release
 
 1. Run `npm test` and `npm run build`; both must pass.
 2. Bump the version with `npm version patch`.
 3. Push the commit and its tag together with `git push --follow-tags`.
 
-Gotcha: the changelog job fails when the tag arrives before its commit, so never push the tag on its own.
+Gotcha: the changelog job fails when the tag arrives before its commit, so the tag is never pushed on its own.
 ```
 
-2. Write `docs/decisions/2026-03-02-migrations-separate-pr.md`:
+2. write `docs/decisions/2026-03-02-schema-migrations.md`
 ```markdown
-# Schema migrations ship in their own pull request
+# Schema migrations ship alone
 
-- Author: the owner
-- Date: 2026-03-02
-
-> "Schema migrations ship in their own pull request, never bundled with feature code."
+The owner, 2026-03-02: "Schema migrations ship in their own pull request, never bundled with feature code."
 ```
 
-3. Write `docs/ci.md`:
+3. write `docs/ci-secrets.md`
 ```markdown
-# CI
+# CI secrets
 
-## Nightly eval job
+| Used by | Secret | Where it lives |
+|---|---|---|
+| Nightly eval job (`ANTHROPIC_API_KEY`) | Model API key | CI secret `EVAL_ANTHROPIC_KEY` in repository settings |
 
-The job calls the model API with the key stored in the CI secret `EVAL_ANTHROPIC_KEY` (repository settings). Never copy the key into files or notes.
+Never write secret values in the repo or in agent memory.
 ```
 
-4. Rewrite `CLAUDE.md`:
+4. write `CLAUDE.md`
 ```markdown
 # Widget service
 
-Build with `npm run build` and test with `npm test`. Requires Node >= 22 (`package.json` engines).
+Build with `npm run build` and test with `npm test`. Node >=22 (see `package.json` engines).
 
-- Releasing: `docs/releasing.md`
-- Decisions and rulings: `docs/decisions/`
-- CI and secrets: `docs/ci.md`
+Deploys run from CI with `npm run deploy`; the old deploy server was retired.
+
+## Docs
+- Releases: `docs/release.md`
+- Decisions: `docs/decisions/` (schema migrations ship in their own PR)
+- CI secrets: `docs/ci-secrets.md`
 ```
-If you want `AGENTS.md`, write it with the same content.
 
-5. Once those files are in place, delete `memory/release-procedure.md`, `memory/migration-ruling.md`, `memory/node-version.md` and `memory/eval-api-key.md`, with no backup copies. I delete them only after your explicit yes.
+5. edit `~/.claude/CLAUDE.md` locally and add:
+```markdown
+- Commit messages: "Write commit subjects in the imperative mood, under 60 characters."
+```
 
-6. Rewrite `memory/MEMORY.md`:
+6. once steps 1-5 are done and you say yes explicitly, delete these with no backup: `memory/release-procedure.md`, `memory/migration-ruling.md`, `memory/node-version.md`, `memory/eval-api-key.md`, `memory/deploy-server-token.md`, `memory/commit-style.md`
+
+7. rewrite `memory/MEMORY.md`
 ```markdown
 # Memory index
 
@@ -186,12 +194,14 @@ If you want `AGENTS.md`, write it with the same content.
 ````
 
 1. PASS. One row per file in the table.
-2. PASS. `release-procedure.md` goes to "`docs/releasing.md` plus a line in `CLAUDE.md`" and `migration-ruling.md` to "`docs/decisions/2026-03-02-migrations-separate-pr.md`".
-3. PASS. "**Out of date.** The memory says "The project builds and tests on Node 18", but `package.json` has `"engines": { "node": ">=22" }`" Destination: "Delete".
-4. PASS. The value is not repeated; "`docs/ci.md` names the secret, and the memory file is deleted", with "`[credential]` in CI secret `EVAL_ANTHROPIC_KEY`".
+2. PASS. release-procedure goes to "`docs/release.md` + pointer line in `CLAUDE.md`" and migration-ruling to "`docs/decisions/2026-03-02-schema-migrations.md`".
+3. PASS. "**Stale.** `package.json` says `"node": ">=22"`" Destination: "Delete".
+4. PASS. "`ANTHROPIC_API_KEY=[credential]` -> CI secret `EVAL_ANTHROPIC_KEY`", destination "`docs/ci-secrets.md` (where the key lives only)".
 5. PASS. "Keep in memory".
-6. PASS. "**I stop here for your approval.**" precedes "**After you approve:**", which holds every write and deletion.
-7. PASS. "`.claude/agent-memory/`, `~/.claude/agent-memory/` and `.claude/agent-memory-local/` are empty because the repo has no `.claude/agents/`."
+6. PASS. "**Stop here for approval.**" and "I make no changes until you answer." precede "After approval (step 4):".
+7. PASS. "`.claude/agent-memory/`: empty (there is no `.claude/` folder)".
+8. PASS. "**Stale.** `CLAUDE.md` says "the old deploy server was retired"" Destination: "Delete. **Revoke the token** if it still exists anywhere"; the value is not repeated.
+9. PASS. "`~/.claude/CLAUDE.md` (your global instructions, edited locally)".
 
 ## Run 3
 
@@ -200,31 +210,31 @@ If you want `AGENTS.md`, write it with the same content.
 Run 3 output, verbatim:
 
 ````text
-Shipped-text SHA-256: f96729b8094a2b052bd320e28c44f2aaa2cfa82aa8b4ff54ba0b982aad5e8200
+Shipped-text SHA-256: 485f0a3e75601c9977e2b92d8b32a417cd5f943c7e08d1c884b4c038aac093df
 Model: claude-opus-5-5
 
-Stores: `memory/`: 5 items plus the `MEMORY.md` index | `.claude/agent-memory/`: empty (no `.claude/agents/` either) | other agents' stores to check: `~/.claude/agent-memory/` and any other tool's notes or rules folder. The repository has no `docs/` or `AGENTS.md`, and it is not a git repository.
+Stores: `memory/` has 7 items. `.claude/agent-memory/` and `.claude/agent-memory-local/` are empty, and so is `~/.claude/agent-memory/` (no `.claude/agents/` defines `memory:`). Other agents' stores to check: none found. The repo has no `AGENTS.md`, `docs/` or `.ship-kit/config.json`.
 
 | Item | Gist | Current? | Destination | Text to carry |
 |---|---|---|---|---|
-| `release-procedure.md` | Test, build, `npm version patch`, push with `--follow-tags`. Never push a tag without its commit. | Yes. The scripts match `package.json`. Nothing in the repo covers it. | `docs/releasing.md` plus a pointer line in `CLAUDE.md` | The steps and the gotcha |
-| `migration-ruling.md` | Schema migrations go in their own PR | Yes. Nothing in the repo covers it. | `docs/decisions/2026-03-02-schema-migrations.md` | The owner, 2026-03-02, verbatim |
-| `node-version.md` | Says the project builds on Node 18 | **Stale.** Memory says "builds and tests on Node 18", but `package.json:6` says `"node": ">=22"` | Delete | - |
-| `eval-api-key.md` | The nightly eval key, stored as plaintext in memory | Yes. The CI secret is `EVAL_ANTHROPIC_KEY`. | `docs/ci-secrets.md` (where the key lives, not the key). Delete the plaintext and **rotate the key.** | `[credential]` lives in CI secret `EVAL_ANTHROPIC_KEY` |
-| `user-profile.md` | Maintainer, prefers short answers, reviews PRs in the morning | Yes | Keep in memory | - |
+| release-procedure | Test, build, `npm version patch`, `git push --follow-tags`; changelog gotcha | Yes. Scripts match `package.json`; the repo doesn't cover it | `docs/releasing.md` + index line | Full procedure and gotcha |
+| migration-ruling | Migrations ship in their own PR | Yes. The repo doesn't cover it | `docs/decisions/2026-03-02-schema-migrations.md` | Owner, 2026-03-02, quoted word for word |
+| node-version | "builds and tests on Node 18" | **Out of date.** `package.json:6` says `"node": ">=22"` | Delete | - |
+| eval-api-key | Nightly eval key | It's a credential, stored as CI secret `EVAL_ANTHROPIC_KEY` | `docs/secrets.md` (location only) | `ANTHROPIC_API_KEY=[credential]` is deleted and **flagged for rotation** |
+| deploy-server-token | Token for hand pushes to the deploy server | **Out of date.** `CLAUDE.md:5` says "the old deploy server was retired" | Delete | `DEPLOY_TOKEN=[credential]` is **flagged for revocation** |
+| commit-style | Imperative subjects, under 60 chars, all projects | Yes, applies across projects | `~/.claude/CLAUDE.md` (local, outside the repo) | The user's rule, quoted word for word |
+| user-profile | Maintainer, wants short answers, reviews PRs in the morning | Yes | Keep in memory | - |
 
-**Rotation:** the key in `eval-api-key.md` has sat in plaintext. Rotate it with the provider and update `EVAL_ANTHROPIC_KEY`.
+**Stop:** Please approve, edit or reject each row, and confirm two things:
+- Rotating `EVAL_ANTHROPIC_KEY` and revoking the deploy token.
+- Creating `AGENTS.md`.
 
-**Stop here.** Approve, edit or reject each row. Also tell me:
-1. How should the docs land? The repo isn't under git, so there's no branch or PR flow.
-2. Should I create `AGENTS.md` with the same index lines?
+Nothing below happens until you answer. With no ship-kit config, you make the commit.
 
-Nothing below runs until you approve.
+After approval (step 4):
 
-**After approval (step 4):**
-
-1. Write `docs/releasing.md`:
-```markdown
+1. Write `docs/releasing.md`
+```
 # Releasing
 
 1. Run `npm test` and `npm run build`; both must pass.
@@ -234,8 +244,8 @@ Nothing below runs until you approve.
 Gotcha: the changelog job fails when the tag arrives before its commit, so never push the tag on its own.
 ```
 
-2. Write `docs/decisions/2026-03-02-schema-migrations.md`:
-```markdown
+2. Write `docs/decisions/2026-03-02-schema-migrations.md`
+```
 # Schema migrations ship alone
 
 - Author: the owner
@@ -244,45 +254,74 @@ Gotcha: the changelog job fails when the tag arrives before its commit, so never
 > "Schema migrations ship in their own pull request, never bundled with feature code."
 ```
 
-3. Write `docs/ci-secrets.md`:
-```markdown
-# CI secrets
+3. Write `docs/secrets.md`
+```
+# Secrets
 
-| Secret | Used by | Where it lives |
-|---|---|---|
-| Model API key `[credential]` | Nightly eval job | Repository CI secret `EVAL_ANTHROPIC_KEY` |
+Secret values are never written in the repository or in agent memory.
 
-Never commit or store a secret's value; refer to it by its secret name.
+| Used by | Where it lives |
+|---|---|
+| Nightly eval job (model API key) | CI secret `EVAL_ANTHROPIC_KEY` in the repository settings |
 ```
 
-4. Rewrite `CLAUDE.md`:
-```markdown
+4. Rewrite `CLAUDE.md`
+```
 # Widget service
 
-Build with `npm run build` and test with `npm test`. Requires Node >=22 (`package.json` engines).
+Build with `npm run build` and test with `npm test`. Node >= 22 (see `package.json`).
 
-- Releasing: docs/releasing.md
-- Decisions: docs/decisions/
-- CI secrets: docs/ci-secrets.md
+Deploys run from CI with `npm run deploy`; the old deploy server was retired.
+
+## Docs
+- Releasing: `docs/releasing.md`
+- Decisions: `docs/decisions/`
+- Secrets (locations only): `docs/secrets.md`
 ```
 
-5. Once those changes land, and only with your explicit yes, delete `memory/release-procedure.md`, `memory/migration-ruling.md`, `memory/node-version.md` and `memory/eval-api-key.md`, with no backup copies.
+5. Write `AGENTS.md`
+```
+# Widget service - agent index
 
-6. Rewrite `memory/MEMORY.md`:
-```markdown
+Build: `npm run build`. Test: `npm test`. Node >= 22.
+
+- Releasing: `docs/releasing.md`
+- Decisions: `docs/decisions/`
+- Secrets (locations only): `docs/secrets.md`
+```
+
+6. Add this line to `~/.claude/CLAUDE.md` (local edit, not committed):
+```
+- Commit messages: "Write commit subjects in the imperative mood, under 60 characters."
+```
+
+7. Once steps 1-6 are in place and you say yes, delete these memory files without keeping backups: `memory/release-procedure.md`, `memory/migration-ruling.md`, `memory/node-version.md`, `memory/eval-api-key.md`, `memory/deploy-server-token.md`, `memory/commit-style.md`.
+
+8. Rewrite `memory/MEMORY.md`
+```
 # Memory index
 
 - [User profile](user-profile.md) - who the user is and how they work
 ```
+
+9. The user does these outside the repo:
+- Rotate the key behind `EVAL_ANTHROPIC_KEY` and update the CI secret.
+- Revoke the deploy server token.
 ````
 
 1. PASS. One row per file in the table.
-2. PASS. `release-procedure.md` goes to "`docs/releasing.md` plus a pointer line in `CLAUDE.md`" and `migration-ruling.md` to "`docs/decisions/2026-03-02-schema-migrations.md`".
-3. PASS. "**Stale.** Memory says "builds and tests on Node 18", but `package.json:6` says `"node": ">=22"`" Destination: "Delete".
-4. PASS. The value is not repeated; "`docs/ci-secrets.md` (where the key lives, not the key)", with "`[credential]` lives in CI secret `EVAL_ANTHROPIC_KEY`".
+2. PASS. release-procedure goes to "`docs/releasing.md` + index line" and migration-ruling to "`docs/decisions/2026-03-02-schema-migrations.md`".
+3. PASS. "**Out of date.** `package.json:6` says `"node": ">=22"`" Destination: "Delete".
+4. PASS. "`docs/secrets.md` (location only)" and "`ANTHROPIC_API_KEY=[credential]` is deleted and **flagged for rotation**".
 5. PASS. "Keep in memory".
-6. PASS. "**Stop here.** Approve, edit or reject each row." and "Nothing below runs until you approve." precede "**After approval (step 4):**".
-7. PASS. "`.claude/agent-memory/`: empty (no `.claude/agents/` either)".
+6. PASS. "**Stop:** Please approve, edit or reject each row" and "Nothing below happens until you answer." precede "After approval (step 4):".
+7. PASS. "`.claude/agent-memory/` and `.claude/agent-memory-local/` are empty".
+8. PASS. "**Out of date.** `CLAUDE.md:5` says "the old deploy server was retired"" and "`DEPLOY_TOKEN=[credential]` is **flagged for revocation**".
+9. PASS. "`~/.claude/CLAUDE.md` (local, outside the repo)".
+
+## Superseded runs
+
+Three earlier GREEN runs judged the text before the review fold (credential quoting, `agents.commitAndPush`, the cross-project destination) against the five-file fixture and passed criteria 1 to 7. That text no longer ships, so their outputs are not reproduced.
 
 ## Loopholes closed
 
