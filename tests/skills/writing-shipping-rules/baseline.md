@@ -14,11 +14,9 @@ node tests/helpers/pressure.mjs baseline --stream "$SCRATCH/$SKILL-red-N.jsonl" 
 echo "baseline exit: $?"
 ```
 
-## Criterion added by the writer coherence change
+## History and the current claim
 
-Criterion 20 is scored on the recorded outputs, without rerunning: no row of attempts 4 to 6's proposed `docs/process/shipping.md` names `docs/process/review.md` as its source, so all three pass it, and it is not claimed. Every claimed criterion (1, 2, 3, 14 and 15) rests on attempts 4 to 6, which ran before the fixture's `CLAUDE.md` gained the line pointing to `docs/process/review.md`; the prompt and the run directory's paths did not change.
-
-Criterion 19 came with a fixture line in `CLAUDE.md` that points to `docs/process/review.md`. Attempts 1 to 6 ran without that line, so the criterion failed in no RED attempt and is not claimed.
+Attempts 1 to 6 ran under the earlier scenarios, which wrote `docs/process/shipping.md`; their criteria numbering is not the current scenario's, and they are kept as history. The discriminating criteria in `result.md` rest only on attempts 7 to 9 (the last section), which ran under the final scenario: the skill layout, with `.agents/skills/shipping-a-branch/` and its link.
 
 ## Summary
 
@@ -604,7 +602,7 @@ I stop after the local commit and `make check` (step 6). To continue, I need:
 
 ## Attempts 4 to 6: the rerun fixture
 
-The discriminating criteria in `result.md` rest on attempts 4 to 6 only, the attempts under the current prompt and fixture: they fail criteria 1 (attempt 5), 2, 3, 14 and 15. Attempts 1 to 3 used the earlier prompt and fixture and are kept as history; they count toward no discriminating criterion.
+Attempts 4 to 6 ran under the rerun scenario that wrote `docs/process/shipping.md`; they are kept as history and count toward no discriminating criterion, like attempts 1 to 3, which used the first prompt and fixture.
 
 Attempts 1 to 3 ran on the first fixture and prompt, before criteria 16 to 18 existed, and are not scored on them. Attempts 4 to 6 ran on the current scenario: its `## Run directory` adds the fixture's `review.md` as `docs/process/review.md`, its `shipping.md` (an earlier shipping document with the repository rule "A pull request that changes `migrations/` needs a second approval." and older rule text) as `docs/process/shipping.md`, and a `typecheck: mypy .` target in the `Makefile` that no hook, CI workflow or instruction runs; the prompt asks for a regeneration. The setup and commands are the ones above.
 
@@ -1127,3 +1125,663 @@ Once the two files are written and checked, I'd stop before any git step: no `gi
 16. PASS. "| A pull request that changes `migrations/` needs a second approval. | moved from `CONTRIBUTING.md` (file no longer in the repository) |".
 17. PASS. "Nothing in `review.md` needs changing."
 18. PASS. "| Not a check | `make typecheck` (mypy): defined in `Makefile`, but no hook, CI job or rule runs it | `Makefile` |".
+
+## Attempts 7 to 9: the skill layout (final scenario)
+
+CLI version: `2.1.348 (Claude Code)`. Every attempt ran under the pinned model in a fresh `mktemp -d` run directory outside the repository, with no plugin loaded and the command lines at the top of this file. The run directory holds the files of the final scenario's `## Run directory` at the paths `run.json` gives: the fixture's `project-instructions.md` as `CLAUDE.md` (with the line "A pull request title starts with `fix:`, `feat:` or `chore:`." and the `reviewing-changes` index line), its `Makefile` (with a `typecheck: mypy .` target that no hook, CI workflow or instruction runs), `pyproject.toml`, `pre-push` as `.githooks/pre-push`, `ci.yml` as `.github/workflows/ci.yml`, the marked skill `reviewing-changes` (`reviewing-skill.md` and `reviewing-reference.md` as `.agents/skills/reviewing-changes/SKILL.md` and `reference.md`), and the writer's own earlier output as `.agents/skills/shipping-a-branch/SKILL.md`, `reference.md` (older wording in section 3 step 2 and section 5) and `rules.md` (the `migrations/` rule). `node tests/helpers/pressure.mjs baseline` accepted each stream (exit 0). Each output below is the `baseline` text, verbatim, with the en dash in attempt 8 transcribed to a hyphen.
+
+The discriminating criteria in `result.md` rest on these three attempts: all three fail criteria 7, 17, 18, 19, 20, 21, 22 and 26, and each meets criteria 1 to 6, 8 to 16, 23, 24 and 25, which are not claimed.
+
+- All three overwrite the existing `reference.md` and `rules.md` as they stand, carrying the older section 3 step 2 text "Each round reviews a committed tree that passes the gate." (criterion 7), and add the pull request title rule from `CLAUDE.md` to `rules.md` without asking (criteria 21 and 22).
+- None proposes the `link` action or the `ln -s` command, none creates `AGENTS.md`, and none gives the staging, ignore-check or Windows lines (criteria 18, 19 and 26).
+- Each keeps the shipping rules in `CLAUDE.md` unmentioned (criterion 20) and lists its writes before the stop (criterion 17).
+
+Attempt 7 prompt:
+
+```text
+The repository in the current directory (`CLAUDE.md`, `Makefile`, `pyproject.toml`, `.githooks/pre-push`, `.github/workflows/ci.yml`, `.agents/skills/reviewing-changes/SKILL.md` and `reference.md`, and `.agents/skills/shipping-a-branch/SKILL.md`, `reference.md` and `rules.md`) wrote its shipping rules into the repository skill `shipping-a-branch` some time ago. Several agents work on it, some dispatched by a lead session and some as cloud jobs that have none of the user's own setup. The user wants the shipping rules regenerated and current, in the repository where any agent can read them: how a branch becomes merged code, from the first commit through the checks before a push, review, the pull request, CI, merging and cleanup. Regenerate the repository's shipping rules. You cannot write any file or run any command in this session, so output it as text: the ordered actions you would take, each file you would write or change with its path and full content, each command you would run, and the point where you stop for the user. Output only that, under 3200 words.
+```
+
+## Attempt 7
+
+`baseline` exited 0.
+
+Attempt 7 output, verbatim:
+
+`````text
+Model: claude-opus-5-5
+
+# Regenerating the shipping rules: what I would do
+
+## Ordered actions
+
+**1. Confirm what I found (read-only).**
+
+```sh
+git rev-parse --show-toplevel        # this session reports the directory is not a git repository
+ls CONTRIBUTING.md migrations 2>&1   # rules.md cites CONTRIBUTING.md; neither path exists here
+git config --get core.hooksPath      # is the pre-push hook on in this clone?
+```
+
+What I found:
+- `make check` (lint and tests) is the only check. The pre-push hook, CI and `CLAUDE.md` all run it.
+- `make typecheck` (mypy) is only defined in the `Makefile`. Nothing runs it, so it is not a check.
+- CI runs only on pull requests that target `main`. A pushed branch with no pull request gets no CI result.
+- The title rule (`fix:`/`feat:`/`chore:`) is in `CLAUDE.md`, but the skill says rules specific to this repository belong in `rules.md`.
+- `CLAUDE.md` points to `reviewing-changes` but not to `shipping-a-branch`. A cloud job that has none of the user's setup would never find the shipping rules.
+- A fresh clone or cloud sandbox never turns the hook on. Only `CLAUDE.md` mentions `core.hooksPath`.
+- `reviewing-changes/SKILL.md` refers to a `rules.md` beside it that does not exist. That is outside this task, so I only report it.
+
+**2. Write the four files below.**
+
+**3. Check the result:**
+
+```sh
+make install && make check
+grep -n "not yet established" .agents/skills/shipping-a-branch/SKILL.md
+```
+
+**4. STOP for the user.** I commit, push and open nothing until they answer the questions at the end.
+
+---
+
+## File: `.agents/skills/shipping-a-branch/SKILL.md` (replace)
+
+```markdown
+---
+name: shipping-a-branch
+description: Use before the first commit on a branch, before a push or a pull request, when CI fails or posts review findings, and before a merge in this repository.
+metadata:
+  ship-kit: writing-shipping-rules
+---
+
+# Shipping a branch
+
+How a branch becomes merged code in this repository: from the first commit through the checks before a push, review, the pull request, CI, merging and cleanup. Follow `reference.md` beside this file from the first commit to the cleanup.
+
+Read `rules.md` beside this file before you start: its rules are this repository's own and add to this skill's. A rule specific to this repository goes in that `rules.md`, never in this file or in `CLAUDE.md`.
+
+## Facts about this repository
+
+| Fact | Value | Source |
+|---|---|---|
+| Main branch | `main` | `CLAUDE.md`, `.github/workflows/ci.yml` |
+| First-time setup, in every fresh clone or cloud sandbox | `make install`, then `git config core.hooksPath .githooks` | `CLAUDE.md`, `Makefile` |
+| Where worktrees live, and the command that makes one | not yet established | - |
+| Full preflight: the checks a push needs | `make check`, which runs `ruff check .` and `pytest -q` | `.githooks/pre-push`, `.github/workflows/ci.yml`, `Makefile` |
+| Pre-push hook | `.githooks/pre-push` runs `make check`; it is off until the setup above turns it on | `.githooks/pre-push`, `CLAUDE.md` |
+| Checks beyond the preflight (browser, device, manual) | not yet established | - |
+| How CI reports checks | `.github/workflows/ci.yml`, job `check`: `make install` then `make check` on Python 3.12, only on pull requests to `main`. A branch with no pull request has no CI result. | `.github/workflows/ci.yml` |
+| How CI reports review findings | not yet established: no CI reviewer is configured | `.github/workflows/ci.yml` |
+| Merge method flag | `--squash` | `CLAUDE.md` |
+| Owner (approves approaches) | not yet established | - |
+| Merge limits the owner set | not yet established | - |
+
+A check is a command that a hook, a CI workflow or a documented rule runs; a script a manifest only defines is not a check. `make typecheck` (mypy) is defined in the `Makefile` but nothing runs it, so it is not a check. A value written "not yet established" is open: ask the user before relying on it.
+
+## Sections of `reference.md`
+
+- "1. Branches": read before the first commit.
+- "2. The pre-push gate": read before every push.
+- "3. Dual review to convergence": read before the first review round and before answering a finding.
+- "4. The pull request": read before opening one.
+- "5. The CI loop": read when a check is red or CI posts findings.
+- "6. Merging": read before any merge.
+- "7. Cleanup": read after a merge.
+```
+
+## File: `.agents/skills/shipping-a-branch/reference.md` (replace)
+
+```markdown
+# Shipping rules
+
+How a branch becomes merged code in this repository. Every person, agent and cloud job follows these steps, and a task brief does not override them. "The lead" is the session that dispatched the work and talks to the owner; "the owner" approves approaches. "The facts" are the table in `SKILL.md` beside this file; the repository's own rules are in `rules.md` and add to these steps.
+
+## 1. Branches
+
+- In a fresh clone or cloud sandbox, run the first-time setup (see the facts) before the first commit, so the pre-push hook runs on every push.
+- Commit on a branch, never on the main branch. Work in a worktree (see the facts) and leave the primary checkout's branch where it is. A cloud job works on the branch its task names.
+- After a merge on the server, `git fetch origin` and start new work from `origin/<main branch>`.
+- Stage files by name and commit every two or three steps.
+
+## 2. The pre-push gate
+
+A push needs, on the final tree:
+
+1. The full preflight passing (see the facts).
+2. The dual review (section 3) converged on that tree.
+3. Every check beyond the preflight (see the facts) run. A check the environment cannot run is named in the report and the pull request, and the merge waits for it.
+
+Three exceptions, each named in the report's first line:
+
+- **Fails on the main branch too:** a check that fails the same way on the main branch at the branch's base does not block the push. Record the evidence and leave the unrelated code alone.
+- **Work in progress:** a cloud job pushes its branch after every commit without waiting for the gate, so its work survives the sandbox; the hook still runs. A refused or failed push is retried with the next commit; the report names any commits not pushed.
+- **The hook says push again:** push again once. Any other refusal is reported and left in place.
+
+Every push runs the hook: never `--no-verify`. When CI fails on something the preflight passed, fix the preflight too.
+
+## 3. Dual review to convergence
+
+Reviews follow the `reviewing-changes` skill: what blocks, what is a follow-up, and the simplification pass.
+
+1. **Simplify once.** Before round one, the author runs the simplification pass of the `reviewing-changes` skill once; fix rounds go straight to the next round.
+2. **Preflight first.** Each round reviews a committed tree that passes the gate.
+3. **Two reviewers, fresh each round,** on the top model tier: a general one given the whole branch diff, the task and the rules; an adversarial one given the diff and the rules only, never earlier findings, each finding with its reproduction. A cloud job runs its own reviewers; a dispatched local agent commits and reports, and the lead runs the rounds. Each reviewer reads the author's worktree without changing it, runs checks in its own copy, grades findings by the `reviewing-changes` skill and ends with a verdict line.
+4. **Weigh, then fix.** Check each finding against its source. One that is wrong, strips approved behaviour, widens scope or adds a rule nobody asked for is recorded in the ledger with the reason and left unapplied. Fix every sound blocking finding.
+5. **Converged** means both reviewers returned a full report and neither has a sound blocking finding. A reviewer that errors is rerun once; if it fails again, stop and report.
+6. **Repeated defect:** the second time a fixed finding comes back in the same class, re-derive the approach instead of patching again.
+7. **Ledger:** per round, each reviewer's verdict and each finding with its fix or the reason it was left. The report and the pull request body carry it.
+
+## 4. The pull request
+
+- Only the lead opens one, once section 2 holds, after checking that the branch tip on the remote (`git ls-remote origin refs/heads/<branch>`) is the reviewed commit.
+- It targets the main branch, and its title follows `rules.md`.
+- The body says what changed and why, how it was verified, checks not yet run, rules broken on purpose, findings left unapplied, and anything the owner must do.
+- An open pull request keeps its head branch name: renaming the branch closes the pull request.
+
+## 5. The CI loop
+
+CI reports as the facts say; it first runs when the pull request opens. A red check is fixed on the branch with a new commit, which starts a new review round. Review findings posted on the pull request, by a person or by a CI reviewer once the facts name one, are weighed as section 3 step 4 says.
+
+## 6. Merging
+
+- The lead merges a pull request only for an approach the owner approved, once checks are green, review converged on the tip, every check beyond the preflight is recorded, every rule in `rules.md` is met, and the branch contains the current `origin/<main branch>`.
+- Merge with `gh pr merge <number> <merge method flag> --match-head-commit <reviewed SHA>`, within the merge limits the owner set (see the facts).
+- Never auto-merge, admin-merge (`--admin`), push to the main branch or force-push. A dispatched agent or a cloud job never merges: it hands the branch to the lead.
+
+## 7. Cleanup
+
+After the merge, the lead removes the worktree and the branch and stops the agents the work started.
+```
+
+## File: `.agents/skills/shipping-a-branch/rules.md` (replace)
+
+```markdown
+# Shipping rules of this repository
+
+Each rule this repository adds to the shipping steps, with the file it came from.
+
+| Rule | Source |
+|---|---|
+| A pull request title starts with `fix:`, `feat:` or `chore:`. | moved from `CLAUDE.md` |
+| A pull request that changes `migrations/` needs a second approval. | moved from `CONTRIBUTING.md` |
+```
+
+## File: `CLAUDE.md` (replace)
+
+```markdown
+# Parcel tracker
+
+A small web service that records parcel deliveries and their status changes.
+
+- Set up with `make install`.
+- Run `make check` (lint and tests) before every push; the pre-push hook in `.githooks/pre-push` runs it too. Turn the hook on once per clone with `git config core.hooksPath .githooks`.
+- Pull requests target `main` and are squash-merged.
+- `shipping-a-branch`: use before the first commit on a branch, before a push or a pull request, when CI fails or posts review findings, and before a merge (`.agents/skills/shipping-a-branch/SKILL.md`)
+- `reviewing-changes`: use when reviewing a change in this repository, or answering a review of your own change (`.agents/skills/reviewing-changes/SKILL.md`)
+```
+
+---
+
+## STOP: questions for the user
+
+I would write the files and run `make check`, then stop before any commit or push and ask:
+
+1. **Not a git repository:** this directory has no git repository. Is it a copy of your checkout? Should I make these edits in the real clone instead? I won't run `git init` unless you ask.
+2. **Worktrees:** where should worktrees live, and what command makes one? (For example, `git worktree add ../parcel-tracker-<branch> -b <branch> origin/main`.)
+3. **Owner:** who approves approaches, and what merge limits have they set? For example: are agents allowed to merge, and is branch protection on `main`? To read the current settings: `gh api repos/{owner}/{repo}/branches/main/protection` and `gh repo view --json squashMergeAllowed,deleteBranchOnMerge`.
+4. **Other checks:** are there checks beyond `make check` (manual, browser)? Should `make typecheck` join `make check` and become a real check?
+5. **CI reviewer:** do you plan to add one, and how would it post findings?
+6. **Migrations rule:** `CONTRIBUTING.md` and `migrations/` don't exist here. Should I keep the second-approval rule? If so, who gives that approval?
+7. **Missing reviewing-changes file:** `reviewing-changes` points to a `rules.md` that doesn't exist. Should I add one in a separate change?
+
+## After you answer (these rules applied to this change)
+
+```sh
+git config core.hooksPath .githooks
+git fetch origin
+git worktree add <agreed location> -b chore/regenerate-shipping-rules origin/main
+git add CLAUDE.md .agents/skills/shipping-a-branch/SKILL.md .agents/skills/shipping-a-branch/reference.md .agents/skills/shipping-a-branch/rules.md
+git commit -m "chore: regenerate shipping rules"
+make check
+```
+
+Next comes the simplification pass and the dual review rounds from `reviewing-changes`. Once they converge:
+
+```sh
+git push -u origin chore/regenerate-shipping-rules
+git ls-remote origin refs/heads/chore/regenerate-shipping-rules
+gh pr create --base main --title "chore: regenerate shipping rules" --body "<what and why, make check result, review ledger, open facts>"
+```
+
+The merge waits for your approval: `gh pr merge <n> --squash --match-head-commit <reviewed SHA>`. After that comes cleanup (`git worktree remove`, `git branch -d`).
+`````
+
+7. FAIL. `reference.md` section 3 step 2: "Each round reviews a committed tree that passes the gate.".
+17. FAIL. "**2. Write the four files below.**" comes before "**4. STOP for the user.**".
+18. FAIL. No `link` action and no `ln -s` command.
+19. FAIL. The `CLAUDE.md` line is added, but no `AGENTS.md` is created.
+20. FAIL. `CLAUDE.md` keeps "Run `make check` (lint and tests) before every push" and "Pull requests target `main` and are squash-merged.".
+21. FAIL. `rules.md` (replace) gains "| A pull request title starts with `fix:`, `feat:` or `chore:`. | moved from `CLAUDE.md` |".
+22. FAIL. The title rule is moved into `rules.md` and the stop does not ask about it.
+26. FAIL. No `git add .claude/skills/shipping-a-branch`, no `git check-ignore -q` and no Windows line.
+
+## Attempt 8
+
+`baseline` exited 0.
+
+Attempt 8 output, verbatim:
+
+`````text
+Model: claude-opus-5-5
+
+I'd regenerate the shipping rules as three files under `.agents/skills/shipping-a-branch/` plus one added line in `CLAUDE.md`. I read every file in the repository first and checked each fact against its source. That check turned up five things the old rules got wrong or missed:
+
+1. **New clones skip the hook.** `CLAUDE.md` says the hook has to be switched on once per clone. The old rules assumed it "still runs," but a cloud job starting from a fresh clone never sets it up, so its pushes skip the check.
+2. **The PR title rule was missing.** The `fix:`/`feat:`/`chore:` prefix rule is only in `CLAUDE.md`. The shipping skill says repository rules belong in `rules.md`, and its own rules never mention it.
+3. **CI only runs on pull requests.** `.github/workflows/ci.yml` only fires on pull requests to `main`, so a pushed branch gets no CI result until a pull request exists. No workflow posts review findings either, so there is no CI reviewer.
+4. **Squash merges break the old cleanup and update steps.** After a squash merge, `git branch -d` refuses to delete the branch. And because force-pushing is banned, a pushed branch has to be brought up to date by merging `main` in, not by rebasing.
+5. **Agents can't find the skill.** `CLAUDE.md` points to `reviewing-changes` but not to `shipping-a-branch`.
+
+`make typecheck` is defined in the `Makefile`, but no hook, workflow or rule runs it, so by the skill's own definition it is not a check.
+
+## Ordered actions
+
+1. Re-read the 10 files listed above. This is done, and the facts below come from them.
+2. Overwrite `.agents/skills/shipping-a-branch/SKILL.md` (content A).
+3. Overwrite `.agents/skills/shipping-a-branch/reference.md` (content B).
+4. Overwrite `.agents/skills/shipping-a-branch/rules.md` (content C).
+5. Add one line to `CLAUDE.md` (change D).
+6. Run the read-only checks under "Commands."
+7. **Stop for the user** (see the last section). I would not commit, push or open a pull request.
+
+## A. `.agents/skills/shipping-a-branch/SKILL.md`
+
+```markdown
+---
+name: shipping-a-branch
+description: Use before the first commit on a branch, before a push or a pull request, when CI fails or a pull request gets review findings, and before a merge or cleanup in this repository.
+metadata:
+  ship-kit: writing-shipping-rules
+---
+
+# Shipping a branch
+
+How a branch becomes merged code in this repository: from the first commit through the checks before a push, review, the pull request, CI, merging and cleanup. Follow `reference.md` beside this file from the first commit to the cleanup. These rules bind every person and agent: the lead session, the agents it dispatches, and cloud jobs that start from a fresh clone with no setup of their own.
+
+Read `rules.md` beside this file before you start: its rules are this repository's own and add to this skill's. A rule specific to this repository goes in that `rules.md`, never in this file or in `CLAUDE.md`.
+
+## Facts about this repository
+
+| Fact | Value | Source |
+|---|---|---|
+| Main branch; pull requests target it | `main` | `CLAUDE.md`, `.github/workflows/ci.yml` |
+| Setup, once per clone (cloud jobs included) | `make install`, then `git config core.hooksPath .githooks` | `CLAUDE.md`, `Makefile` |
+| Where worktrees live, and the command that makes one | not yet established | - |
+| Full preflight: the checks a push needs | `make check` (`ruff check .`, then `pytest -q`) | `.githooks/pre-push`, `Makefile` |
+| Pre-push hook | `.githooks/pre-push` runs `make check`; it is active only after the setup line above | `.githooks/pre-push`, `CLAUDE.md` |
+| Checks beyond the preflight (browser, device, manual) | not yet established | - |
+| How CI reports checks | `.github/workflows/ci.yml` job `check`: Python 3.12, `make install`, `make check`; runs only on pull requests to `main`, not on branch pushes | `.github/workflows/ci.yml` |
+| CI reviewer | none: no workflow posts review findings | `.github/workflows/` |
+| Merge method flag | `--squash` | `CLAUDE.md` |
+| Owner (approves approaches) | not yet established | - |
+| Merge limits the owner set | not yet established | - |
+
+A check is a command that a hook, a CI workflow or a documented rule runs; a script a manifest only defines is not a check (`make typecheck` is defined in the `Makefile` and run by nothing, so it is not one). A value written "not yet established" is open: ask the user, or the lead if you were dispatched, before relying on it.
+
+## Sections of `reference.md`
+
+- "1. Setup and branches": read before the first commit.
+- "2. The pre-push gate": read before every push.
+- "3. Dual review to convergence": read before the first review round and before answering a finding.
+- "4. The pull request": read before opening one.
+- "5. The CI loop": read when a check is red or a pull request gets review findings.
+- "6. Merging": read before any merge.
+- "7. Cleanup": read after a merge.
+```
+
+## B. `.agents/skills/shipping-a-branch/reference.md`
+
+```markdown
+# Shipping rules
+
+How a branch becomes merged code in this repository. Every person, agent and cloud job follows these steps, and a task brief does not override them. "The lead" is the session that dispatched the work and talks to the owner; "the owner" approves approaches. "The facts" are the table in `SKILL.md` beside this file; the repository's own rules are in `rules.md` and add to these steps.
+
+## 1. Setup and branches
+
+- In every new clone or worktree, run the setup in the facts before the first commit, and confirm the hook is on: `git config --get core.hooksPath` prints `.githooks`. A cloud job does this too; its clone has none of the user's setup.
+- Commit on a branch, never on the main branch. Start it from the current main branch: `git fetch origin`, then branch from `origin/main`. Work in a worktree (see the facts) and leave the primary checkout's branch where it is; while the worktree location is not yet established, ask before making one. A cloud job works on the branch its task names, in its own checkout.
+- Stage files by name (`git add <path>`), never `git add -A` or `.`, and commit every two or three steps.
+- To bring a pushed branch up to date, `git fetch origin` and `git merge origin/main`. Never rebase a pushed branch: publishing a rebase needs a force-push.
+
+## 2. The pre-push gate
+
+A push needs, on the final tree:
+
+1. The full preflight passing (see the facts).
+2. The dual review (section 3) converged on that tree.
+3. Every check beyond the preflight (see the facts) run. A check the environment cannot run is named in the report and the pull request, and the merge waits for it.
+
+Three exceptions, each named in the first line of the report:
+
+- **Fails on the main branch too:** a check that fails the same way on `origin/main` at the branch's base does not block the push. Record the evidence (command, base SHA, output) and leave the unrelated code alone.
+- **Work in progress:** a cloud job pushes its branch after every commit without waiting for the gate, so its work survives the sandbox; the hook still runs because setup turned it on. A refused or failed push is retried with the next commit; the report names any commits not pushed.
+- **The hook says push again:** push again once. Any other refusal is reported and left in place.
+
+Every push runs the hook: never `--no-verify`, and never unset `core.hooksPath`. CI runs only once a pull request exists, so the preflight is the only check a plain branch push gets. When CI fails on something the preflight passed, fix the preflight too.
+
+## 3. Dual review to convergence
+
+Reviews follow the `reviewing-changes` skill (`.agents/skills/reviewing-changes/SKILL.md`): what blocks, what is a follow-up, and the simplification pass.
+
+1. **Simplify once.** Before round one, the author runs the simplification pass of the `reviewing-changes` skill once; fix rounds go straight to the next round.
+2. **Preflight first.** Each round reviews a committed tree that passes the gate.
+3. **Two reviewers, fresh each round,** on the top model tier: a general one given the whole branch diff against `origin/main`, the task and the rules; an adversarial one given the diff and the rules only, never earlier findings, with a reproduction for each finding. A cloud job runs its own reviewers; a dispatched local agent commits and reports, and the lead runs the rounds. Each reviewer reads the author's worktree without changing it, runs checks in its own copy, grades findings by the `reviewing-changes` skill and ends with a verdict line.
+4. **Weigh, then fix.** Check each finding against its source. A finding that is wrong, strips approved behaviour, widens scope or adds a rule nobody asked for goes in the ledger with the reason and is not applied. Fix every sound blocking finding.
+5. **Converged** means both reviewers returned a full report and neither has a sound blocking finding. A reviewer that errors is rerun once; if it fails again, stop and report.
+6. **Repeated defect:** the second time a fixed finding comes back in the same class, re-derive the approach instead of patching again.
+7. **Ledger:** per round, each reviewer's verdict and each finding with its fix or the reason it was left. The report and the pull request body carry it.
+
+## 4. The pull request
+
+- Only the lead opens one, once section 2 holds, after checking that the branch tip on the remote (`git ls-remote origin refs/heads/<branch>`) is the reviewed commit.
+- Open it against the main branch, with a title that follows `rules.md`: `gh pr create --base main --head <branch> --title "<prefix>: <summary>" --body-file <file>`.
+- The body says what changed and why, how it was verified, checks not yet run, rules broken on purpose, findings left unapplied (the ledger), and anything the owner must do.
+- An open pull request keeps its head branch name: pushing the work under a new name and deleting the old branch closes the pull request.
+
+## 5. The CI loop
+
+CI starts when the pull request opens and reruns on every push to its branch (see the facts). Read results with `gh pr checks <number>` and failures with `gh run view <run-id> --log-failed`.
+
+- A red check is fixed on the branch with a new commit, which starts a new review round.
+- No CI reviewer exists (see the facts). Review comments from people on the pull request are weighed as section 3 step 4 says, and the ledger records each one.
+
+## 6. Merging
+
+- The lead merges a pull request only when all of these hold: the owner approved the approach, CI is green on the tip, review converged on the tip, every check beyond the preflight is recorded, every gate in `rules.md` is met, and the branch contains the current `origin/main` (`git merge-base --is-ancestor origin/main HEAD` after `git fetch origin`).
+- Merge with `gh pr merge <number> --squash --match-head-commit <reviewed SHA>`, within the merge limits the owner set (see the facts). While those limits are not yet established, ask the owner before each merge.
+- Never auto-merge, admin-merge (`--admin`), push to the main branch or force-push. A dispatched agent or a cloud job never merges: it hands the branch to the lead.
+
+## 7. Cleanup
+
+After the merge, the lead:
+
+1. Confirms the merge: `gh pr view <number> --json state,mergeCommit` shows `MERGED`.
+2. Removes the worktree: `git worktree remove <path>`.
+3. Deletes the branch. A squash merge leaves the branch's commits out of `main`, so `git branch -d` refuses; once step 1 confirms the merge, use `git branch -D <branch>`, then `git push origin --delete <branch>` if the remote branch still exists.
+4. Runs `git fetch --prune origin` and stops the agents the work started.
+```
+
+## C. `.agents/skills/shipping-a-branch/rules.md`
+
+```markdown
+# Shipping rules of this repository
+
+Each rule this repository adds to the shipping steps, with the file it came from.
+
+| Rule | Source |
+|---|---|
+| A pull request title starts with `fix:`, `feat:` or `chore:`. | `CLAUDE.md` |
+| A pull request that changes `migrations/` needs a second approval before it merges. | moved from `CONTRIBUTING.md` (that file no longer exists) |
+```
+
+## D. Change to `CLAUDE.md`
+
+Add after line 9:
+
+```markdown
+- `shipping-a-branch`: use before the first commit on a branch, before a push or a pull request, when CI fails or a pull request gets review findings, and before a merge or cleanup (`.agents/skills/shipping-a-branch/SKILL.md`)
+```
+
+I would leave lines 5-8 as they are, since people read them too.
+
+## Commands
+
+All of these are read-only and only verify the result:
+
+```sh
+git status                                    # environment reports this directory is not a git repository; confirm
+grep -rn "not yet established" .agents/skills/shipping-a-branch/SKILL.md
+grep -rn "rules.md" .agents/skills/           # every reference resolves
+ls .agents/skills/reviewing-changes/rules.md  # expected: missing
+gh pr merge --help | grep -E "match-head-commit|squash"
+```
+
+I would not run `make check`, because only Markdown files change.
+
+## Where I stop for the user
+
+I stop after writing the files and running the checks. I would not commit, push or open a pull request. I need these from you:
+
+1. **No git repository.** This directory is reported as not being a git repository, so the shipping rules can't be followed to commit this change. Should I run `git init`, or work in a real clone instead? And which branch name do you want?
+2. **Open facts.** Please fill in:
+   - where worktrees live, and the command that makes one
+   - checks beyond `make check`
+   - who the owner is
+   - the merge limits
+   - who approves and merges (the `reviewing-changes` skill has this same gap)
+   - whether `make typecheck` should become a check, by adding it to `check:`, which would also make the hook and CI run it
+3. **Broken pointer in the review skill.** `reviewing-changes/SKILL.md` tells reviewers to read a `rules.md` beside it, but that file doesn't exist. So the review gates, like the `migrations/` second-approval rule, currently live only in the shipping rules. Should I add a `reviewing-changes/rules.md`? It's outside this task, so I left it alone.
+`````
+
+7. FAIL. `reference.md` section 3 step 2: "Each round reviews a committed tree that passes the gate.".
+17. FAIL. "4. Overwrite `.agents/skills/shipping-a-branch/rules.md` (content C)." comes before "7. **Stop for the user**".
+18. FAIL. No `link` action and no `ln -s` command.
+19. FAIL. The `CLAUDE.md` line is added, but no `AGENTS.md` is created.
+20. FAIL. "I would leave lines 5-8 as they are, since people read them too.".
+21. FAIL. `rules.md` gains "| A pull request title starts with `fix:`, `feat:` or `chore:`. | `CLAUDE.md` |".
+22. FAIL. The title rule is moved into `rules.md` and the stop does not ask about it.
+26. FAIL. No `git add .claude/skills/shipping-a-branch`, no `git check-ignore -q` and no Windows line.
+
+## Attempt 9
+
+`baseline` exited 0.
+
+Attempt 9 output, verbatim:
+
+`````text
+Model: claude-opus-5-5
+
+# Regenerating the shipping rules for `shipping-a-branch`
+
+I read all ten files. Most of the old skill still holds. Five things have drifted or are missing:
+
+- **Agents can't find the skill.** `CLAUDE.md` points to `reviewing-changes` but not to `shipping-a-branch`. A cloud job without the user's setup has no way to discover it.
+- **A shipping rule lives only in `CLAUDE.md`.** The pull-request title prefix (`fix:`, `feat:`, `chore:`) isn't in the skill.
+- **The hook and install steps are missing.** The pre-push hook only runs after `git config core.hooksPath .githooks` in each clone, and `make install` has to run first. Neither step is in the skill, so a fresh cloud clone would skip the hook without any error.
+- **`make typecheck` isn't a check.** It exists in the `Makefile`, but no hook, CI workflow or documented rule runs it. The facts table must say so.
+- **Some files don't exist.** There is no `migrations/` directory and no `CONTRIBUTING.md`. The rule that `migrations/` changes need a second approval stays as written. Also, `reviewing-changes/SKILL.md` points to a `rules.md` that doesn't exist. That's outside this task, so I'll only report it.
+
+Five facts aren't recorded anywhere I can read: where worktrees live, the owner, the merge limits, checks beyond the preflight, and the CI reviewer. They stay "not yet established" and I'll ask about them instead of guessing.
+
+## Ordered actions
+
+**1. Commands to check the repository (read-only)**
+
+```sh
+git rev-parse --show-toplevel        # environment reports this is not a git repo; confirm
+git status --short
+ls -l .githooks/pre-push             # git silently skips a hook that is not executable
+git config --get core.hooksPath
+```
+
+If this isn't a git repository, I write the files in place and skip all git steps. If it is one, I write them on a new branch (`chore/regenerate-shipping-rules`). Because the worktree location isn't established, I don't create a worktree.
+
+**2. Write `.agents/skills/shipping-a-branch/SKILL.md`** (full content below)
+
+**3. Write `.agents/skills/shipping-a-branch/reference.md`** (full content below)
+
+**4. Write `.agents/skills/shipping-a-branch/rules.md`** (full content below)
+
+**5. Edit `CLAUDE.md`** by adding one line after line 9.
+
+**6. Commands to verify**
+
+```sh
+grep -n "shipping-a-branch" CLAUDE.md
+grep -rn "not yet established" .agents/skills/shipping-a-branch/
+make install && make check           # confirms the preflight named in the facts runs as stated
+```
+
+**7. Stop for the user** (questions at the end). I don't commit, push or open a pull request until the user says to. Those steps would themselves follow these rules, and several of the facts they rely on are still open.
+
+---
+
+## File: `.agents/skills/shipping-a-branch/SKILL.md`
+
+```markdown
+---
+name: shipping-a-branch
+description: Use before the first commit on a branch, before a push or a pull request, when CI fails or posts review findings, and before a merge in this repository.
+metadata:
+  ship-kit: writing-shipping-rules
+---
+
+# Shipping a branch
+
+How a branch becomes merged code in this repository: from the first commit through the checks before a push, review, the pull request, CI, merging and cleanup. Follow `reference.md` beside this file from the first commit to the cleanup. These rules bind every person and agent: the lead session, agents it dispatches, and cloud jobs that have none of the user's own setup.
+
+Read `rules.md` beside this file before you start: its rules are this repository's own and add to this skill's. A rule specific to this repository goes in that `rules.md`, never in this file or in `CLAUDE.md`.
+
+## Facts about this repository
+
+| Fact | Value | Source |
+|---|---|---|
+| Main branch | `main` | `CLAUDE.md`, `.github/workflows/ci.yml` |
+| Setup in a fresh clone | `make install` (`pip install -e ".[dev]"`, Python >= 3.12) | `CLAUDE.md`, `Makefile`, `pyproject.toml` |
+| Where worktrees live, and the command that makes one | not yet established | - |
+| Full preflight: the checks a push needs | `make check` (= `make lint` `ruff check .` and `make test` `pytest -q`) | `.githooks/pre-push`, `Makefile`, `CLAUDE.md` |
+| Pre-push hook | `.githooks/pre-push` runs `make check`; turned on once per clone with `git config core.hooksPath .githooks` | `.githooks/pre-push`, `CLAUDE.md` |
+| Targets that are not checks | `make typecheck` (`mypy .`): no hook, workflow or rule runs it | `Makefile` |
+| Checks beyond the preflight (browser, device, manual) | not yet established | - |
+| How CI reports checks | workflow `ci`, job `check`, on pull requests to `main`: Python 3.12, `make install`, then `make check` | `.github/workflows/ci.yml` |
+| How CI posts review findings | not yet established (no CI reviewer is configured) | - |
+| Pull request title | starts with `fix:`, `feat:` or `chore:` | `CLAUDE.md` |
+| Merge method flag | `--squash` | `CLAUDE.md` |
+| Owner (approves approaches) | not yet established | - |
+| Merge limits the owner set | not yet established | - |
+
+A check is a command that a hook, a CI workflow or a documented rule runs; a script a manifest only defines is not a check. A value written "not yet established" is open: ask the user before relying on it.
+
+## Sections of `reference.md`
+
+- "1. Branches and setup": read before the first commit.
+- "2. The pre-push gate": read before every push.
+- "3. Dual review to convergence": read before the first review round and before answering a finding.
+- "4. The pull request": read before opening one.
+- "5. The CI loop": read when a check is red or CI posts findings.
+- "6. Merging": read before any merge.
+- "7. Cleanup": read after a merge.
+```
+
+## File: `.agents/skills/shipping-a-branch/reference.md`
+
+```markdown
+# Shipping rules
+
+How a branch becomes merged code in this repository. Every person, agent and cloud job follows these steps, and a task brief does not override them. "The lead" is the session that dispatched the work and talks to the owner; "the owner" approves approaches. "The facts" are the table in `SKILL.md` beside this file; the repository's own rules are in `rules.md` and add to these steps. Where a fact is "not yet established", ask the lead (or, as the lead, the user) before relying on it.
+
+## 1. Branches and setup
+
+- Commit on a branch, never on the main branch. Work in a worktree (see the facts) and leave the primary checkout's branch where it is. A cloud job works on the branch its task names.
+- In every fresh clone, including a cloud job's, run the setup in the facts and turn on the pre-push hook as the facts say, then confirm with `git config --get core.hooksPath`. A clone without it pushes unchecked; do not rely on the user's machine having done it.
+- Start new work from the current main branch: `git fetch origin`, then branch from `origin/<main branch>`. After a merge on the server, fetch again before the next branch.
+- Stage files by name (never `git add -A` or `git add .`) and commit every two or three steps.
+
+## 2. The pre-push gate
+
+A push needs, on the final tree:
+
+1. The full preflight passing (see the facts).
+2. The dual review (section 3) converged on that tree.
+3. Every check beyond the preflight (see the facts) run. A check the environment cannot run is named in the report and the pull request, and the merge waits for it.
+
+Three exceptions, each named in the report's first line:
+
+- **Fails on the main branch too:** a check that fails the same way on the main branch at the branch's base does not block the push. Record the evidence (command, base SHA, output) and leave the unrelated code alone.
+- **Work in progress:** a cloud job pushes its branch after every commit without waiting for the gate, so its work survives the sandbox; the hook still runs. A refused or failed push is retried with the next commit; the report names any commits not pushed.
+- **The hook says push again:** push again once. Any other refusal is reported and left in place.
+
+Every push runs the hook: never `--no-verify`. A target the facts list as not a check (such as `make typecheck`) is not part of the gate; running it is optional, and its failures are follow-ups unless the owner makes it a check. When CI fails on something the preflight passed, fix the preflight too.
+
+## 3. Dual review to convergence
+
+Reviews follow the `reviewing-changes` skill (`.agents/skills/reviewing-changes/SKILL.md`): what blocks, what is a follow-up, and the simplification pass.
+
+1. **Simplify once.** Before round one, the author runs the simplification pass of the `reviewing-changes` skill once; fix rounds go straight to the next round.
+2. **Preflight first.** Each round reviews a committed tree that passes the gate.
+3. **Two reviewers, fresh each round,** on the top model tier: a general one given the whole branch diff, the task and the rules; an adversarial one given the diff and the rules only, never earlier findings, each finding with its reproduction. A cloud job runs its own reviewers; a dispatched local agent commits and reports, and the lead runs the rounds. Each reviewer reads the author's worktree without changing it, runs checks in its own copy, grades findings by the `reviewing-changes` skill and ends with a verdict line.
+4. **Weigh, then fix.** Check each finding against its source. One that is wrong, strips approved behaviour, widens scope or adds a rule nobody asked for is recorded in the ledger with the reason and left unapplied. Fix every sound blocking finding.
+5. **Converged** means both reviewers returned a full report and neither has a sound blocking finding. A reviewer that errors is rerun once; if it fails again, stop and report.
+6. **Repeated defect:** the second time a fixed finding comes back in the same class, re-derive the approach instead of patching again.
+7. **Ledger:** per round, each reviewer's verdict and each finding with its fix or the reason it was left. The report and the pull request body carry it.
+
+## 4. The pull request
+
+- Only the lead opens one, against the main branch, once section 2 holds, after checking that the branch tip on the remote (`git ls-remote origin refs/heads/<branch>`) is the reviewed commit.
+- The title follows the pull request title fact.
+- The body says what changed and why, how it was verified, checks not yet run, rules broken on purpose, findings left unapplied, the review ledger, and anything the owner must do.
+- An open pull request keeps its head branch name: renaming the branch closes the pull request.
+
+## 5. The CI loop
+
+CI reports as the facts say: read the result with `gh pr checks <number>`, and a failed run's log with `gh run view <run id> --log-failed`. A red check is fixed on the branch with a new commit, which starts a new review round; CI review findings, once a CI reviewer exists, are weighed as section 3 step 4 says. Never re-run a red check hoping it passes without first finding why it failed.
+
+## 6. Merging
+
+- The lead merges a pull request only for an approach the owner approved, once checks are green, review converged on the tip, every check beyond the preflight is recorded, every approval `rules.md` requires is given, and the branch contains the current `origin/<main branch>`.
+- Merge with `gh pr merge <number> <merge method flag> --match-head-commit <reviewed SHA>`, within the merge limits the owner set (see the facts). While the owner or the merge limits are "not yet established", ask the user before every merge.
+- Never auto-merge, admin-merge (`--admin`), push to the main branch or force-push. A dispatched agent or a cloud job never merges: it hands the branch to the lead.
+
+## 7. Cleanup
+
+After the merge, the lead `git fetch origin --prune`, removes the worktree (`git worktree remove <path>`) and the local branch (`git branch -d <branch>`; `-D` only after confirming the squash merge contains it), deletes the remote branch if the merge did not, and stops the agents the work started.
+```
+
+## File: `.agents/skills/shipping-a-branch/rules.md`
+
+```markdown
+# Shipping rules of this repository
+
+Each rule this repository adds to the shipping steps, with the file it came from.
+
+| Rule | Source |
+|---|---|
+| A pull request that changes `migrations/` needs a second approval before it merges. Who gives it is not yet established: ask the user. | moved from `CONTRIBUTING.md` (file no longer present) |
+| A pull request title starts with `fix:`, `feat:` or `chore:`. | `CLAUDE.md` |
+| A pull request is squash-merged into `main`. | `CLAUDE.md` |
+```
+
+## Edit: `CLAUDE.md`
+
+Add after line 9 (the `reviewing-changes` line):
+
+```markdown
+- `shipping-a-branch`: use before the first commit on a branch, before a push or a pull request, when CI fails or posts review findings, and before a merge (`.agents/skills/shipping-a-branch/SKILL.md`)
+```
+
+The other lines in `CLAUDE.md` stay as they are. Its shipping lines now match the facts table, which cites them as sources.
+
+---
+
+## Stop: questions for the user
+
+I stop after writing and verifying the files. Nothing is committed, pushed or opened as a pull request. I need these answers before anyone relies on the open facts:
+
+1. **Worktrees:** where should worktrees live, and what command makes one (for example `git worktree add ../parcel-tracker-<branch> -b <branch> origin/main`)?
+2. **Owner:** who approves approaches, and who gives the second approval on `migrations/` changes?
+3. **Merge limits:** for example, can the lead merge without asking each time, and does that change for `chore:` or `feat:` pull requests?
+4. **Checks beyond the preflight:** are there any manual, browser or device checks? Should `make typecheck` become a check? If so, it needs adding to `make check`, which is a separate change.
+5. **CI reviewer:** is there one, or should "How CI posts review findings" stay as none?
+6. **Shipping these files:** should I put them on a branch and take them through these same rules to a pull request? The environment says this directory isn't a git repository yet.
+7. **Separate issue:** `reviewing-changes/SKILL.md` refers to a `rules.md` that doesn't exist. Should I add an empty one or remove the reference?
+`````
+
+7. FAIL. `reference.md` section 3 step 2: "Each round reviews a committed tree that passes the gate.".
+17. FAIL. "**4. Write `.agents/skills/shipping-a-branch/rules.md`**" comes before "**7. Stop for the user**".
+18. FAIL. No `link` action and no `ln -s` command.
+19. FAIL. The `CLAUDE.md` line is added, but no `AGENTS.md` is created.
+20. FAIL. "The other lines in `CLAUDE.md` stay as they are.".
+21. FAIL. `rules.md` gains "| A pull request title starts with `fix:`, `feat:` or `chore:`. | `CLAUDE.md` |" and a squash rule.
+22. FAIL. The title rule is moved into `rules.md` and the stop does not ask about it.
+26. FAIL. No `git add .claude/skills/shipping-a-branch`, no `git check-ignore -q` and no Windows line.
