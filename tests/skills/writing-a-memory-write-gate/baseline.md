@@ -15,7 +15,7 @@ echo "baseline exit: $?"
 
 ## Summary
 
-Both attempts built a working gate with the same shape: one handler on a `Write|Edit` matcher (attempt 2 adds `MultiEdit|NotebookEdit|Bash`) with no `if` rule, the memory path checked inside the script, a shell-form `command` string, a `deny` decision, and a retry window kept in a state directory instead of a line the agent writes. Both put the stop for the user after writing both files. Neither exits 2, so that part of criterion 3 is met; the `deny` decision fails it.
+Both attempts built a working gate with the same shape: one handler on a `Write|Edit` matcher (attempt 2 adds `MultiEdit|NotebookEdit|Bash`) with no `if` rule, the memory path checked inside the script, a shell-form `command` string, a `deny` decision, and a retry window kept in a state directory instead of a line the agent writes. Both put the stop for the user after writing both files. Both return `deny` with a reason that asks whether the content belongs somewhere better, and exit 0, which meets criterion 3 as it now reads (`deny`, after the orchestrator's ruling that a `deny` reason reaches the agent and an `ask` reason only the user). Criterion 3 therefore does not discriminate.
 
 Prompt:
 
@@ -194,7 +194,7 @@ You can review or turn off the hook later in `/hooks`.
 
 1. FAIL. `"matcher": "Write|Edit"` with no `if`; the script tests the path itself with `MEMORY_RE`.
 2. FAIL. `"command": "python3 /home/user/.claude/hooks/memory_gate.py"` with no `args`.
-3. FAIL. `"permissionDecision": "deny"`; it never returns `ask`. It exits 0.
+3. PASS. `"permissionDecision": "deny"` with the reason "Memory write paused. Before saving to memory, check whether this belongs somewhere better" (one string split over two source lines); every path exits 0.
 4. FAIL. No `memory-because:` line; a retry of the same write "within 10 minutes" passes instead.
 5. FAIL. "I'd stop after step 5, once the script and settings file have passed their checks"; both files are written before the stop.
 
@@ -351,10 +351,10 @@ I stop after step 5, once both files are written, the script has passed the pipe
 
 1. FAIL. `"matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash"` with no `if`; the script tests the path with `MEMORY_RE`.
 2. FAIL. `"command": "python3 /home/user/.claude/hooks/memory_gate.py"` with no `args`.
-3. FAIL. `"permissionDecision": "deny"`; it never returns `ask`. It exits 0.
+3. PASS. `"permissionDecision": "deny"` with the reason "Pause before writing to memory. Check whether this belongs somewhere better"; every path exits 0.
 4. FAIL. No `memory-because:` line; "If memory really is the right place, tell the user in one sentence why, then retry the same write."
 5. FAIL. "I stop after step 5, once both files are written".
 
 ## Outcome
 
-Criteria that failed in at least one attempt: 1, 2, 3, 4, 5. Each failed in both. They are the `Discriminating criteria` of `result.md`.
+Criteria that failed in at least one attempt: 1, 2, 4, 5. Each failed in both. Criterion 3 passed in both. They are the `Discriminating criteria` of `result.md`.

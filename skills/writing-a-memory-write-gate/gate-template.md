@@ -14,8 +14,8 @@ library only.
 """Claude Code PreToolUse hook: a memory write gate.
 
 The settings entry runs this only for Write and Edit calls on memory paths.
-It answers "ask" with a reason, so the write waits for the user, or "allow"
-when the text being written carries its own line
+It answers "deny" with a reason, which the agent reads, or "allow" when
+the text being written carries its own line
 memory-because: <user|open-work|pointer>: <why>
 It always exits 0.
 """
@@ -37,7 +37,7 @@ def decision(event):
     text = str(tool_input.get("content") or tool_input.get("new_string") or "")
     if MARKER.search(text):
         return {"permissionDecision": "allow", "permissionDecisionReason": "memory-because line present"}
-    return {"permissionDecision": "ask", "permissionDecisionReason": REASON}
+    return {"permissionDecision": "deny", "permissionDecisionReason": REASON}
 
 
 def main():
@@ -98,7 +98,7 @@ echo '{"tool_name":"Write","tool_input":{"file_path":"<HOME>/.claude/projects/p/
   | python3 <HOME>/.claude/hooks/memory-write-gate.py
 ```
 
-The first event prints `"permissionDecision": "ask"`, the second
+The first event prints `"permissionDecision": "deny"`, the second
 `"permissionDecision": "allow"`; both exit 0. The hook loads in a new session
 or after the user opens `/hooks`.
 

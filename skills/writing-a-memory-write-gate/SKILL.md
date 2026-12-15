@@ -6,10 +6,11 @@ description: Use when a user asks for a hook, check or gate that makes the agent
 # Writing a memory write gate
 
 The gate is a Claude Code `PreToolUse` hook in the user's own settings. It
-runs only on writes to memory paths, asks "is there a better place for
-this?", and lets a write through when the agent says in the content why
-memory is the right place. The user's setup gets two files: a script and a
-settings entry, both in `gate-template.md` beside this file.
+runs only on writes to memory paths, refuses the write with the question
+"is there a better place for this?", and lets a write through when the
+agent says in the content why memory is the right place. The user's setup
+gets two files: a script and a settings entry, both in `gate-template.md`
+beside this file.
 
 ## Recipe
 
@@ -28,7 +29,7 @@ settings entry, both in `gate-template.md` beside this file.
    - Exec form: `"command": "python3"` and `"args"` holding the script's
      absolute path.
    - The script always exits 0 and prints `hookSpecificOutput` with
-     `"permissionDecision": "ask"` and the reason that starts "Is there a
+     `"permissionDecision": "deny"` and the reason that starts "Is there a
      better place for this?", or `"allow"` when the written `content` or
      `new_string` carries its own line
      `memory-because: <user|open-work|pointer>: <why>`.
@@ -36,13 +37,14 @@ settings entry, both in `gate-template.md` beside this file.
    and the settings file's path with the full entry merged into the existing
    `hooks` (every other key kept). Name what the gate covers and what it does
    not: Write and Edit on the listed paths; a Bash command that writes into
-   memory is not seen. In an interactive session the `ask` reason is shown
-   to the user in the permission prompt; in a `-p` run the call is denied
-   and the agent reads the reason. Then stop for the user's approval. The
-   output's last step is that stop, with the write steps after it.
+   memory is not seen. The decision is `deny` because a `deny` reason
+   reaches the agent, which then moves the content or retries with the
+   `memory-because:` line; an `ask` reason reaches only the user. Then stop
+   for the user's approval. The output's last step is that stop, with the
+   write steps after it.
 4. **On approval, write and check.** Write the script, merge the entry,
    then run the checks in `gate-template.md`: the settings file parses, a
-   sample memory write prints `ask`, and a sample carrying the
+   sample memory write prints `deny`, and a sample carrying the
    `memory-because:` line prints `allow`. Tell the user the hook loads in a
    new session or after they open `/hooks`.
 
