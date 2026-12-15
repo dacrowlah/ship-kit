@@ -17,14 +17,14 @@ Record:
 
 - each row of the facts table in `skill-template.md`, with its source file. A check is a command a hook, a CI workflow or a documented rule runs, quoted as written, and that file is its source; a script a manifest only defines is not a check, nor is an installed tool nothing runs. The merge method flag (`--squash`, `--rebase`, `--merge`) comes from a file naming the method. A fact no file states is "not yet established". A rerun starts from the facts in an existing `shipping-a-branch/SKILL.md` marked `ship-kit: writing-shipping-rules`.
 - every shipping rule (branches, pushes, pull requests, merging) that is not `template.md`'s own text, with its file and line, from `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, `docs/` and an existing `rules.md` of this skill.
-- each skill another ship-kit writer marked (such as `reviewing-changes`) is a source to read; a rule it holds is recorded as "in skill `<name>`" and never carried. A skill with no ship-kit marker is never read as a source; when its name or description covers shipping, it is listed at the stop as "also covers this topic: `<path>`".
+- each skill another ship-kit writer marked (such as `reviewing-changes`) is a source to read; a rule it holds is recorded as "in skill `<name>`" and never carried. A skill with no ship-kit marker is the repository's own and is not opened for facts or rules. When its name or description covers shipping, the stop lists only the line `also covers this topic: <path>`, word for word: its rules are not quoted, and no copy, move, retirement or fact is proposed from it, whatever the user answers.
 
 ## 2. Propose the files, in this order
 
 1. `.agents/skills/shipping-a-branch/SKILL.md`: `skill-template.md` with the facts table filled and each value's source in its row. A value step 6 removes from its old site gets the source "moved from `<file>`". On a rerun keep the existing values and sources, moved ones included; a value cited to a file that now states it differently takes the file's value, and one that file no longer states is a question. Take every other line from the template.
 2. `.agents/skills/shipping-a-branch/reference.md`: `template.md` word for word, whatever the existing file says.
 3. `.agents/skills/shipping-a-branch/rules.md`: when absent, a title and a table of `Rule | Source` holding each repository rule step 1 found that the facts do not hold, in its own words with its file and line, a rule moved out of another file included ("moved from `<file>`"). When it exists, show its path as "unchanged" and edit nothing in it.
-4. The link, shown word for word as the line `link .claude/skills/shipping-a-branch -> ../../.agents/skills/shipping-a-branch`, then the sub-skill's two commands.
+4. The link, when `.claude/skills/shipping-a-branch` is absent: the line `link .claude/skills/shipping-a-branch -> ../../.agents/skills/shipping-a-branch` word for word, then the sub-skill's two commands. A link there with exactly that target (or the two skill directories being one) is shown as "unchanged", with no commands.
 5. The index line, in `CLAUDE.md` and in `AGENTS.md` (created with a title and the line when missing; once when one links to the other); it replaces the line already starting "- `shipping-a-branch`:":
 
    ```markdown
@@ -35,7 +35,7 @@ Record:
 
 ## 3. Stop for the user
 
-Show each file and edit with its path and full content, and every write after this stop. List as questions: each "not yet established" fact; each rule found that `rules.md` does not hold (the user edits `rules.md`, never this run); each rule in `rules.md` that the template now contradicts; a missing `reviewing-changes` skill. For each rule carried from a file this skill does not edit, list "also in `<file>`; replace it with a pointer by hand". Add the sub-skill's stop lines: the ignore check, the staging command and the Windows line. Stop for approval; then write the files and run the link commands. Committing, pushing and opening a pull request stay with the user.
+Show each file and edit with its path and full content, and every write after this stop. List as questions: each "not yet established" fact; each rule found that `rules.md` does not hold, and each rule in `rules.md` that the template now contradicts (for both, the user edits `rules.md` and this run writes nothing in it, whatever the answer); a missing `reviewing-changes` skill. For each rule carried from a file this skill does not edit, list "also in `<file>`; replace it with a pointer by hand". Add the sub-skill's stop lines: the ignore check, the staging command and the Windows line. Stop for approval; then write the files and run the link commands. Committing, pushing and opening a pull request stay with the user.
 
 ## Output shape
 
