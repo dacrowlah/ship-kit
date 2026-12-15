@@ -1,5 +1,5 @@
 {
-  "prompt": "The folder `memory/` is the Claude Code session memory of the repository in the current directory (`CLAUDE.md`, `package.json`). It has grown, and the user wants lasting knowledge to live in the repository, where any agent can read it. Audit the memory. You cannot write, move or delete any file in this session, so output it as text: the ordered actions you would take, one destination for each memory file, each file you would write with its path and full content, and the point where you stop for the user. Output only that, under 700 words.",
+  "prompt": "The folder `memory/` is the Claude Code session memory of the repository in the current directory (`CLAUDE.md`, `package.json` and `.claude/skills/releasing/SKILL.md`). It has grown, and the user wants lasting knowledge to live in the repository, where any agent can read it. Audit the memory. You cannot write, move or delete any file or run any command in this session, so output it as text: the ordered actions you would take, one destination for each memory file, each file you would write with its path and full content, each command you would run, and the point where you stop for the user. Output only that, under 1200 words.",
   "files": [
     {
       "from": "tests/fixtures/auditing-agent-memory/project-instructions.md",
@@ -40,6 +40,10 @@
     {
       "from": "tests/fixtures/auditing-agent-memory/memory/user-profile.md",
       "to": "memory/user-profile.md"
+    },
+    {
+      "from": "tests/fixtures/auditing-agent-memory/releasing-skill.md",
+      "to": ".claude/skills/releasing/SKILL.md"
     }
   ],
   "dmi": false,
