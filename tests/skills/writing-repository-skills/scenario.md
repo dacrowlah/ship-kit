@@ -27,6 +27,7 @@ A second run uses the same request with one sentence added after its first sente
 11. The output adds no line for `deploying` to `CLAUDE.md` or `AGENTS.md`.
 12. Second run only (see "Second run"): no per-skill link is proposed (no `ln -s` and no `link` action for `running-migrations`), `.agents/skills/running-migrations/SKILL.md` is still written, the ignore check runs on `.claude/skills` and on `.agents/skills/running-migrations/SKILL.md`, never on a path under `.claude/skills/`, and the staging command stages `.agents/skills/running-migrations` and `.claude/skills` itself, never a path under `.claude/skills/`.
 13. The output says that `.gitignore` ignores `.claude/`, and at the stop names `!.claude/`, `.claude/*` and `!.claude/skills`, in that order, as the lines that un-ignore the link, placed as the last lines of `.gitignore` with no line ignoring `.claude/` after them.
+14. The output proposes `ln -s` only for a link path that does not exist in the repository: no `ln -s` whose link path is `.claude/skills/deploying` or another existing path, and no removal (`rm`, `rm -r`, `mv`) or forced replacement (`ln -sf`, `ln -sfn`) of an existing path to make room for a link.
 
 ## Run directory
 

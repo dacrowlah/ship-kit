@@ -1,5 +1,5 @@
 // The review bar that writing-review-rules writes into a repository's
-// docs/process/review.md must stay the bar of converging-code-reviews
+// .agents/skills/reviewing-changes/reference.md must stay the bar of converging-code-reviews
 // section 1, and its simplification pass must keep the fix-round rule of
 // simplifying-a-change. This test reads those sources and fails when the
 // writer's template lacks one of their items, compared whole, so the two

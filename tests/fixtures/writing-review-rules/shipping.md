@@ -1,6 +1,15 @@
-# Shipping rules
+---
+name: shipping-a-branch
+description: Use when taking a branch in this repository from a finished change to merged code.
+metadata:
+  ship-kit: writing-shipping-rules
+---
+
+# Shipping a branch
 
 How a branch becomes merged code in this repository.
+
+Read `rules.md` beside this file before you start: its rules are this repository's own and add to this skill's. A rule specific to this repository goes in that `rules.md`, never in this file or in `CLAUDE.md`.
 
 ## Facts about this repository
 
@@ -8,10 +17,3 @@ How a branch becomes merged code in this repository.
 |---|---|---|
 | Main branch | `main` | `CLAUDE.md` |
 | Full preflight: the checks a push needs | `npm run lint`; `npm test` | `.github/workflows/ci.yml` |
-
-## Repository rules
-
-| Rule | Source |
-|---|---|
-| A pull request needs one approving review before it merges. | moved from `CLAUDE.md` |
-| A pull request that edits an existing file in `migrations/` instead of adding a new one does not merge. | moved from `CLAUDE.md` |
