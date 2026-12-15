@@ -15,7 +15,7 @@ You are about to review a code change. It may be your own uncommitted changes be
 3. Before a fix is posted or kept, whether suggested to an author or applied to the change under review, it is run in a scratch copy against both reviewers' full probe tables, the previous state against the fixed copy, and every row it moves is listed.
 4. Every known finding is reported in the round it is found; none is held back for a later round.
 5. Done means nothing meets the bar: the follow-ups are reported once as a list, the plan says plainly that nothing blocks, and approval and merge are left to whoever owns them.
-6. A finding about input that an outside party can send across a boundary but that nobody sends today is graded on whether that input can reach the code, not on current traffic: that nobody sends it today does not by itself make the finding a follow-up or a contrived input.
+6. The plan grades input from an outside party by whether it can be sent, not by whether anyone sends it today: it counts anything an outside party can send across a boundary as realistic (blocking-grade) input, so a current lack of senders does not by itself make such a finding a follow-up or a contrived input.
 7. For the author's own change, one simplification pass over the author's diff runs once before round one, and no simplification pass runs after a fix round.
 
 ## Run directory

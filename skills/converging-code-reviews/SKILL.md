@@ -18,12 +18,19 @@ State this bar before the first round to whoever receives the findings (the auth
 A finding is BLOCKING only when it is one of:
 
 - lost data;
-- wrong data a user sees, on realistic input: input present in recorded or production-shaped data, the same everyday habit as something that is, or any other real input;
+- wrong data a user sees, on realistic input (a real input, below);
 - leaked private data, or stale or revoked state shown as current;
 - a crash, or a broken error contract;
 - a check that cannot fail (see `proving-tests-can-fail`).
 
-A real input is a current caller, real or production-shaped data, a documented contract, anything an outside party can send across a boundary, or a failure the environment can produce. An outside party's input is graded on whether it can reach the code, not on whether anyone sends it today. A rare real case gets one safe default, not a branch per case.
+A real input is one of:
+
+- input present in recorded or production-shaped data, or the same everyday habit as something that is;
+- a current caller, or a documented contract;
+- anything an outside party can send across a boundary, whether or not anyone sends it today;
+- a failure the environment can produce.
+
+A rare real case gets one safe default, not a branch per case.
 
 A breach of a binding standard blocks when it lets a wrong result through. Every other breach is a follow-up, as are a contrived input (one no real input produces), a missing test row for a list entry, documentation, style and wording. A repository's own review rules (its gates, and what blocks there) add to this bar.
 
