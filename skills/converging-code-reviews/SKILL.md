@@ -11,7 +11,7 @@ Every requested change costs a round: a commit, a review, probes, and a new surf
 
 ## 1. State the bar before round one
 
-For the author's own change, `simplifying-a-change` runs once before round one, never after a fix round.
+On your own change, run `simplifying-a-change` once before round one and never after a fix round; skip it when the ledger or the pull request description already records it, and on another author's change.
 
 State this bar before the first round to whoever receives the findings (the author, the owner or the user), and review to it.
 
