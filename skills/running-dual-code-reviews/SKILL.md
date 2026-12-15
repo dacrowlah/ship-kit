@@ -32,16 +32,16 @@ Before acting on or posting a finding, check that the copy the reviewer read is 
 
 ## 4. The round loop
 
-1. Keep a ledger: the last reviewed state and, on a pull request, the id of the review posted for it.
+1. Keep a ledger: the last reviewed state and, on a pull request, the id of the review posted for it; for your own change, also whether the simplification pass has run; the pull request description may record it instead.
 2. For your own change, the next state is your fix, committed or in the working tree, and the next round runs on it at once. When waiting for an author's push to a pull request, start the next round once the push settles: the branch head unchanged for about 30 minutes, not the first push; if no push arrives in this session, report the ledger and stop.
 3. Scale each re-review to the diff since the ledger's state.
 4. Stop when `converging-code-reviews` says done.
 
 ## 5. Output
 
-**Own changes:** fix the blockers in the same change, then run the next round.
+**Own changes:** before round one, run `simplifying-a-change` once; when the ledger or the pull request description records the pass, start round one. Fix the blockers in the same change; the fixed state goes straight to the next round.
 
-**A pull request:** post only when the user asked for the review to be posted; otherwise return the drafted review.
+**A pull request:** another author's change gets no simplification pass: round one starts on the change as pushed, and each fix push goes straight to the next round. Post only when the user asked for the review to be posted; otherwise return the drafted review.
 
 1. One review per pull request per round, on the pull request a finding affects (a shared-code finding in one, with pointers from the others); prior findings' status inside its body only.
 2. Immediately before posting, re-read the head. If it moved after the review was written, post against the reviewed commit (the review's commit id) and name the newer head; the next round covers it.
