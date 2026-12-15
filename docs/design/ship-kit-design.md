@@ -1887,8 +1887,11 @@ settings, and runs only when the user asks. From `gate-template.md` it
 shows the user the exact script and the PreToolUse settings entry, then
 writes both into the user's own setup on approval. The entry is scoped
 with an `if` matcher to writes under memory paths only and uses exec
-form; the script exits 0 with a JSON `permissionDecision` of `ask` and
-the reason "is there a better place for this?", and of `allow` when the
+form; the script exits 0 with a JSON `permissionDecision` of `deny` and
+the reason "is there a better place for this?" (a PreToolUse `ask` reason
+is shown to the user in the permission prompt, so the agent never sees it
+or learns the marker line; a `deny` reason reaches the agent), and of
+`allow` when the
 content carries the line `memory-because: <user|open-work|pointer>:
 <why>`. ship-kit itself ships no such hook (4.2).
 

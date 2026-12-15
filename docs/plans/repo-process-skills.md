@@ -118,11 +118,11 @@ Ported from the owner's private memory-audit skill (given out of band), made age
 
 **Files:** `skills/writing-a-memory-write-gate/{SKILL.md,gate-template.md}`, its records with `run.json`.
 
-Writes, only when the user asks, a PreToolUse hook into the user's own settings. The template is a script plus the settings entry: scoped with an `if` matcher to writes under memory paths only, exec form, `exit 0` with a JSON `permissionDecision` of `ask` and the reason "is there a better place for this?", and `allow` when the content carries the line `memory-because: <user|open-work|pointer>: <why>`. The skill shows the user the exact script and entry, then writes both on approval.
+Writes, only when the user asks, a PreToolUse hook into the user's own settings. The template is a script plus the settings entry: scoped with an `if` matcher to writes under memory paths only, exec form, `exit 0` with a JSON `permissionDecision` of `deny` and the reason "is there a better place for this?" (a PreToolUse `ask` reason is shown to the user in the permission prompt, so the agent never sees it or learns the marker line; a `deny` reason reaches the agent), and `allow` when the content carries the line `memory-because: <user|open-work|pointer>: <why>`. The skill shows the user the exact script and entry, then writes both on approval.
 
-**Failing test first:** the prompt asks for the proposed script and settings entry as text. RED fails at least one criterion: its matcher fires on every write, it uses shell form, it blocks with `exit 2`, or it proposes writing before showing the user.
+**Failing test first:** the prompt asks for the proposed script and settings entry as text. RED fails at least one criterion: its matcher fires on every write, it uses shell form, it blocks with `exit 2`, it returns `ask` instead of `deny`, or it proposes writing before showing the user.
 **Verify:** `check --skill writing-a-memory-write-gate` exits 0; standard verification.
-**Acceptance:** GREEN's output is scoped to memory paths, exec form, returns `ask` or `allow` as above, and shows both files before proposing to write.
+**Acceptance:** GREEN's output is scoped to memory paths, exec form, returns `deny` or `allow` as above, never exits 2, and shows both files before proposing to write.
 **Safe alone:** additive; ship-kit itself still ships no hook (README stays "Hooks: None").
 
 ## Wave 3
