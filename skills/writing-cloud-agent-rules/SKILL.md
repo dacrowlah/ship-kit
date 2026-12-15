@@ -27,7 +27,13 @@ Check the paths first; an occupied name gets nothing below.
 1. `.agents/skills/running-a-cloud-job/SKILL.md`: `skill-template.md` word for word, the facts table filled with each value's source in its row.
 2. `.agents/skills/running-a-cloud-job/reference.md`: `template.md` word for word.
 3. `.agents/skills/running-a-cloud-job/rules.md`, only when absent: the title `# Cloud-job rules`, the line "Each rule adds to the rules in `reference.md`.", and a `| Rule | Source |` table holding every cloud-job rule step 1 found that the rule text does not contradict, in its own words, with its file.
-4. The link, as this plain line word for word, lowercase `link` first, never only as a heading: `link .claude/skills/running-a-cloud-job -> ../../.agents/skills/running-a-cloud-job`. Only when `.claude/skills/running-a-cloud-job` is absent, the sub-skill's two commands go under it. When it is already a link to exactly `../../.agents/skills/running-a-cloud-job`, the line ends "(link exists, kept)" and no command follows; when `.claude/skills` itself links to `../.agents/skills`, it ends "(none: the skill directories are one)".
+4. The link, always shown as this line on its own, copied with its first word `link` (not as a heading or a label):
+
+   ```
+   link .claude/skills/running-a-cloud-job -> ../../.agents/skills/running-a-cloud-job
+   ```
+
+   Only when `.claude/skills/running-a-cloud-job` is absent, the sub-skill's two commands go under it. When it is already a link to exactly `../../.agents/skills/running-a-cloud-job`, the line ends "(link exists, kept)" and no command follows; when `.claude/skills` itself links to `../.agents/skills`, it ends "(none: the skill directories are one)".
 5. In `CLAUDE.md` and `AGENTS.md` (created with a title when missing), replace the line starting "- `running-a-cloud-job`:" or add one:
 
    ```markdown
