@@ -2276,7 +2276,10 @@ each of `.claude`, `.claude/skills`, `.agents`, `.agents/skills`,
 rule above makes `renderInstall` throw `RenderFilesError` naming it, and
 setup reports it and writes nothing. When `AGENTS.md` is a link to
 `CLAUDE.md`, `renderInstall` returns no `AGENTS.md` entry in either mode,
-since the `CLAUDE.md` entry already writes that file. A switch back to
+since the `CLAUDE.md` entry already writes that file; when `CLAUDE.md` is
+a link to `AGENTS.md`, the one entry is `AGENTS.md`'s, holding what
+`CLAUDE.md` would. `repo.links` also describes `CLAUDE.md`, and any other
+link at either path (another target, or an absolute one) is refused. A switch back to
 `"claude-md"` removes the `AGENTS.md` block and returns `removed: true`
 entries for the `SKILL.md` when its stamp is ours and for the link when
 its target is exactly ours; `rules.md` and its directory stay, since they
@@ -2764,8 +2767,8 @@ claims, and a claimed guard is proven with a mutation; run preflight
 before push; fix blocking review findings in the same PR and list the
 rest once as follow-ups the owner fixes or defers; load
 `/ship-kit:converging-code-reviews` before any code review, with the
-repo's own review rules in a project skill under
-`.claude/skills/<name>/SKILL.md`; when running a code review, local or on
+repo's own review rules in `.agents/skills/reviewing-changes/rules.md`
+(17.8); when running a code review, local or on
 a PR, run it with `/ship-kit:running-dual-code-reviews`, neither line
 applying to `/ship-kit:ship`'s own loop or the CI review seats; plans are
 sequences of deployable PRs; design docs state the current design only;

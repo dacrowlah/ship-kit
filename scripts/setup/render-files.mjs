@@ -531,7 +531,9 @@ function checkSkillParents(repo) {
 }
 
 // `metadata:` in a frontmatter, with `ship-kit: setup` among its indented lines.
-const SETUP_MARKER = /^metadata:[ \t]*\n(?:[ \t]+.*\n)*?[ \t]+ship-kit:[ \t]*(["']?)setup\1[ \t]*$/m;
+// Entries are the lines indented exactly two spaces, as tests/helpers/skills.mjs
+// reads the map, so a deeper line never counts.
+const SETUP_MARKER = /^metadata:[ \t]*\n(?: {2}.*\n)*? {2}ship-kit:[ \t]*(["']?)setup\1[ \t]*$/m;
 
 /** @returns {boolean} whether a SKILL.md's frontmatter carries setup's marker */
 function hasSetupMarker(text) {
@@ -574,39 +576,75 @@ const linkEntry = (extra = {}) => ({ kind: "link", target: LINK_TARGET, content:
 
 /**
  * What a switch back to "claude-md" retires: the index block in an AGENTS.md
- * the repo has (none when AGENTS.md is a link to CLAUDE.md), the SKILL.md
- * when its stamp is ours, and the link when its target is exactly ours.
- * `rules.md` and its directory stay: they are the repository's.
+ * the repo has, the SKILL.md when its stamp is ours and it still carries
+ * setup's marker, and the link when its target is exactly ours and the
+ * SKILL.md it reaches, if any, is still setup's. A SKILL.md whose marker the
+ * repository deleted is the repository's (design 17.8, "Marker"), and so is
+ * the link to it. `rules.md` and its directory stay: they are the repository's.
  */
-function skillRemovals(repo, agentsIsClaudeMd) {
-  const agents = agentsIsClaudeMd ? null : withoutManagedBlock(repo.files.get(AGENTS_MD_PATH) ?? null, POINTER_TEMPLATE, AGENTS_MD_PATH);
+function skillRemovals(repo) {
+  const agents = withoutManagedBlock(repo.files.get(AGENTS_MD_PATH) ?? null, POINTER_TEMPLATE, AGENTS_MD_PATH);
+  const skill = repo.files.get(SKILL_PATH);
+  const marked = typeof skill === "string" && hasSetupMarker(skill);
   const removedSkill = { content: null, kind: "managed-file", template: PROCESS_TEMPLATE, removed: true };
+  const linkIsOurs = linkAt(repo, LINK_PATH)?.target === LINK_TARGET && (typeof skill !== "string" || marked);
   return [
     ...(agents === null ? [] : [[AGENTS_MD_PATH, { content: agents, kind: "managed-block", template: POINTER_TEMPLATE }]]),
-    ...(isOurProcessFile(repo.files.get(SKILL_PATH), SKILL_PATH) ? [[SKILL_PATH, removedSkill]] : []),
-    ...(linkAt(repo, LINK_PATH)?.target === LINK_TARGET ? [[LINK_PATH, linkEntry({ removed: true })]] : []),
+    ...(marked && isOurProcessFile(skill, SKILL_PATH) ? [[SKILL_PATH, removedSkill]] : []),
+    ...(linkIsOurs ? [[LINK_PATH, linkEntry({ removed: true })]] : []),
   ];
+}
+
+const OTHER_RULES_FILE = Object.freeze({ [CLAUDE_MD_PATH]: AGENTS_MD_PATH, [AGENTS_MD_PATH]: CLAUDE_MD_PATH });
+
+/**
+ * CLAUDE.md and AGENTS.md are two files, or one file reached by both names
+ * when one is a relative link to the other. Any other link at either path is
+ * refused: setup could not tell which file it writes.
+ * @returns {string | null} the name that is a link to the other, or null
+ */
+function rulesFileLink(repo) {
+  const linked = [CLAUDE_MD_PATH, AGENTS_MD_PATH].filter((path) => typeof linkAt(repo, path)?.target === "string");
+  const refusedPath = linked.length > 1 ? linked[0] : linked.find((path) => !isLinkTo(repo, path, OTHER_RULES_FILE[path]));
+  if (refusedPath !== undefined) {
+    throw new RenderFilesError(`${refusedPath} is a symbolic link setup cannot write through: keep CLAUDE.md and AGENTS.md as two files, or make one a relative link to the other`);
+  }
+  return linked[0] ?? null;
+}
+
+/** When the two names are one file, the outputs keep one entry, under the real file's name. */
+function oneRulesFile(outputs, linked) {
+  if (linked === null) return outputs;
+  const real = OTHER_RULES_FILE[linked];
+  return outputs.filter(([path]) => path !== AGENTS_MD_PATH).map(([path, item]) => [path === CLAUDE_MD_PATH ? real : path, item]);
 }
 
 /**
  * The files that hold ship-kit's workflow rules: with `render.processDocs`
  * "claude-md" the `CLAUDE.md` block, plus what a switch back retires; with
  * "skill" the index block in `CLAUDE.md` and `AGENTS.md`, the
- * `working-with-ship-kit` skill, its `rules.md` seed and its link.
+ * `working-with-ship-kit` skill, its `rules.md` seed and its link. When one
+ * of CLAUDE.md and AGENTS.md is a link to the other, only the real file gets
+ * an entry, holding what CLAUDE.md would.
  * @returns {Array<[string, object]>}
  */
 function ruleOutputs({ skill, repo, pin, pluginRoot, meta }) {
-  const block = (path, body, template) => ruleBlockOutput({ repo, path, body, template, meta });
-  const agentsIsClaudeMd = isLinkTo(repo, AGENTS_MD_PATH, CLAUDE_MD_PATH);
-  if (!skill) {
-    const rules = claudeMdBlock(readTemplate(pluginRoot, CLAUDE_MD_TEMPLATE), pin.version);
-    return [block(CLAUDE_MD_PATH, rules, CLAUDE_MD_TEMPLATE), ...skillRemovals(repo, agentsIsClaudeMd)];
-  }
+  const linked = rulesFileLink(repo);
+  return oneRulesFile(skill ? skillOutputs({ repo, pin, pluginRoot, meta }) : claudeMdOutputs({ repo, pin, pluginRoot, meta }), linked);
+}
+
+function claudeMdOutputs({ repo, pin, pluginRoot, meta }) {
+  const rules = claudeMdBlock(readTemplate(pluginRoot, CLAUDE_MD_TEMPLATE), pin.version);
+  return [ruleBlockOutput({ repo, path: CLAUDE_MD_PATH, body: rules, template: CLAUDE_MD_TEMPLATE, meta }), ...skillRemovals(repo)];
+}
+
+function skillOutputs({ repo, pin, pluginRoot, meta }) {
   const withLink = checkSkillPaths(repo);
   const pointer = readTemplate(pluginRoot, POINTER_TEMPLATE);
+  const block = (path) => ruleBlockOutput({ repo, path, body: pointer, template: POINTER_TEMPLATE, meta });
   return [
-    block(CLAUDE_MD_PATH, pointer, POINTER_TEMPLATE),
-    ...(agentsIsClaudeMd ? [] : [block(AGENTS_MD_PATH, pointer, POINTER_TEMPLATE)]),
+    block(CLAUDE_MD_PATH),
+    block(AGENTS_MD_PATH),
     skillFileOutput({ pluginRoot, pin, meta }),
     ...rulesSeedOutputs(repo, pluginRoot),
     ...(withLink ? [[LINK_PATH, linkEntry()]] : []),
@@ -635,7 +673,7 @@ function gitignoreOutput({ skill, repo, pluginRoot, meta }) {
  *   not exist. With "skill" a missing key is refused; with "claude-md" a
  *   missing AGENTS.md or SKILL.md key, like a null, means there is nothing
  *   to retire. `repo.links` maps each of .claude, .claude/skills, .agents,
- *   .agents/skills, .claude/skills/working-with-ship-kit and AGENTS.md to
+ *   .agents/skills, .claude/skills/working-with-ship-kit, AGENTS.md and CLAUDE.md to
  *   `{target: <string>}` for a symbolic link, `{target: null}` for anything
  *   else there, or null when nothing is there; a missing key is refused in
  *   every mode. With "skill" a path another owner holds (design 17.8,

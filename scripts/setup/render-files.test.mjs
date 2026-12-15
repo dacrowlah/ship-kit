@@ -48,7 +48,7 @@ const BOOT = fixture("caller-values-boot.json");
 /** The answers' config: no shipKit (setup sets it from the pin), everything else default. */
 const answers = (extra = {}) => ({ schemaVersion: 1, ...extra });
 
-const LINK_PATHS = [".claude", ".claude/skills", ".agents", ".agents/skills", ".claude/skills/working-with-ship-kit", "AGENTS.md"];
+const LINK_PATHS = [".claude", ".claude/skills", ".agents", ".agents/skills", ".claude/skills/working-with-ship-kit", "AGENTS.md", "CLAUDE.md"];
 
 /** A repo whose every file and link setup reads is absent, with the given files and links present. */
 function repoOf(present = {}, { claudeIgnored = false, defaultBranch = "main", links = {} } = {}) {
@@ -1258,8 +1258,8 @@ test("claude-md mode writes nothing for an AGENTS.md or SKILL.md that is absent,
   }
 });
 
-test("a back-switch refuses a SKILL.md whose stamp line is not valid, and two index blocks in AGENTS.md", () => {
-  refused(() => backToClaudeMd(repoOf({ [SKILL_PATH]: "---\n# ship-kit-managed: {nope}\n" })), /\.agents\/skills\/working-with-ship-kit\/SKILL\.md: /);
+test("a back-switch refuses a marked SKILL.md whose stamp line is not valid, and two index blocks in AGENTS.md", () => {
+  refused(() => backToClaudeMd(repoOf({ [SKILL_PATH]: "---\n# ship-kit-managed: {nope}\nmetadata:\n  ship-kit: setup\n---\n" })), /\.agents\/skills\/working-with-ship-kit\/SKILL\.md: /);
   const pointer = content(installSkill(), "AGENTS.md");
   refused(() => backToClaudeMd(repoOf({ "AGENTS.md": `${pointer}\n${pointer}` })), /AGENTS\.md holds 2/);
 });
@@ -1347,4 +1347,65 @@ test("a hunt list on a path skill mode writes is refused", () => {
     const config = answers({ render: { processDocs: "skill" }, review: { huntLists: { design: path } } });
     refused(() => installSkill({ config }), /share the path/);
   }
+});
+
+test("a SKILL.md the repository took over by deleting setup's marker is neither removed nor unlinked on the switch back", () => {
+  const first = installSkill();
+  const handedOver = content(first, SKILL_PATH).replace("metadata:\n  ship-kit: setup\n", "");
+  assert.notEqual(handedOver, content(first, SKILL_PATH));
+  const back = backToClaudeMd(skillRepo({ [SKILL_PATH]: handedOver }, { links: { [LINK_PATH]: { target: LINK_TARGET } } }));
+  assert.equal(back.has(SKILL_PATH), false);
+  assert.equal(back.has(LINK_PATH), false);
+  refused(() => installSkill({ repo: skillRepo({ [SKILL_PATH]: handedOver }) }), occupied(SKILL_PATH));
+});
+
+test("our link to a skill directory with no SKILL.md left is removed on the switch back", () => {
+  const back = backToClaudeMd(skillRepo({}, { links: { [LINK_PATH]: { target: LINK_TARGET } } }));
+  assert.deepEqual(back.get(LINK_PATH), { ...LINK_ENTRY, removed: true });
+});
+
+test("setup's marker counts only as a direct metadata entry in the frontmatter, never nested deeper or in the body", () => {
+  const nested = "---\nname: working-with-ship-kit\nmetadata:\n  inner:\n    ship-kit: setup\n---\n";
+  const inBody = "---\nname: working-with-ship-kit\n---\n\nmetadata:\n  ship-kit: setup\n";
+  const otherKey = "---\nname: working-with-ship-kit\nother:\n  ship-kit: setup\n---\n";
+  for (const text of [nested, inBody, otherKey]) refused(() => installSkill({ repo: skillRepo({ [SKILL_PATH]: text }) }), occupied(SKILL_PATH));
+  const quoted = "---\nname: working-with-ship-kit\nmetadata:\n  other: x\n  ship-kit: 'setup'\n---\n";
+  assert.equal(installSkill({ repo: skillRepo({ [SKILL_PATH]: quoted }) }).get(SKILL_PATH).kind, "managed-file");
+});
+
+test("CLAUDE.md linked to AGENTS.md is one file: only AGENTS.md gets an entry, on install and on the switch back", () => {
+  for (const target of ["AGENTS.md", "./AGENTS.md"]) {
+    const links = { "CLAUDE.md": { target } };
+    const first = installSkill({ repo: skillRepo({}, { links }) });
+    assert.equal(first.has("CLAUDE.md"), false, target);
+    assert.equal(blocksOf(content(first, "AGENTS.md"), POINTER_TEMPLATE).length, 1, target);
+    const pointerOnly = content(first, "AGENTS.md");
+    const back = backToClaudeMd(skillRepo({ "CLAUDE.md": pointerOnly, "AGENTS.md": pointerOnly }, { links }));
+    assert.equal(back.has("CLAUDE.md"), false, target);
+    assert.equal(content(back, "AGENTS.md"), processFixture("claude-md-fresh.md"), target);
+    assert.equal(back.get("AGENTS.md").template, BLOCK_TEMPLATE, target);
+  }
+});
+
+test("AGENTS.md linked to CLAUDE.md is one file in the default mode too: only CLAUDE.md gets the block", () => {
+  const result = renderInstall({ config: answers(), pin: PIN_030, repo: repoOf({ "AGENTS.md": "x\n" }, { links: { "AGENTS.md": { target: "CLAUDE.md" } } }), pluginRoot: REPO });
+  assert.equal(result.has("AGENTS.md"), false);
+  assert.equal(content(result, "CLAUDE.md"), processFixture("claude-md-fresh.md"));
+});
+
+test("any other link at CLAUDE.md or AGENTS.md is refused in either mode, naming the path", () => {
+  const cases = [
+    ["AGENTS.md", "docs/AGENTS.md"],
+    ["CLAUDE.md", "docs/CLAUDE.md"],
+    ["AGENTS.md", "/abs/repo/CLAUDE.md"],
+    ["CLAUDE.md", "/abs/repo/AGENTS.md"],
+  ];
+  for (const [path, target] of cases) {
+    const links = { [path]: { target } };
+    const pattern = new RegExp(`^${path.replace(".", "\\.")} is a symbolic link`);
+    refused(() => installSkill({ repo: skillRepo({}, { links }) }), pattern);
+    refused(() => backToClaudeMd(skillRepo({}, { links })), pattern);
+  }
+  const both = { "AGENTS.md": { target: "CLAUDE.md" }, "CLAUDE.md": { target: "AGENTS.md" } };
+  refused(() => installSkill({ repo: skillRepo({}, { links: both }) }), /^CLAUDE\.md is a symbolic link/);
 });
