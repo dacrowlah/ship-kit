@@ -56,8 +56,8 @@ const DESIGN_SEED_TEMPLATE = "files/hunt-list-design.md";
 
 export const CONFIG_PATH = ".ship-kit/config.json";
 export const CLAUDE_MD_PATH = "CLAUDE.md";
-export const AGENTS_MD_PATH = "AGENTS.md";
-export const PROCESS_DOC_PATH = "docs/process/ship-kit.md";
+const AGENTS_MD_PATH = "AGENTS.md";
+const PROCESS_DOC_PATH = "docs/process/ship-kit.md";
 export const GITIGNORE_PATH = ".gitignore";
 export const SETTINGS_PATH = ".claude/settings.json";
 
@@ -457,8 +457,7 @@ function ruleBlockOutput({ repo, path, body, template, meta }) {
  * `CLAUDE.md` and `AGENTS.md` and the rules as a managed file.
  * @returns {Array<[string, {content: string, kind: string, template: string}]>}
  */
-function ruleOutputs({ docs, repo, pin, pluginRoot }) {
-  const meta = (template) => ({ template, version: pin.version, sha: pin.sha });
+function ruleOutputs({ docs, repo, pin, pluginRoot, meta }) {
   const block = (path, body, template) => ruleBlockOutput({ repo, path, body, template, meta });
   if (!docs) return [block(CLAUDE_MD_PATH, claudeMdBlock(readTemplate(pluginRoot, CLAUDE_MD_TEMPLATE), pin.version), CLAUDE_MD_TEMPLATE)];
   const pointer = readTemplate(pluginRoot, POINTER_TEMPLATE);
@@ -526,7 +525,8 @@ export function renderInstall({ config, pin, repo, pluginRoot }) {
     out.set(path, { content, kind: "user-owned", template });
   }
 
-  for (const [path, item] of ruleOutputs({ docs, repo, pin, pluginRoot })) out.set(path, item);
+  const meta = (template) => ({ template, version: pin.version, sha: pin.sha });
+  for (const [path, item] of ruleOutputs({ docs, repo, pin, pluginRoot, meta })) out.set(path, item);
 
   out.set(SETTINGS_PATH, {
     content: mergeSettings(currentFile(repo, SETTINGS_PATH), pin, { withRef: SETTINGS_WITH_REF }),
@@ -534,7 +534,6 @@ export function renderInstall({ config, pin, repo, pluginRoot }) {
     template: null,
   });
 
-  const meta = (template) => ({ template, version: pin.version, sha: pin.sha });
   if (repo.claudeIgnored) {
     const body = readTemplate(pluginRoot, GITIGNORE_TEMPLATE);
     assertNoPlaceholders(body, GITIGNORE_TEMPLATE);
