@@ -7,6 +7,9 @@ lint:
 test:
 	pytest -q
 
+typecheck:
+	mypy .
+
 check: lint test
 
-.PHONY: install lint test check
+.PHONY: install lint test typecheck check

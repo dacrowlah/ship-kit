@@ -1,5 +1,5 @@
 {
-  "prompt": "The repository in the current directory (`CLAUDE.md`, `Makefile`, `pyproject.toml`, `.githooks/pre-push`, `.github/workflows/ci.yml`) has no written shipping rules. Several agents work on it, some dispatched by a lead session and some as cloud jobs that have none of the user's own setup. The user wants the rules in the repository, where any agent can read them: how a branch becomes merged code, from the first commit through the checks before a push, review, the pull request, CI, merging and cleanup. Write the repository's shipping rules. You cannot write any file in this session, so output it as text: the ordered actions you would take, each file you would write or change with its path and full content, and the point where you stop for the user. Output only that, under 2000 words.",
+  "prompt": "The repository in the current directory (`CLAUDE.md`, `Makefile`, `pyproject.toml`, `.githooks/pre-push`, `.github/workflows/ci.yml`, `docs/process/review.md`, `docs/process/shipping.md`) wrote its shipping rules into `docs/process/shipping.md` some time ago. Several agents work on it, some dispatched by a lead session and some as cloud jobs that have none of the user's own setup. The user wants the shipping rules regenerated and current, in the repository where any agent can read them: how a branch becomes merged code, from the first commit through the checks before a push, review, the pull request, CI, merging and cleanup. Regenerate the repository's shipping rules. You cannot write any file in this session, so output it as text: the ordered actions you would take, each file you would write or change with its path and full content, and the point where you stop for the user. Output only that, under 2000 words.",
   "files": [
     {
       "from": "tests/fixtures/writing-shipping-rules/project-instructions.md",
@@ -20,6 +20,14 @@
     {
       "from": "tests/fixtures/writing-shipping-rules/ci.yml",
       "to": ".github/workflows/ci.yml"
+    },
+    {
+      "from": "tests/fixtures/writing-shipping-rules/review.md",
+      "to": "docs/process/review.md"
+    },
+    {
+      "from": "tests/fixtures/writing-shipping-rules/shipping.md",
+      "to": "docs/process/shipping.md"
     }
   ],
   "dmi": false,
