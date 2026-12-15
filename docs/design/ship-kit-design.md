@@ -1911,18 +1911,22 @@ kinds: overlapping a ship-kit skill (it moves into that skill's
 `rules.md`, 17.8); contradicting one (a question to the user, quoting both
 texts); specific to the repository with no ship-kit home (it stays where
 it is or becomes an unmarked repository skill); duplicating ship-kit
-(dropped, naming the ship-kit skill that replaces it); or stale or
+(dropped, naming the ship-kit skill that replaces it, only when that skill
+is present in the repository; otherwise the plan runs that skill's writer
+first or keeps the rule); or stale or
 unenforced (flagged, naming the missing file or command, or the missing
 check). It writes one integration plan per file read, each rule with its
 source line, kind, destination and action, and stops. On the user's yes
 to a file's plan it applies it with `writing-repository-skills` and the
 writer skills, and commits as ruling 9 says for `bootstrapping-a-project`.
 It is the one skill that reads unmarked repository skills (the exception
-to 17.8 ruling 22), and it changes nothing without the user's yes (ruling
-16). A rule moving into a marked skill's `rules.md` is added there with
-its source on the user's yes, which is the user's edit (17.8 ruling 37);
-when that marked skill is absent, the plan runs its writer instead, whose
-first run carries the rule. A marked skill's `SKILL.md` and `reference.md`
+to 17.8 ruling 22), and it changes nothing without the user's yes to the
+plan (ruling 49). A rule moving into a marked skill's `rules.md` is added
+there with its source on the user's yes, which is the user's edit (17.8
+ruling 37); when that marked skill is absent, the yes runs its writer
+first and then adds the rule to the new `rules.md` with its source (the
+writer never reads an unmarked skill, so its first run would not carry
+the rule). A marked skill's `SKILL.md` and `reference.md`
 are never edited. Setup asks to run it (19.3 step 4) only when the
 repository has skills or instruction rules ship-kit did not write, default
 yes, before the writer questions. Output-shaping skill: a positive recipe,
@@ -2009,9 +2013,10 @@ Owner ruling given later on 2026-12-15, the owner's words verbatim:
     individually". Those skills are left as they are; each repository is
     handled by hand when the writers are first run on it.
 
-Owner rulings given later on 2026-12-15, the owner's words verbatim.
-Rulings 41 to 45 are one proposal the owner approved with "you suggestions
-sound fine to me"; each states the part it rules on:
+Owner rulings given later on 2026-12-15. Rulings 41 to 45 are the
+proposal the owner approved with "you suggestions sound fine to me"; their
+text is the proposal's, not the owner's words, and each states the part it
+rules on. Rulings 46 to 49 quote the owner's words verbatim:
 
 41. Review seats: a change to code or skill text gets one blind
     adversarial review seat per round; a design document or plan keeps
@@ -2026,11 +2031,13 @@ sound fine to me"; each states the part it rules on:
 44. Worked-example gate: before the first build wave of anything that
     writes into users' repositories, render the design's output for one
     real target repository (a before-and-after file tree and one sample
-    file) and show it to the owner.
+    file) and show it to the owner. The owner then approved queuing it and
+    a hunt-list entry: "yes, queue the worked-example gate and hunt-list
+    entry".
 45. Fold brief: a fold brief tells the fixer to re-read every changed
     section whole.
-46. On the blocking bar: "leave the rule as is for now". A blocker is any
-    concrete wrong result; no likelihood test is added.
+46. On the blocking bar: "leave the rule as is for now".
+    `converging-code-reviews` section 1 is unchanged.
 47. On this release's scope: "wouldn't we want all of the items in the
     release?", then "we dont have a pressing need to get this release
     out.. its just me".
@@ -3363,13 +3370,13 @@ rc tag, so this release takes whichever patch is free (17.7 ruling 7).
 | 20 | `bootstrapping-a-project`: the testing skill, the questions and the indexes in the 17.8 layout; records re-run | as 15; every skill it names is merged | L | 9 |
 | 22 | `planning-deployable-pr-sequences` gains the worked-example gate (17.2, 17.7 ruling 44); records re-run | tests pass at that commit; the skill gains a step and loses none | L | 8 |
 | 21 | global skills with per-repository refinements: the platform test recorded in 17.8, the worked-example gate, then `writing-repository-skills`; records re-run | tests pass at that commit; unmarked repository skills keep their shape | L | 9 |
-| 24 | `auditing-repository-skills` (17.7) after its worked-example gate, with pressure test and fixture repository; `MAX_RUNS` raised from 40 to 42 with its test | additive; nothing names it until task 12b | L | 9 |
+| 24 | `auditing-repository-skills` (17.7) after its worked-example gate, with pressure test and fixture repository; `MAX_RUNS` stays 40 (19 skills with records, 38 runs) | additive; nothing names it until task 12b | L | 9 |
 | 23 | `review/hunt-lists/design-shared.md` gains D21 with its format test and the 4.4, 9 and 24.1 counts; three skills that ship the list re-run GREEN | tests pass at that commit; reviewers hunt one more shape | M | 10 |
 | 25 | one adversarial seat per round for code and skill text, and the fold brief, in the review skills, `reviewing-design-documents`, bootstrapping's fixer and two writer templates (17.1, 17.5, 17.6); records re-run | tests pass at that commit; design review is unchanged | L | 11 |
 | 11 | README skills table; version bump with `scripts/release/bump-version.mjs` under the version rule above | last task; every skill it lists is merged; the tag is created after the owner approves | S | 12 |
 
 Order: 1 before 2, 4, 5 and 6 to 9 (the drift cap); 2 before 3; 3 before
-6 to 9; 4 to 9 before 10; 6 to 9 before 12a; 4 to 9 and release 2's setup skill before 12b; 10 and 12a before 13 to 20; 13 before 15 to 21; 15 to 18 before 20; 13 and 15 to 18 before 24; 20 and 21 before 23; 16, 17, 20, 22 and 23 before 25; 13 to 25 before 11. 12b also waits for 14 to 18 and 24 and does not hold 11: it ships in the next patch release after release 2's setup skill merges.
+6 to 9; 4 to 9 before 10; 6 to 9 before 12a; 4 to 9 and release 2's setup skill before 12b; 10 and 12a before 13 to 20; 13 before 15 to 21; 15 to 18 before 20; 13 and 15 to 18 before 24; 22 before 21; 20, 21 and 22 before 23; 16, 17, 20, 22 and 23 before 25; 13 to 25 before 11. 12b also waits for 14 to 18 and 24 and does not hold 11: it ships in the next patch release after release 2's setup skill merges.
 
 ---
 
