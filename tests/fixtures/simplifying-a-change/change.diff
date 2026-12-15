@@ -1,0 +1,213 @@
+diff --git a/src/app.mjs b/src/app.mjs
+index 4b5515e..6de6561 100644
+--- a/src/app.mjs
++++ b/src/app.mjs
+@@ -1,10 +1,13 @@
+ import Fastify from "fastify";
+ import pg from "pg";
+ import { registerHealthRoute } from "./health/health-route.mjs";
++import { PostgresOrderStore } from "./orders/adapters/postgres-order-store.mjs";
++import { registerCreateOrderRoute } from "./orders/http/create-order-route.mjs";
+ 
+ export function buildApp({ databaseUrl, clock }) {
+   const app = Fastify();
+   const pool = new pg.Pool({ connectionString: databaseUrl });
+   registerHealthRoute(app, { pool });
++  registerCreateOrderRoute(app, { store: new PostgresOrderStore(pool), clock });
+   return app;
+ }
+diff --git a/src/orders/adapters/postgres-order-store.mjs b/src/orders/adapters/postgres-order-store.mjs
+new file mode 100644
+index 0000000..a47a3a8
+--- /dev/null
++++ b/src/orders/adapters/postgres-order-store.mjs
+@@ -0,0 +1,21 @@
++import { OrderStore } from "../domain/order-store.mjs";
++
++export class PostgresOrderStore extends OrderStore {
++  /** @param {import("pg").Pool} pool */
++  constructor(pool) {
++    super();
++    this.pool = pool;
++  }
++
++  async nextSequence() {
++    const result = await this.pool.query("SELECT nextval('order_number_seq') AS n");
++    return Number(result.rows[0].n);
++  }
++
++  async save(order) {
++    await this.pool.query(
++      "INSERT INTO orders (number, customer_id, lines, subtotal, discount, tax, total) VALUES ($1, $2, $3, $4, $5, $6, $7)",
++      [order.number, order.customerId, JSON.stringify(order.lines), order.subtotal, order.discount, order.tax, order.total],
++    );
++  }
++}
+diff --git a/src/orders/domain/compute-totals.mjs b/src/orders/domain/compute-totals.mjs
+new file mode 100644
+index 0000000..62b228b
+--- /dev/null
++++ b/src/orders/domain/compute-totals.mjs
+@@ -0,0 +1,15 @@
++const BULK_THRESHOLD = 100000;
++const BULK_DISCOUNT_BASIS_POINTS = 500;
++const TAX_BASIS_POINTS = 2000;
++
++/** Amounts are integer cents. @param {{quantity: number, unitPrice: number}[]} lines */
++export function computeTotals(lines) {
++  let subtotal = 0;
++  for (const line of lines) {
++    subtotal += line.quantity * line.unitPrice;
++  }
++  const discount = subtotal >= BULK_THRESHOLD ? Math.round((subtotal * BULK_DISCOUNT_BASIS_POINTS) / 10000) : 0;
++  const taxable = subtotal - discount;
++  const tax = Math.round((taxable * TAX_BASIS_POINTS) / 10000);
++  return { subtotal, discount, tax, total: taxable + tax };
++}
+diff --git a/src/orders/domain/create-order.mjs b/src/orders/domain/create-order.mjs
+new file mode 100644
+index 0000000..01399e5
+--- /dev/null
++++ b/src/orders/domain/create-order.mjs
+@@ -0,0 +1,23 @@
++import { computeTotals } from "./compute-totals.mjs";
++import { formatOrderNumber } from "./format-order-number.mjs";
++
++/**
++ * @param {{customerId: string, lines: {sku: string, quantity: number, unitPrice: number}[]}} input
++ * @param {{store: import("./order-store.mjs").OrderStore, clock: {now: () => Date}}} deps
++ */
++export async function createOrder(input, { store, clock }) {
++  for (const line of input.lines) {
++    if (!Number.isInteger(line.quantity) || line.quantity < 1) {
++      throw new RangeError(`invalid quantity for ${line.sku}`);
++    }
++  }
++  const sequence = await store.nextSequence();
++  const order = {
++    number: formatOrderNumber(clock.now(), sequence),
++    customerId: input.customerId,
++    lines: input.lines,
++    ...computeTotals(input.lines),
++  };
++  await store.save(order);
++  return order;
++}
+diff --git a/src/orders/domain/format-order-number.mjs b/src/orders/domain/format-order-number.mjs
+new file mode 100644
+index 0000000..9adc941
+--- /dev/null
++++ b/src/orders/domain/format-order-number.mjs
+@@ -0,0 +1,5 @@
++/** @param {Date} date @param {number} sequence @returns {string} for example ORD-20260301-000042 */
++export function formatOrderNumber(date, sequence) {
++  const day = date.toISOString().slice(0, 10).replaceAll("-", "");
++  return `ORD-${day}-${String(sequence).padStart(6, "0")}`;
++}
+diff --git a/src/orders/domain/order-store.mjs b/src/orders/domain/order-store.mjs
+new file mode 100644
+index 0000000..304edc8
+--- /dev/null
++++ b/src/orders/domain/order-store.mjs
+@@ -0,0 +1,12 @@
++/** What the orders domain needs from storage. */
++export class OrderStore {
++  /** @returns {Promise<number>} the next order sequence number */
++  async nextSequence() {
++    throw new Error("OrderStore.nextSequence is not implemented");
++  }
++
++  /** @param {object} order @returns {Promise<void>} */
++  async save(order) {
++    throw new Error("OrderStore.save is not implemented");
++  }
++}
+diff --git a/src/orders/http/create-order-route.mjs b/src/orders/http/create-order-route.mjs
+new file mode 100644
+index 0000000..701ceef
+--- /dev/null
++++ b/src/orders/http/create-order-route.mjs
+@@ -0,0 +1,29 @@
++import { createOrder } from "../domain/create-order.mjs";
++
++const bodySchema = {
++  type: "object",
++  required: ["customerId", "lines"],
++  properties: {
++    customerId: { type: "string", minLength: 1 },
++    lines: {
++      type: "array",
++      minItems: 1,
++      items: {
++        type: "object",
++        required: ["sku", "quantity", "unitPrice"],
++        properties: {
++          sku: { type: "string", minLength: 1 },
++          quantity: { type: "integer", minimum: 1 },
++          unitPrice: { type: "integer", minimum: 0 },
++        },
++      },
++    },
++  },
++};
++
++export function registerCreateOrderRoute(app, { store, clock }) {
++  app.post("/orders", { schema: { body: bodySchema } }, async (request, reply) => {
++    const order = await createOrder(request.body, { store, clock });
++    return reply.code(201).send(order);
++  });
++}
+diff --git a/test/orders/create-order-route.test.mjs b/test/orders/create-order-route.test.mjs
+new file mode 100644
+index 0000000..33928f6
+--- /dev/null
++++ b/test/orders/create-order-route.test.mjs
+@@ -0,0 +1,17 @@
++import assert from "node:assert/strict";
++import test from "node:test";
++import Fastify from "fastify";
++import { registerCreateOrderRoute } from "../../src/orders/http/create-order-route.mjs";
++
++const NOW = new Date("2026-03-01T09:30:00Z");
++
++test("POST /orders refuses a quantity below 1 with a 400", async () => {
++  const app = Fastify();
++  registerCreateOrderRoute(app, { store: { nextSequence: async () => 1, save: async () => {} }, clock: { now: () => NOW } });
++  const response = await app.inject({
++    method: "POST",
++    url: "/orders",
++    payload: { customerId: "c-1", lines: [{ sku: "A", quantity: 0, unitPrice: 1500 }] },
++  });
++  assert.equal(response.statusCode, 400);
++});
+diff --git a/test/orders/create-order.test.mjs b/test/orders/create-order.test.mjs
+new file mode 100644
+index 0000000..eacc71a
+--- /dev/null
++++ b/test/orders/create-order.test.mjs
+@@ -0,0 +1,25 @@
++import assert from "node:assert/strict";
++import test from "node:test";
++import { createOrder } from "../../src/orders/domain/create-order.mjs";
++
++const NOW = new Date("2026-03-01T09:30:00Z");
++const fakeStore = (saved) => ({ nextSequence: async () => 42, save: async (order) => saved.push(order) });
++
++test("createOrder numbers, totals and saves the order", async () => {
++  const saved = [];
++  const order = await createOrder(
++    { customerId: "c-1", lines: [{ sku: "A", quantity: 2, unitPrice: 1500 }] },
++    { store: fakeStore(saved), clock: { now: () => NOW } },
++  );
++  assert.equal(order.number, "ORD-20260301-000042");
++  assert.deepEqual([order.subtotal, order.discount, order.tax, order.total], [3000, 0, 600, 3600]);
++  assert.deepEqual(saved, [order]);
++});
++
++test("a bulk order gets the discount before tax", async () => {
++  const order = await createOrder(
++    { customerId: "c-1", lines: [{ sku: "A", quantity: 100, unitPrice: 1000 }] },
++    { store: fakeStore([]), clock: { now: () => NOW } },
++  );
++  assert.deepEqual([order.subtotal, order.discount, order.tax, order.total], [100000, 5000, 19000, 114000]);
++});
