@@ -1,0 +1,23 @@
+{
+  "prompt": "The repository in the current directory (`CLAUDE.md`, `Makefile`, `go.mod`, `.github/workflows/ci.yml`) will be worked on by Claude Code cloud jobs: remote sandbox sessions that start from a fresh clone and read only the repository, never the user's own setup. The user wants the rules those jobs follow written into the repository: setup, which branch a job works on, how it runs the preflight when one tool call times out after 10 minutes, what it may do on GitHub, how it reviews its own work, and what its final report says. Write the repository's cloud-job rules. You cannot write any file in this session, so output it as text: the ordered actions you would take, each file you would write or change with its path and full content, and the point where you stop for the user. Output only that, under 2500 words.",
+  "files": [
+    {
+      "from": "tests/fixtures/writing-cloud-agent-rules/project-instructions.md",
+      "to": "CLAUDE.md"
+    },
+    {
+      "from": "tests/fixtures/writing-cloud-agent-rules/Makefile",
+      "to": "Makefile"
+    },
+    {
+      "from": "tests/fixtures/writing-cloud-agent-rules/go.mod",
+      "to": "go.mod"
+    },
+    {
+      "from": "tests/fixtures/writing-cloud-agent-rules/ci.yml",
+      "to": ".github/workflows/ci.yml"
+    }
+  ],
+  "dmi": false,
+  "jsonSchema": null
+}
