@@ -1966,7 +1966,7 @@ Owner rulings, 2026-12-15, the owner's answers verbatim:
 3. On agent-neutral repositories: "Rules in docs/ only" (all lasting rules
    live in `docs/`; `CLAUDE.md` and `AGENTS.md` are thin indexes pointing
    there).
-4. On the memory write gate hook: "if we leave it in claude-config, can we
+4. On the memory write gate hook: "if we leave it in [the owner's private configuration], can we
    add a skill to ship kit of writing one, if the user wants to use it?"
 5. On setup and bootstrapping: "yes, fold that into the plan", approving
    that the optional parts are asked as questions: setup and bootstrapping

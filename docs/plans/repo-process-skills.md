@@ -13,7 +13,7 @@
 1. On a breach of a written standard: "Only with a wrong result". The bar stays `converging-code-reviews` section 1; a breach of a binding standard blocks only when it lets a wrong result through.
 2. On splitting the plugin: "Keep one plugin".
 3. On agent-neutral repositories: "Rules in docs/ only" (all lasting rules live in `docs/`; `CLAUDE.md` and `AGENTS.md` are thin indexes pointing there).
-4. On the memory write gate hook: "if we leave it in claude-config, can we add a skill to ship kit of writing one, if the user wants to use it?"
+4. On the memory write gate hook: "if we leave it in [the owner's private configuration], can we add a skill to ship kit of writing one, if the user wants to use it?"
 5. On setup and bootstrapping: "yes, fold that into the plan", approving that the optional parts are asked as questions: setup and bootstrapping interview the user, and each optional part runs only on a yes.
 
 ## Rulings on points the owner left open
