@@ -258,7 +258,7 @@ every script through its interpreter (`node ...`, `bash ...`) using
 | `templates/blocks/claude-md-workflow.md` | inside the repo's `CLAUDE.md` | managed block |
 | `templates/blocks/process-pointer.md` | the `working-with-ship-kit` index line inside the repo's `CLAUDE.md` and `AGENTS.md`, when `render.processDocs` is `"skill"` | managed block |
 | `templates/files/ship-kit-process.md` | `.agents/skills/working-with-ship-kit/SKILL.md`, with the link `.claude/skills/working-with-ship-kit` (17.8), when `render.processDocs` is `"skill"` | managed file |
-| `templates/blocks/gitignore-skill.txt` | the `.gitignore` block with `!.claude/skills/` added, when `render.processDocs` is `"skill"` (17.8) | managed block |
+| `templates/blocks/gitignore-skill.txt` | the `.gitignore` block with `!.claude/skills` added, when `render.processDocs` is `"skill"` (17.8) | managed block |
 | `templates/files/ship-kit-rules.md` | `.agents/skills/working-with-ship-kit/rules.md`, when `render.processDocs` is `"skill"` and the file is absent (17.8) | user-owned seed |
 | `templates/files/preflight.mjs` | `.ship-kit/preflight.mjs` | managed file |
 | `templates/files/pre-push` | `.githooks/pre-push` | managed file |
@@ -2188,12 +2188,16 @@ file writes. Its stop tells the user to stage the link by its own path,
 `.claude/skills/<name>/` with "beyond a symbolic link" and records the
 link itself as mode 120000 (checked with git 2.50.0 in a scratch repository,
 2026-12-15). The stop also runs `git check-ignore -q` on
-`.claude/skills/<name>` and `.agents/skills/<name>/SKILL.md`; when either
-is ignored, a link or skill the user never commits reaches no other clone,
-so the stop names the lines that un-ignore it: `!.claude/skills/`, and,
+`.claude/skills/<name>` and `.agents/skills/<name>/SKILL.md`; when one
+skill directory is a link to the other, it runs it instead on that linked
+parent (`.claude/skills` or `.agents/skills`) and on `<name>/SKILL.md`
+under the real one, never on a path through the link (git exits 128 with
+"beyond a symbolic link"). When either is ignored, a link or skill the
+user never commits reaches no other clone,
+so the stop names the lines that un-ignore it: `!.claude/skills`, and,
 when `.claude/` itself is ignored, `!.claude/` followed by `.claude/*`
 above it (git cannot re-include a path whose parent directory is
-excluded). Setup's own `.gitignore` block (19.4) gains `!.claude/skills/`
+excluded). Setup's own `.gitignore` block (19.4) gains `!.claude/skills`
 in `"skill"` mode. Windows: with `core.symlinks` false, git checks a link out
 as a small plain file holding the target text (git-scm.com/docs/git-config,
 `core.symlinks`), so Claude Code finds a file, not a skill, at
@@ -2359,11 +2363,14 @@ Rulings on points the owner left open, one line each with its reason
     commands and runs them only on approval (ruling 9); the stop says to
     stage it as `git add .claude/skills/<name>` with no trailing slash,
     runs `git check-ignore -q` on `.claude/skills/<name>` and
-    `.agents/skills/<name>/SKILL.md` and, when either is ignored, names
-    the un-ignore lines (`!.claude/skills/`, plus `!.claude/` and
+    `.agents/skills/<name>/SKILL.md` (when one skill directory is a link
+    to the other, instead on that linked parent and on `<name>/SKILL.md`
+    under the real one, never on a path through the link, where git exits
+    128 with "beyond a symbolic link") and, when either is ignored, names
+    the un-ignore lines (`!.claude/skills`, plus `!.claude/` and
     `.claude/*` when `.claude/` itself is ignored), and gives one Windows
     line (allow symbolic links and set `core.symlinks` true before
-    cloning). Setup's `.gitignore` block gains `!.claude/skills/` in
+    cloning). Setup's `.gitignore` block gains `!.claude/skills` in
     `"skill"` mode. No copy fallback. Reason: a relative link resolves in
     every clone and worktree; an ignored link is never committed; a copy
     drifts.
@@ -2394,13 +2401,14 @@ Rulings on points the owner left open, one line each with its reason
     `.agents/skills/working-with-ship-kit/SKILL.md` as a managed file
     whose stamp is the YAML comment on line 2 inside the frontmatter (the
     opening `---` handled as a shebang is: whole-file hash with only the
-    stamp's own value replaced), its link, the `rules.md` seed, and an
-    index block in `CLAUDE.md` and `AGENTS.md`; when `AGENTS.md` is a link
-    to `CLAUDE.md` there is no `AGENTS.md` entry in either mode; a switch
-    back removes the `SKILL.md` and the link and leaves `rules.md` and its
-    directory. The template file names stay. Reason: the option is
-    unreleased (no `ship-kit--v*` tag holds it), a `SKILL.md` must open
-    with `---`, and `rules.md` is the repository's.
+    stamp's own value replaced by a fixed placeholder), its link, the
+    `rules.md` seed, and an index block in `CLAUDE.md` and `AGENTS.md`;
+    when `AGENTS.md` is a link to `CLAUDE.md` there is no `AGENTS.md`
+    entry in either mode; a switch back removes the `SKILL.md` and the
+    link and leaves `rules.md` and its directory. The template file names
+    stay. Reason: the option is unreleased (no `ship-kit--v*` tag holds
+    it), a `SKILL.md` must open with `---`, and `rules.md` is the
+    repository's.
 29. The design-review documents bootstrapping writes (spec, research,
     `docs/standards/` with `TESTING.md`, the rulings or decisions file)
     stay in `docs/`. Reason: only process rules move (ruling 17).
