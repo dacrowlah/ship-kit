@@ -54,7 +54,7 @@ import { listSkills } from "./skills.mjs";
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
 
 /** The most claude invocations one drift run may start: one GREEN run and one grading run per skill. */
-export const MAX_RUNS = 24;
+export const MAX_RUNS = 38;
 const RUNS_PER_SKILL = 2;
 /** The bound on one GREEN run. */
 export const GREEN_TIMEOUT_SECONDS = 900;

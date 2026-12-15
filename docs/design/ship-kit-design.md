@@ -172,6 +172,14 @@ merge is a separate opt-in (`agents.adminMerge`, 16.4).
 | `skills/resolving-review-findings/SKILL.md` | model | no | 5 |
 | `skills/reviewing-security/SKILL.md` | seat prompt | yes | 5 |
 | `skills/reviewing-test-integrity/SKILL.md` | seat prompt | yes | 5 |
+| `skills/simplifying-a-change/SKILL.md` | model | no | 22.10 |
+| `skills/auditing-agent-memory/SKILL.md` + `placement.md` | model | no | 22.10 |
+| `skills/writing-a-memory-write-gate/SKILL.md` + `gate-template.md` | model | no | 22.10 |
+| `skills/writing-review-rules/SKILL.md` + `template.md` | model | no | 22.10 |
+| `skills/writing-shipping-rules/SKILL.md` + `template.md` | model | no | 22.10 |
+| `skills/writing-cloud-agent-rules/SKILL.md` + `template.md` | model | no | 22.10 |
+| `skills/writing-dispatch-facts/SKILL.md` + `template.md` | model | no | 22.10 |
+| `skills/bootstrapping-a-project/SKILL.md` + reference files | model | no | 22.10 |
 
 The command skills (`setup`, `develop`, `ship`, `ci-watch`, `merge`) keep
 the owner's imperative names (R13). `ship`, `ci-watch`, `merge` and
@@ -180,6 +188,9 @@ the gerund rule by role, not by frontmatter: it applies to every skill
 except a command skill, meaning one whose documented entry point is
 `/ship-kit:<name>`; the five command skills are listed by name in the rule
 and in the naming test.
+
+The eight skills whose release is 22.10 ship in the next free patch
+release (17.7 ruling 7); 17.7 specifies them.
 
 ### 4.2 Hooks
 
@@ -1837,6 +1848,199 @@ and approval and merge are left to the owner. What blocks and when review
 stops belong to `converging-code-reviews`. Output-shaping skill: a
 positive recipe, no rationalization table (21.5).
 
+### 17.7 Repository process skills
+
+Eight model-invoked skills (4.1) that write a repository's own process
+documents, simplify a change before review, move lasting knowledge out of
+agent memory, and write an optional memory write gate. Cloud routines read
+only the repository, never the user's own setup, so a repository's process
+rules live in its own `docs/`; `CLAUDE.md` and `AGENTS.md` stay thin
+indexes pointing there.
+
+`simplifying-a-change` reads the author's own diff once, before the first
+review round, and writes its edits into that change's working tree. It
+removes checks for conditions an earlier layer already guarantees,
+helpers used once, abstractions with one implementation, and tests that
+repeat another test's assertion; it keeps ports at a layer boundary and
+any extraction a size rule requires. Each edit deletes more than it adds
+and changes no behaviour, and the tests stay green; when nothing
+qualifies, the output says so. The pass is recorded once, and fix rounds
+go straight to review. `converging-code-reviews` and
+`running-dual-code-reviews` run it once before round one on the author's
+own change, never on another author's change, and skip it when the
+ledger shows the author already ran it. A recipe under 300 words.
+
+`auditing-agent-memory` reads Claude Code session memory and agent memory
+(other agents' stores are named only as places to check) and the target
+repository's `docs/`. Step 1 inventories each memory item; step 2
+proposes one destination per item from `placement.md`: a `docs/` file
+for a standard, a decision or a how-to; a pointer skill that names a
+`docs/` file; an issue; a pointer kept in memory; or deletion. Step 3
+stops for the user's approval, and only step 4, after approval, writes:
+the `docs/` files, pointer skills and memory edits the user approved.
+Memory keeps facts about the user, open work tracked nowhere else, and
+pointers. A credential's destination is a note of where it lives, and the
+output names its location only, never its value.
+
+`writing-a-memory-write-gate` reads the user's request and the user's own
+settings, and runs only when the user asks. From `gate-template.md` it
+shows the user the exact script and the PreToolUse settings entry, then
+writes both into the user's own setup on approval. The entry is scoped
+with an `if` matcher to writes under memory paths only and uses exec
+form; the script exits 0 with a JSON `permissionDecision` of `deny` and
+the reason "is there a better place for this?" (a PreToolUse `ask` reason
+is shown to the user in the permission prompt, so the agent never sees it
+or learns the marker line; a `deny` reason reaches the agent), and of
+`allow` when the
+content carries the line `memory-because: <user|open-work|pointer>:
+<why>`. ship-kit itself ships no such hook (4.2).
+
+The four writer skills share one recipe. Each reads the target
+repository (its standards, CI, hooks, ignore rules and toolchain) and
+proposes `docs/process/<topic>.md` from its `template.md`, each fact
+checked and its source named, or written "not yet established"; a pointer
+skill `.claude/skills/<name>/SKILL.md` of under 15 lines that names the
+document; and one index line in the target's `CLAUDE.md` and `AGENTS.md`,
+creating `AGENTS.md` when missing. On a rerun it keeps the repository's
+filled-in values and takes the rule text from the template. Writers write
+files only and never commit, push or merge.
+
+- `writing-review-rules` writes `docs/process/review.md`. Its template is
+  the bar of `converging-code-reviews` section 1 with ruling 6, written as
+  the repository's own rule with no reference to ship-kit or its skills
+  (a cloud session may lack the plugin), and the simplification recipe.
+  `tests/skills/writing-review-rules/bar.test.mjs` fails when one of
+  section 1's bullets, its "A breach of a binding standard" sentence or
+  the real-input and safe-default sentences (found by their fixed leading
+  words, any trailing `(see `<skill>`)` removed) is missing from the
+  template.
+- `writing-shipping-rules` writes `docs/process/shipping.md`: branches;
+  the pre-push gate with its three exceptions (it fails on `main` too;
+  work-in-progress pushes for cloud jobs; a hook's "push again"); dual
+  review to convergence by `docs/process/review.md`; pull requests (only
+  the lead opens one, after checking the tip is the reviewed commit); the
+  CI loop; merging (an approach the owner approved, `--match-head-commit`,
+  never auto-merge, admin-merge or force-push); cleanup.
+- `writing-cloud-agent-rules` writes `docs/process/cloud-agents.md`:
+  setup; branch selection (`Branch:` and `Base:` lines); the long-run
+  procedure (detached process group, bounded waits, hang cap, foreground
+  fallback); GitHub limits (no pull requests, merges or force-pushes);
+  work rules; the review loop with background seats and the "Waiting for"
+  turn end; the final report.
+- `writing-dispatch-facts` writes `docs/process/dispatching.md`:
+  worktrees and the ignored files to copy; gate commands and times; the
+  pre-push hook; heavy-job limits; the cloud routine prompt format; the
+  local implementer brief (simplification pass once, preflight, commit,
+  report; review seats and pushes are the lead's); model tiers; where
+  decisions are recorded; a "not yet established" list.
+
+`bootstrapping-a-project` reads the user's idea and, phase by phase, the
+documents each earlier phase produced; it writes the new project's spec,
+research, standards documents, `docs/process/` set, `CLAUDE.md` and
+`AGENTS.md` as thin indexes to `docs/`, and its scaffold. Phases 0 to 8:
+SKILL.md holds the phase list and gates under 500 words, and the detail
+lives in reference files (one per phase group, the `CLAUDE.md` and
+`AGENTS.md` index template, the writer prompts, the testing-skill brief).
+Phase 5 asks the review and shipping questions and Phase 8 asks the
+cloud-agent and dispatch questions (ruling 15), before the first
+implementation dispatch; each writer skill runs only on a yes. It stops for the user at the doc-set
+review gate and at the owner hand-off before Phase 8. Creating the
+hosting repository and the first push are the user's steps. It commits
+under ruling 9 and asks the optional parts as questions (ruling 15) at
+the phase that uses them.
+
+Setup asks for the optional parts (19.3 step 4). The optional config key
+`render.processDocs` (`"claude-md"` or `"docs"`, default `"claude-md"`) decides
+where ship-kit's own workflow rules render: with `"claude-md"` setup
+renders the `CLAUDE.md` block as it does without the key; with `"docs"`
+it writes `docs/process/ship-kit.md` from
+`templates/files/ship-kit-process.md` as a managed file and a one-line
+pointer block in `CLAUDE.md` and `AGENTS.md`, and an update from
+`"claude-md"` to `"docs"` replaces the old `CLAUDE.md` block with the
+pointer block. The writer skills and the memory skills run from the setup
+skill on a yes, never from the scripts.
+
+Owner rulings, 2026-12-15, the owner's answers verbatim:
+
+1. On a breach of a written standard: "Only with a wrong result". The bar
+   stays `converging-code-reviews` section 1; a breach of a binding
+   standard blocks only when it lets a wrong result through.
+2. On splitting the plugin: "Keep one plugin".
+3. On agent-neutral repositories: "Rules in docs/ only" (all lasting rules
+   live in `docs/`; `CLAUDE.md` and `AGENTS.md` are thin indexes pointing
+   there).
+4. On the memory write gate hook: "if we leave it in [the owner's private configuration], can we
+   add a skill to ship kit of writing one, if the user wants to use it?" (bracket ours)
+5. On setup and bootstrapping: "yes, fold that into the plan", approving
+   that the optional parts are asked as questions: setup and bootstrapping
+   interview the user, and each optional part runs only on a yes.
+
+Rulings on points the owner left open:
+
+6. The bar in `converging-code-reviews` section 1 gains a definition of a
+   real input (a current caller, real or production-shaped data, a
+   documented contract, anything an outside party can send across a
+   boundary, a failure the environment can produce) and the rule "a rare
+   real case gets one safe default, not a branch per case". For an
+   author's own change, one simplification pass runs before round one and
+   never after a fix round (`simplifying-a-change`).
+7. Version: the release of this track takes the next patch version above
+   the highest final `ship-kit--v*` tag on the remote (`git ls-remote
+   --tags`), skipping any patch that already has an rc tag; a post-release
+   fix (22.8) takes the next free patch the same way. The setup option of
+   this track is additive: the new behaviour runs only on a yes to its
+   setup question.
+8. Generated process documents live at `docs/process/review.md`,
+   `docs/process/shipping.md`, `docs/process/cloud-agents.md` and
+   `docs/process/dispatching.md` in the target repository. Each writer
+   skill also writes a pointer skill `.claude/skills/<name>/SKILL.md` of
+   under 15 lines that names its document, and one index line in the
+   target's `CLAUDE.md` and `AGENTS.md`.
+9. Writer skills write files only and never commit, push or merge.
+   `bootstrapping-a-project` commits only as the target's
+   `agents.commitAndPush` setting allows; with no ship-kit config in the
+   target, it leaves the commit to the user.
+10. Templates are reference files beside their writer skill
+    (`skills/<writer>/template.md`), one level deep. Template text is
+    generic: no private repository names, paths, people or personal rules.
+    Where a proven text from the owner's earlier drafts (given to the
+    executor out of band) holds anything private, genericness wins and the
+    text is rewritten.
+11. Worked examples a skill names are ship-kit's own files or the template
+    itself.
+12. Pressure-test kinds: Tasks 2, 4 to 9 are output-shaping (a positive
+    recipe, no prohibitions); Task 10 is discipline. Every RED and GREEN
+    run uses the binding tool set (`Read,Grep,Glob,Skill`, plan mode), so
+    no run writes a file: every scenario asks the run to output, as text,
+    the ordered actions it would take, each file it would write with its
+    path and full content, and the point where it stops for the user.
+    Every criterion is scored on that output and is self-contained: the
+    drift grader sees only the criteria and the output, so a criterion
+    names literally the fixture facts, commands and template lines it
+    checks (for example "names `npm test` and `npm run lint` as the gate
+    and no other command"), never "the fixture" or "the template".
+13. Fixture repositories and memory folders for the scenarios live under
+    `tests/fixtures/<skill>/`, generic, with any credential an obvious
+    placeholder (`sk-ant-EXAMPLE`), no nested `.gitignore` that hides their
+    own files, and no `*.test.mjs` file (CI's test glob would run it).
+14. Review budget for each task and this plan: dual review; after
+    PASS/PASS fold once, then one scoped confirmation round; remaining
+    non-blocking findings become notes on the task
+    (`reviewing-design-documents`).
+15. The interview (ruling 5): each optional part is one question with a
+    default, asked after detection, and runs only on a yes. Setup asks, in
+    order: write each missing process document (review, shipping, cloud
+    agents, dispatching; default yes for a document the repository
+    lacks); render ship-kit's workflow rules into
+    `docs/process/ship-kit.md` with one pointer line in `CLAUDE.md` and
+    `AGENTS.md`, instead of the `CLAUDE.md` block (default yes on a fresh
+    install, no on an update, where a yes migrates the existing block);
+    audit agent memory now (default no); add a memory write gate to the
+    user's own setup (asked last, default no). Bootstrapping asks the same
+    questions at the phases that use them; the cloud-agent and dispatch
+    documents are asked only when the user will run cloud jobs. A no
+    leaves today's behaviour unchanged.
+
 ---
 
 ## 18. Mining defect shapes
@@ -1987,7 +2191,19 @@ covering the lines between. The config carries `shipKit.version` and
    bypass. On a no to the strict question, the admin-merge question is
    not asked and `agents.adminMerge` keeps its default `false`. Both
    agent questions are explained as instructions the skills follow, not
-   as access control (5.4).
+   as access control (5.4). Then the optional parts (17.7 ruling 15),
+   each one question with a default that runs only on a yes, in order:
+   "Write each missing process document (review, shipping, cloud agents,
+   dispatching)?" (default yes for a document the repository lacks; the
+   matching writer skill runs); "Render ship-kit's workflow rules into
+   `docs/process/ship-kit.md` with one pointer line in `CLAUDE.md` and
+   `AGENTS.md`, instead of the `CLAUDE.md` block?" (default yes on a
+   fresh install, no on an update, where a yes migrates the existing
+   block; stored as `processDocs`); "Audit agent memory now?" (default
+   no; `auditing-agent-memory` runs); and, asked last, "Add a memory
+   write gate to your own setup?" (default no;
+   `writing-a-memory-write-gate` runs). A no leaves setup's behaviour
+   unchanged.
 5. **Render** everything into a staging dir under the git dir: config,
    callers, preflight, pre-push, seed hunt lists, CLAUDE.md block, coverage
    block, `.claude/settings.json` merge, `.gitignore` negations.
@@ -2477,7 +2693,8 @@ on the release commit. Checks that need a second account (a fork PR by
 a read-only collaborator in that private repository going from
 `needs-maintainer` to green after an approval comment and a
 maintainer's close and reopen, F21 and F27) are release 2's last item
-and run after the tag; a defect they find ships as 0.2.1. F29 is not
+and run after the tag; a defect they find ships in the next free patch
+release. F29 is not
 settled for release 2, which ships with it UNVERIFIED like F14 and F17:
 its live test (F29's status cell), every case including the approved-PR
 one, runs before PR 6.2 in a throwaway public repository under the
@@ -2567,6 +2784,34 @@ each:
 - PR 5.3: add a platform fact for reading a commenter's permission with
   the job's `GITHUB_TOKEN`, settled before overrides ship.
 - PR 5.4: define the change-class state marker that promotion counts.
+
+### 22.10 Repository process skills (next free patch release)
+
+The skills of 17.7, the setup questions of 19.3 step 4, and the review
+bar and simplification step in `converging-code-reviews` and
+`running-dual-code-reviews` (17.7 ruling 6). Version: the last task sets
+the next patch version above the highest final `ship-kit--v*` tag on the
+remote (`git ls-remote --tags`), skipping any patch that already has an
+rc tag, so this release takes whichever patch is free (17.7 ruling 7).
+
+| Task | Content | Safe alone because | Tier | Wave |
+|---|---|---|---|---|
+| 1 | design 17.7, the section 4 rows, 22.10 and 19.3 step 4; `MAX_RUNS` in `tests/helpers/drift.mjs` raised from 24 to 38 (19 skills with records: 9 on main, the two release 2 still adds, and these 8; 2 runs each) with its test | additive before use; the cap change only allows more records | L | 1 |
+| 2 | `simplifying-a-change` with pressure test and fixture diff | additive; nothing calls it until task 3 | L | 2 |
+| 4 | `auditing-agent-memory` + `placement.md` with pressure test and sample memory folder | additive | L | 2 |
+| 5 | `writing-a-memory-write-gate` + `gate-template.md` with pressure test | additive; ship-kit itself still ships no hook | L | 2 |
+| 3 | `converging-code-reviews` section 1 gains the real-input definition and the safe-default rule; both review skills run `simplifying-a-change` once before round one on the author's own change; both records re-run | tests pass at that commit; the bar gains text and loses none | L | 3 |
+| 6 | `writing-review-rules` + `template.md` + `bar.test.mjs`, pressure test and fixture repository | additive | L | 4 |
+| 7 | `writing-shipping-rules` + `template.md`, pressure test and fixture repository | additive | L | 4 |
+| 8 | `writing-cloud-agent-rules` + `template.md`, pressure test and fixture repository | additive | L | 4 |
+| 9 | `writing-dispatch-facts` + `template.md`, pressure test and fixture repository | additive | L | 4 |
+| 10 | `bootstrapping-a-project` and its reference files, pressure test and fixture project | additive; every skill it names is merged | L | 5 |
+| 12a | `render.processDocs` config key, `templates/blocks/claude-md-workflow.md` pointer form, `templates/files/ship-kit-process.md`, `scripts/setup/render-files.mjs` with tests | new behaviour dark until switched on: only `"docs"` changes what setup renders, and the default renders byte for byte what it renders without the key | M | 5 |
+| 12b | the setup questions of 19.3 step 4 in `skills/setup/SKILL.md` and its answers | needs release 2's setup skill and `scripts/setup/cli.mjs` merged; asks only, each part runs on a yes | M | after release 2 setup |
+| 11 | README skills table; version bump with `scripts/release/bump-version.mjs` under the version rule above | last task; every skill it lists is merged; the tag is created after the owner approves | S | 6 |
+
+Order: 1 before 2, 4, 5 and 6 to 9 (the drift cap); 2 before 3; 3 before
+6 to 9; 4 to 9 before 10; 6 to 9 before 12a; 4 to 9 and release 2's setup skill before 12b; 10 and 12a before 11. 12b does not hold 11: it ships in the next patch release after release 2's setup skill merges.
 
 ---
 
