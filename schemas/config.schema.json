@@ -188,6 +188,14 @@
         "changeClassCheck": {
           "type": "boolean",
           "default": false
+        },
+        "processDocs": {
+          "type": "string",
+          "enum": [
+            "claude-md",
+            "docs"
+          ],
+          "default": "claude-md"
         }
       },
       "default": {}

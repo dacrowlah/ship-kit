@@ -255,6 +255,8 @@ every script through its interpreter (`node ...`, `bash ...`) using
 | `templates/blocks/gate-step.sh` | the `run:` body of every rendered gate (6.5, 12.2) | fragment, not written alone |
 | `templates/blocks/coverage-jobs.yml` | inside the repo's test workflow | managed block |
 | `templates/blocks/claude-md-workflow.md` | inside the repo's `CLAUDE.md` | managed block |
+| `templates/blocks/process-pointer.md` | inside the repo's `CLAUDE.md` and `AGENTS.md`, when `render.processDocs` is `"docs"` | managed block |
+| `templates/files/ship-kit-process.md` | `docs/process/ship-kit.md`, when `render.processDocs` is `"docs"` | managed file |
 | `templates/files/preflight.mjs` | `.ship-kit/preflight.mjs` | managed file |
 | `templates/files/pre-push` | `.githooks/pre-push` | managed file |
 | `templates/files/config.json` | `.ship-kit/config.json` | user-owned, stamped |
@@ -1957,7 +1959,9 @@ it writes `docs/process/ship-kit.md` from
 `templates/files/ship-kit-process.md` as a managed file and a one-line
 pointer block in `CLAUDE.md` and `AGENTS.md`, and an update from
 `"claude-md"` to `"docs"` replaces the old `CLAUDE.md` block with the
-pointer block. The writer skills and the memory skills run from the setup
+pointer block; the switch back replaces the pointer with the full block,
+removes the `AGENTS.md` pointer block and deletes `docs/process/ship-kit.md`
+when its stamp is ours. The writer skills and the memory skills run from the setup
 skill on a yes, never from the scripts.
 
 Owner rulings, 2026-12-15, the owner's answers verbatim:
@@ -2206,7 +2210,15 @@ covering the lines between. The config carries `shipKit.version` and
    unchanged.
 5. **Render** everything into a staging dir under the git dir: config,
    callers, preflight, pre-push, seed hunt lists, CLAUDE.md block, coverage
-   block, `.claude/settings.json` merge, `.gitignore` negations.
+   block, `.claude/settings.json` merge, `.gitignore` negations. With
+   `render.processDocs` `"docs"`, the CLAUDE.md block is replaced by the
+   pointer block (`templates/blocks/process-pointer.md`) in `CLAUDE.md` and
+   `AGENTS.md`, and the rules render to `docs/process/ship-kit.md` from
+   `templates/files/ship-kit-process.md`. Rendering with `"claude-md"` over a
+   repository that holds those files removes the `AGENTS.md` pointer block
+   and the process file when its stamp is ours. The process file comes back
+   as an output entry with `removed: true` and `content: null`; the caller
+   deletes that file and never writes it.
 6. **Show a diff** of every file against the working tree; write only on
    approval.
 7. **Validate**: config against the schema; the rendered YAML with
@@ -2806,7 +2818,7 @@ rc tag, so this release takes whichever patch is free (17.7 ruling 7).
 | 8 | `writing-cloud-agent-rules` + `template.md`, pressure test and fixture repository | additive | L | 4 |
 | 9 | `writing-dispatch-facts` + `template.md`, pressure test and fixture repository | additive | L | 4 |
 | 10 | `bootstrapping-a-project` and its reference files, pressure test and fixture project | additive; every skill it names is merged | L | 5 |
-| 12a | `render.processDocs` config key, `templates/blocks/claude-md-workflow.md` pointer form, `templates/files/ship-kit-process.md`, `scripts/setup/render-files.mjs` with tests | new behaviour dark until switched on: only `"docs"` changes what setup renders, and the default renders byte for byte what it renders without the key | M | 5 |
+| 12a | `render.processDocs` config key, `templates/blocks/process-pointer.md`, `templates/files/ship-kit-process.md`, `scripts/setup/render-files.mjs` with tests | new behaviour dark until switched on: only `"docs"` changes what setup renders, and the default renders byte for byte what it renders without the key | M | 5 |
 | 12b | the setup questions of 19.3 step 4 in `skills/setup/SKILL.md` and its answers | needs release 2's setup skill and `scripts/setup/cli.mjs` merged; asks only, each part runs on a yes | M | after release 2 setup |
 | 11 | README skills table; version bump with `scripts/release/bump-version.mjs` under the version rule above | last task; every skill it lists is merged; the tag is created after the owner approves | S | 6 |
 

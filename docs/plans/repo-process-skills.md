@@ -48,7 +48,7 @@ Every skill task also ships `tests/skills/<skill>/run.json` (`dmi: false`, `json
 | `skills/writing-dispatch-facts/{SKILL.md,template.md}`, its records, `tests/fixtures/writing-dispatch-facts/` | 9 |
 | `skills/bootstrapping-a-project/` (SKILL.md and reference files), its records, `tests/fixtures/bootstrapping-a-project/` | 10 |
 | `README.md`, `.claude-plugin/plugin.json`, `skills/hunting-defect-shapes/SKILL.md` and `skills/reviewing-for-correctness/SKILL.md` (marker version only, changed by the bump script) | 11 |
-| `templates/blocks/claude-md-workflow.md` (pointer form), `templates/files/ship-kit-process.md` (the rules as a `docs/` file), `scripts/setup/render-files.mjs` and `scripts/setup/render-files.test.mjs`, `schemas/config.schema.json` (one optional key) | 12a |
+| `templates/blocks/process-pointer.md` (the pointer block), `templates/files/ship-kit-process.md` (the rules as a `docs/` file), `scripts/setup/render-files.mjs` and `scripts/setup/render-files.test.mjs`, `schemas/config.schema.json` (one optional key) | 12a |
 | `skills/setup/SKILL.md` and its answers fixture (questions only) | 12b |
 
 ## Waves and dependency order
@@ -206,9 +206,9 @@ Ported from the owner's private bootstrap skill (given out of band), made generi
 
 ### Task 12a: The `render.processDocs` option
 
-**Files:** `templates/blocks/claude-md-workflow.md`, `templates/files/ship-kit-process.md`, `scripts/setup/render-files.mjs`, `scripts/setup/render-files.test.mjs`, `schemas/config.schema.json`.
+**Files:** `templates/blocks/process-pointer.md`, `templates/files/ship-kit-process.md`, `scripts/setup/render-files.mjs`, `scripts/setup/render-files.test.mjs`, `schemas/config.schema.json`.
 
-- [ ] Add `render.processDocs` (`"claude-md"` or `"docs"`, default `"claude-md"`) to the schema under `render`, the object 5.1 reserves for keys only setup reads. With `"docs"`, rendering writes `docs/process/ship-kit.md` from `templates/files/ship-kit-process.md` as a managed file and a one-line pointer block in `CLAUDE.md` and `AGENTS.md`; with `"claude-md"` it renders exactly what it renders today. An update from `"claude-md"` to `"docs"` replaces the old `CLAUDE.md` block with the pointer block.
+- [ ] Add `render.processDocs` (`"claude-md"` or `"docs"`, default `"claude-md"`) to the schema under `render`, the object 5.1 reserves for keys only setup reads. With `"docs"`, rendering writes `docs/process/ship-kit.md` from `templates/files/ship-kit-process.md` as a managed file and a one-line pointer block in `CLAUDE.md` and `AGENTS.md`; with `"claude-md"` it renders exactly what it renders today. An update from `"claude-md"` to `"docs"` replaces the old `CLAUDE.md` block with the pointer block. The switch back replaces the pointer with the full block, removes the `AGENTS.md` pointer block, and returns `docs/process/ship-kit.md` as an output entry with `removed: true` and `content: null` when its stamp is ours; the caller deletes that file.
 - [ ] Design 4.5 and 19.3 step 5 list the new template and the `AGENTS.md` pointer block.
 
 **Failing test first:** in `render-files.test.mjs`, a fresh install with `render.processDocs: "docs"` expects the managed file and both pointer blocks; red until rendering changes. A second test pins that the default renders byte for byte unchanged.
