@@ -1,60 +1,64 @@
 ---
 name: writing-dispatch-facts
-description: Use when a lead session dispatches local agents or cloud jobs in a repository that has no written dispatch facts, when asked to write, update or regenerate a repository's dispatch facts or docs/process/dispatching.md, or when where worktrees go, which gates run and how long they take, what may run at once, how a job or a brief is written, which model tier does what and where decisions go live only in an agent's own setup, a CLAUDE.md or a skill body.
+description: Use when a lead session dispatches local agents or cloud jobs in a repository that has no written dispatch facts, when asked to write, update or regenerate a repository's dispatch facts or its dispatching-agent-work skill, or when where worktrees go, which gates run and how long they take, what may run at once, how a job or a brief is written, which model tier does what and where decisions go live only in an agent's own setup, a CLAUDE.md or a skill body.
 ---
 
 # Writing dispatch facts
 
-The result is `docs/process/dispatching.md` plus thin pointers to it. Rule text comes from `template.md` beside this skill; the repository supplies the facts, each with the file that states it.
+**REQUIRED SUB-SKILL:** Use ship-kit:writing-repository-skills for the layout, the occupied-path check, the link, the ignore check, the staging and Windows lines.
+
+The result is the repository skill `dispatching-agent-work` in `.agents/skills/dispatching-agent-work/`, with its link and index lines. `SKILL.md` comes from `skill-template.md` beside this skill and `reference.md` from `template.md`; the repository supplies facts and its own rules.
 
 ## 1. Read the repository
 
-Read `docs/` (every `docs/process/` file included), `CONTRIBUTING.md`, `CLAUDE.md`, `AGENTS.md`, `.claude/skills/`, CI workflows, hook files (`.githooks/`, `.husky/`), package manifests or Makefile, and ignore rules.
+Read `docs/`, `CONTRIBUTING.md`, `CLAUDE.md`, `AGENTS.md`, `.agents/skills/`, `.claude/skills/`, CI workflows, hook files (`.githooks/`, `.husky/`), package manifests or Makefile, and ignore rules.
 
 Record:
 
-- each row of the facts table in `template.md`, with the file that states it. A check is a command a hook, a CI workflow or a documented rule runs, quoted as written; a script a manifest only defines is not a check. A time, a limit, a model tier or an environment is a fact only where a file states it. A row no file states is "not yet established" and goes on the "Not yet established" list. A value the rule text or `docs/process/shipping.md` contradicts, such as a review-seat tier below the top tier, stays out of the table and is a question at the stop.
-- every dispatch rule (worktrees, gates, what runs at once, prompts, briefs, pushes, model tiers, decisions) that is not `template.md`'s own text, with its file and line, and whether the rule text contradicts it. A rule found in another writer's `docs/process/` file is recorded as "in `docs/process/<file>`" and never carried; if it belongs in this document instead, it is a question at the stop.
+- each row of the facts table in `skill-template.md`, with its source file. A check is a command a hook, a CI workflow or a documented rule runs, quoted as written, and that file is its source; a script a manifest only defines is not a check and is named in no proposed file (a question at the stop may name it). A time, a limit, a model tier or an environment is a fact only where a file states it. A row no file states is "not yet established" and goes on the "Not yet established" list in `SKILL.md`, one line of under 12 words. A value the rule text or the `shipping-a-branch` skill contradicts, such as a review-seat tier below the top tier, stays out of the table and is a question at the stop. A rerun starts from the facts in an existing `dispatching-agent-work/SKILL.md` marked `ship-kit: writing-dispatch-facts`.
+- every dispatch rule (worktrees, gates, what runs at once, prompts, briefs, pushes, model tiers, decisions) that is not `template.md`'s own text, with its file and line, from `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, `docs/` and an existing `rules.md` of this skill, and whether the rule text contradicts it.
+- each skill another ship-kit writer marked (such as `running-a-cloud-job`) is a source to read; a rule it holds is recorded as "in skill `<name>`" and never carried. A skill with no ship-kit marker is the repository's own and is not opened for facts or rules. When its name or description covers dispatching, the stop lists only the line `also covers this topic: <path>`, word for word: its rules are not quoted, and no copy, move, retirement or fact is proposed from it, whatever the user answers.
 
 ## 2. Propose the files, in this order
 
-1. `docs/process/dispatching.md`: `template.md` word for word, with the facts table filled, each value's source in its row, and the "Not yet established" list holding one line per open row. "Repository rules" carries each rule step 1 found that the rule text does not contradict, in its own words with its source. A value step 4 moves from its old site gets the source "moved from `<file>`". On a rerun, keep the existing values and the repository rules the rule text does not contradict; a value its cited file now states differently takes the file's value; each contradicted one, and each value its cited file no longer states, is a question at the stop. Take all rule text from `template.md`.
-2. `.claude/skills/dispatching-agent-work/SKILL.md`, this content; when that path already exists, report it and show its current content instead:
+1. `.agents/skills/dispatching-agent-work/SKILL.md`: `skill-template.md` with the facts table filled, each value's source in its row, and the "Not yet established" list holding one line per open row. A value step 6 removes from its old site gets the source "moved from `<file>`". On a rerun keep the existing values and sources, moved ones included; a value cited to a file that now states it differently takes the file's value, and one that file no longer states is a question. Take every other line from the template. The body stays under 500 words: a source cell holds file names only.
+2. `.agents/skills/dispatching-agent-work/reference.md`: `template.md` word for word, whatever the existing file says.
+3. `.agents/skills/dispatching-agent-work/rules.md`: when absent, a title and a table of `Rule | Source` holding each repository rule step 1 found that the facts do not hold and the rule text does not contradict, in its own words with its file and line, a rule moved out of another file included ("moved from `<file>`"). When it exists, show its path as "unchanged" and edit nothing in it.
+4. The link, only when `.claude/skills/dispatching-agent-work` is absent: one fenced block of these three lines, the first being the action (a heading or label naming it does not replace that line), then the sub-skill's two commands:
 
-   ```markdown
-   ---
-   name: dispatching-agent-work
-   description: Use before dispatching a local agent or a cloud job in this repository, making a worktree for one, writing its brief or prompt, or choosing its model tier.
-   ---
-
-   # Dispatching agent work
-
-   The dispatch facts are in `docs/process/dispatching.md`: read it before every dispatch.
+   ```
+   link .claude/skills/dispatching-agent-work -> ../../.agents/skills/dispatching-agent-work
+   mkdir -p .claude/skills
+   ln -s ../../.agents/skills/dispatching-agent-work .claude/skills/dispatching-agent-work
    ```
 
-3. One line in `CLAUDE.md` and the same line in `AGENTS.md`, creating `AGENTS.md` with only a title and that line when it is missing; when `AGENTS.md` is a link to `CLAUDE.md`, the line goes in once:
+   A link there with exactly that target (or the two skill directories being one) is shown as "unchanged", with no commands.
+5. The index line, in `CLAUDE.md` and in `AGENTS.md` (created with a title and the line when missing; once when one links to the other); it replaces the line already starting "- `dispatching-agent-work`:":
 
    ```markdown
-   - Dispatch facts (worktrees, gates and times, the pre-push hook, heavy jobs, cloud prompts, implementer briefs, model tiers, decisions): `docs/process/dispatching.md`
+   - `dispatching-agent-work`: use when dispatching a local agent or a cloud job, making a worktree for one, writing its brief or prompt, or choosing its model tier (`.agents/skills/dispatching-agent-work/SKILL.md`)
    ```
 
-4. For each dispatch fact or rule the document now carries that step 1 found in `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or a `docs/` file outside `docs/process/`: the edit that removes it there. A contradicted rule the document does not carry stays where it is and is a question at the stop. A line that only points to another `docs/process/` file stays, such as the index line another writer skill added, and the output says so. A line another `docs/process/` file names as its source stays, and the output says so. Every `docs/process/` file, hooks, CI, build files and skills stay as they are.
+6. For each rule now carried by the skill (a fact, `reference.md`'s text or a row `rules.md` already holds, or this run creates) that step 1 found in `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or a `docs/` file: the edit that removes it there. A rule leaves a file only once it is in `rules.md`, a fact or `reference.md`: a contradicted rule, a rule an existing `rules.md` lacks and a rule another skill holds (such as "Cloud jobs follow the `running-a-cloud-job` skill") stay where they are. Index lines other writers own stay. Skills, hooks, CI and build files stay as they are.
 
 ## 3. Stop for the user
 
-Show each file and edit with its path and full content. List as questions each "not yet established" fact, each rule found that the document does not carry (with the template line it contradicts), and each missing `docs/process/review.md`, `docs/process/shipping.md` or `docs/process/cloud-agents.md`. For each rule carried from a file this skill does not edit, such as a skill, list "also in `<file>`; replace it with a pointer by hand". Stop for approval; then write the files. In the ordered actions the stop comes first and every write is numbered after it. Committing, pushing and opening a pull request stay with the user.
+Show each file and edit with its path and full content, and every write after this stop. List as questions: each "not yet established" fact; each rule found that `rules.md` does not hold, and each rule in `rules.md` that the template now contradicts (for both, the user edits `rules.md` and this run writes nothing in it, whatever the answer); each value its cited file no longer states; a missing `shipping-a-branch`, `reviewing-changes` or `running-a-cloud-job` skill. For each rule carried from a file this skill does not edit, list "also in `<file>`; replace it with a pointer by hand". Add the sub-skill's stop lines: the ignore check, the staging command and the Windows line. The ignore check only reads; any `.gitignore` line it calls for is a write, listed after the stop. Stop for approval; then write the files and run the link commands. Committing, pushing and opening a pull request stay with the user.
 
 ## Output shape
 
 ```
 Facts read: <fact>: <value> (<source file>) | <fact>: not yet established
-Dispatch rules found: <rule> (<file>:<line>) -> fact | repository rule | in `docs/process/<file>` | not carried: contradicts "<template line>"
+Dispatch rules found: <rule> (<file>:<line>) -> fact | rules.md | in skill `<name>` | not carried: <why>
 Stop: <what the user approves, and the open questions>
 After approval:
-  1. write docs/process/dispatching.md
+  1. write .agents/skills/dispatching-agent-work/SKILL.md
      <full content>
-  2. write .claude/skills/dispatching-agent-work/SKILL.md (or: exists, current content)
-  3. add to CLAUDE.md: <line>
-  4. add to AGENTS.md (or create it): <full content or line>
-  5. remove from <file>: <rule>
+  2. write .agents/skills/dispatching-agent-work/reference.md
+     <full content>
+  3. write .agents/skills/dispatching-agent-work/rules.md (or: unchanged)
+  4. link .claude/skills/dispatching-agent-work -> ../../.agents/skills/dispatching-agent-work (the commands, or: unchanged)
+  5. the index line in CLAUDE.md and AGENTS.md
+  6. remove from <file>: <rule>
+  7. add to .gitignore: <un-ignore lines> (only when the ignore check found a path ignored)
 ```
