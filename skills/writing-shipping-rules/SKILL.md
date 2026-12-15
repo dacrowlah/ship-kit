@@ -13,8 +13,8 @@ Read `docs/`, `CONTRIBUTING.md`, `CLAUDE.md`, `AGENTS.md`, `.claude/skills/`, CI
 
 Record:
 
-- each row of the facts table in `template.md`, with its source file. A check is a command a hook, a CI workflow or the instructions run, quoted as written; an installed tool nothing runs is not one. The merge method flag (`--squash`, `--rebase`, `--merge`) comes from a file naming the method. A fact no file states is "not yet established".
-- every shipping rule (branches, pushes, pull requests, merging) that is not `template.md`'s own text, an existing `docs/process/shipping.md` included, with its file and line.
+- each row of the facts table in `template.md`, with its source file. A check is a command a hook, a CI workflow or a documented rule runs, quoted as written, and that file is its source; a script a manifest only defines is not a check, nor is an installed tool nothing runs. The merge method flag (`--squash`, `--rebase`, `--merge`) comes from a file naming the method. A fact no file states is "not yet established".
+- every shipping rule (branches, pushes, pull requests, merging) that is not `template.md`'s own text, with its file and line. Every `docs/process/*.md` file is a source to read, an existing `docs/process/shipping.md` included.
 
 ## 2. Propose the files, in this order
 
@@ -38,7 +38,7 @@ Record:
    - Shipping rules (branches, pre-push gate, review, pull requests, CI, merging): `docs/process/shipping.md`
    ```
 
-4. For each rule now carried in the document that step 1 found in `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or `docs/`: the edit that removes it there. Hooks, CI, build files and skills stay as they are.
+4. For each rule now carried in the document that step 1 found in `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or a `docs/` file outside `docs/process/`: the edit that removes it there. Every `docs/process/` file, hooks, CI, build files and skills stay as they are.
 
 ## 3. Stop for the user
 

@@ -8,7 +8,7 @@ How a branch becomes merged code in this repository. Every person, agent and clo
 |---|---|---|
 | Main branch | `<branch>` | `<file that names it>` |
 | Where worktrees live, and the command that makes one | not yet established | - |
-| Full preflight: the checks a push needs | `<command>` | `<file that runs or defines it>` |
+| Full preflight: the checks a push needs | `<command>` | `<the hook, CI workflow or documented rule that runs it>` |
 | Pre-push hook | `<path>`, turned on with `<command>` | `<file>` |
 | Checks beyond the preflight (browser, device, manual) | not yet established | - |
 | How CI reports checks and review findings | `<workflow file>`: `<what it runs, on which events>`; `<CI reviewer a file names, or not yet established>` | `<file>` |
@@ -16,7 +16,7 @@ How a branch becomes merged code in this repository. Every person, agent and clo
 | Owner (approves approaches) | not yet established | - |
 | Merge limits the owner set | not yet established | - |
 
-A value written "not yet established" is open: ask the user before relying on it.
+A check is a command that a hook, a CI workflow or a documented rule runs; a script a manifest only defines is not a check. A value written "not yet established" is open: ask the user before relying on it.
 
 ## Repository rules
 
@@ -53,7 +53,7 @@ Every push runs the hook: never `--no-verify`. When CI fails on something the pr
 Reviews follow `docs/process/review.md`: what blocks, what is a follow-up, and the simplification pass.
 
 1. **Simplify once.** Before round one, the author runs the simplification pass of `docs/process/review.md` once; fix rounds go straight to the next round.
-2. **Preflight first.** Each round reviews a committed tree that passes the gate.
+2. **Preflight first.** Each round reviews a committed tree that passes the full preflight (see the facts).
 3. **Two reviewers, fresh each round,** on the top model tier: a general one given the whole branch diff, the task and the rules; an adversarial one given the diff and the rules only, never earlier findings, each finding with its reproduction. A cloud job runs its own reviewers; a dispatched local agent commits and reports, and the lead runs the rounds. Each reviewer reads the author's worktree without changing it, runs checks in its own copy, grades findings by `docs/process/review.md` and ends with a verdict line.
 4. **Weigh, then fix.** Check each finding against its source. One that is wrong, strips approved behaviour, widens scope or adds a rule nobody asked for is recorded in the ledger with the reason and left unapplied. Fix every sound blocking finding.
 5. **Converged** means both reviewers returned a full report and neither has a sound blocking finding. A reviewer that errors is rerun once; if it fails again, stop and report.
