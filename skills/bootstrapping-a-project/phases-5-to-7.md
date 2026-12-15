@@ -52,8 +52,11 @@ says; approve, then continue.
 2. **Dual review.** Dispatch two reviewers at once, a general one and an
    adversarial one, with the review prompt in `writer-prompts.md`, over the
    whole set: the spec, `docs/standards/`, `docs/process/`, `CLAUDE.md`,
-   `AGENTS.md` and `.claude/skills/`. Follow `reviewing-design-documents`
-   for the budget. Add a ruling for every finding that needs a decision.
+   `AGENTS.md` and `.claude/skills/`. Run the budget of
+   `reviewing-design-documents`: dual rounds until PASS/PASS, one fold by the
+   one fixer, one scoped confirmation round on the folded text; remaining
+   non-blocking findings become notes in the rulings file. Add a ruling for
+   every finding that needs a decision.
 3. **One fixer** gets the rulings file and both reviews; one fixer keeps the
    set consistent. It ends with mechanical checks: non-ASCII grep, every
    link resolves, a grep for every renamed identifier, no rule text in
@@ -62,8 +65,8 @@ says; approve, then continue.
    fixed in the project's copy (a rerun would restore it): record it in the
    rulings file and report it against the writer skill. The fixer changes
    only filled-in values in `docs/process/`.
-5. One fold, then stop. A defect class that repeats means redesigning the
-   rule, not patching sites.
+5. A defect class that repeats means redesigning the rule, not patching
+   sites.
 
 **STOP: the doc-set review gate.** Show the user the rulings, both reviews'
 verdicts and the fixer's changes. The user confirms or changes the rulings.

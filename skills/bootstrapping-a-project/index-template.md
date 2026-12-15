@@ -8,7 +8,8 @@ file. When `AGENTS.md` is a link to `CLAUDE.md`, write the lines once.
 
 Each writer skill that runs on a yes adds its own line (review, shipping,
 cloud jobs, dispatch facts); leave those lines out until it does. List only
-files that exist; add a line when a file is written.
+files that exist; add a line when a file is written (Phase 8 adds the
+decisions ledger's line when it creates the ledger).
 
 `CLAUDE.md` and `AGENTS.md` get the same content, written out in full in
 each file:
@@ -25,5 +26,4 @@ Every rule lives under `docs/`. Read the file for your task before you start.
 - Standards, principles and the task -> docs table: `docs/standards/README.md`
 - Working conventions (checking work, platform facts, scope): `docs/standards/WORKING.md`
 - Testing rules: `docs/standards/TESTING.md`; the workflow: `.claude/skills/writing-tests/SKILL.md`
-- Decisions: `docs/decisions/ledger.md`
 ```

@@ -63,7 +63,9 @@ Review the documentation set in {repo path}: CLAUDE.md, AGENTS.md, docs/standard
 {General: completeness and usefulness for an agent in a fresh session.}
 {Adversarial: assume the set is inconsistent and hunt for it.}
 
-Report findings as file:line, the problem, the fix, ranked by severity. Check:
+A finding is BLOCKING only when it lets a wrong result through (a reader following the set would build, test or ship the wrong thing); everything else is NON-BLOCKING. Hunt every shape in the shared design hunt list, `${CLAUDE_PLUGIN_ROOT}/review/hunt-lists/design-shared.md` (the list `reviewing-design-documents` names), on every round.
+
+Report findings as file:line, the problem, the fix, BLOCKING or NON-BLOCKING. Check:
 - cross-doc consistency of layout, module names, import rules, tech choices and numbers;
 - every link and referenced file resolves; no path cited as existing that does not exist;
 - every rule names its fix and contradicts no other doc;

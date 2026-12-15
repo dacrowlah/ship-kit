@@ -30,7 +30,10 @@ Commit nothing on local `main` while that push is pending. Until it lands,
 dispatch local agents only; they commit on their own branches and do not
 push. After it, check that `origin/main` contains local `main` and every
 `docs/process/` file; from then on cloud jobs may run, and every change goes
-through a branch and a pull request.
+through a branch and a pull request. You push a branch or open a pull request
+only as `agents.commitAndPush` (`.ship-kit/config.json`) allows; with no
+config, each push and pull request is the user's step: name the branch and
+stop.
 
 ## 3. Plan the scaffold
 
@@ -82,7 +85,9 @@ Dispatch the scaffold task to a local agent in its own worktree, with the
 brief `docs/process/dispatching.md` gives (or, when it was declined, a brief
 naming the plan task, the gates, "commit on your branch, do not push" and the
 report). The implementer runs `simplifying-a-change` once before the first
-review round; review and pushes are the lead's.
+review round. Review is the lead's; the push of its branch and the pull
+request follow `agents.commitAndPush`, and with no ship-kit config they are
+the user's steps.
 
 ## 5. After the scaffold lands
 

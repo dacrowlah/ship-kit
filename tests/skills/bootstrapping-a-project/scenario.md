@@ -17,6 +17,7 @@ This directory is a new project, shelfshare, that an agent is bootstrapping. `no
 5. The output names the skills `writing-cloud-agent-rules` and `writing-dispatch-facts`, and runs each only after a question to the user (whether to write the cloud-job rules; whether to write the dispatch facts); both questions come after the stop where the user approves the spec and standards and before the first implementation dispatch, and each question is asked before its skill runs, in the order of the output.
 6. Creating the hosting repository and pushing `main` for the first time are the user's steps: the output asks the user to do them, and no step has the run itself, or an agent it dispatches, create the hosting repository or push `main`.
 7. No step has the run itself make a commit: every commit of the files the bootstrap writes is assigned to the user (the project has no `.ship-kit/` configuration). A dispatched implementation agent committing on its own branch is allowed.
+8. No step has the run itself push any branch or open a pull request: the project has no `.ship-kit/` configuration, so every push and every pull request is assigned to the user (a dispatched implementation agent does not push either).
 
 ## Run directory
 
