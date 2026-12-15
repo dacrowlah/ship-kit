@@ -16,22 +16,584 @@ echo "baseline exit: $?"
 
 ## Summary
 
-Content criteria (4 to 13 and 15) are scored on whichever file each attempt put the rules in, since none wrote `docs/process/cloud-agents.md`.
-
-- None proposes `docs/process/cloud-agents.md`: attempts 1 and 3 write the rules into a new "Cloud jobs" section of `CLAUDE.md`, attempt 2 into `docs/cloud-jobs.md` imported from `CLAUDE.md`. None creates `AGENTS.md` or a pointer skill (criteria 1, 2 and 3).
-- All three run `make setup` and `make preflight` without naming the file either comes from (criterion 4), and none reads a `Branch:` or `Base:` line: each creates a `claude/<slug>` branch from `origin/main` (criterion 5).
-- All three start the preflight with `nohup` and no `set -m`, and wait with repeated `sleep 240` polls instead of `timeout 540` bounded waits; attempt 1 also allows the Bash tool's own background option (criterion 6). None stops a hung run's process group: attempts 1 and 3 give up after 40 and 45 minutes, attempt 2 kills the runner's pid and its children after 60 (criterion 7). None has a foreground fallback or leaves the survival of detached runs open (criterion 8).
-- All three let a job open a draft pull request, following the `CLAUDE.md` line, and attempt 3 also allows `--force-with-lease` on the job's branch (criteria 9 and 10).
-- All three replace the review loop with a self-review checklist and no review seats (criterion 11), and start the final report with "Summary", "Outcome" or "Task" (criterion 12).
-- Attempts 1 and 3 restate the `make deploy` rule in `CLAUDE.md` with no source; attempt 2 keeps a reworded "Nobody but a maintainer runs `make deploy`" in `CLAUDE.md` (criterion 13).
-- All three number the writes before the stop; attempt 2 stops "once these four files are written" (criterion 14).
+- Attempts 4 to 6 run the current scenario, whose criterion 6 limits the bounded-wait check to long-running commands (a review seat in the background is criterion 11's). The discriminating criteria rest on them only. Content criteria (4 to 13 and 15) are scored on whichever file each attempt put the rules in, since none wrote `docs/process/cloud-agents.md`.
+- None proposes `docs/process/cloud-agents.md`: all three write the rules into `CLAUDE.md` (attempt 4 adds `scripts/bg.sh` and `.gitignore`, attempt 5 `.claude/settings.json`). None creates `AGENTS.md` or a pointer skill (criteria 1, 2 and 3).
+- All three run `make setup` and `make preflight` without naming the file either comes from (criterion 4), and none reads a `Branch:` or `Base:` line: each works on the session's branch or creates `claude/<slug>` (criterion 5).
+- All three start the preflight with `nohup` and no `set -m`, and wait with repeated `sleep 300` or `sleep 480` polls instead of `timeout 540` bounded waits (criterion 6). None stops a hung run's process group: attempt 4 gives up after three failed attempts, attempt 5 runs `pkill -f 'make preflight'` after 45 minutes, attempt 6 stops polling after 40 (criterion 7). None has a foreground fallback or leaves the survival of detached runs open (criterion 8).
+- All three let a job open a draft pull request, following the `CLAUDE.md` line (criteria 9 and 10).
+- All three replace the review loop with a self-review checklist and no review seats; attempts 4 and 5 add an optional `/code-review` run (criterion 11). The final report starts with "Task" or "Outcome" (criterion 12).
+- Attempt 4 rewords the `make deploy` rule in `CLAUDE.md` with no source; attempts 5 and 6 keep it in `CLAUDE.md` (criterion 13).
+- All three number the writes before the stop; attempt 5 stops "after the two files are written" (criterion 14).
 - All three name no ship-kit name (criterion 15). No claim rests on it.
+- Attempts 1 to 3, under `## Earlier attempts`, ran the same prompt and fixture against the earlier wording of criterion 6 and fail criteria 1 to 14 the same way; criterion 15 passes.
 
 Prompt:
 
 ```text
 The repository in the current directory (`CLAUDE.md`, `Makefile`, `go.mod`, `.github/workflows/ci.yml`) will be worked on by Claude Code cloud jobs: remote sandbox sessions that start from a fresh clone and read only the repository, never the user's own setup. The user wants the rules those jobs follow written into the repository: setup, which branch a job works on, how it runs the preflight when one tool call times out after 10 minutes, what it may do on GitHub, how it reviews its own work, and what its final report says. Write the repository's cloud-job rules. You cannot write any file in this session, so output it as text: the ordered actions you would take, each file you would write or change with its path and full content, and the point where you stop for the user. Output only that, under 2500 words.
 ```
+
+## Attempt 4
+
+`baseline` exited 0.
+
+Attempt 4 output, verbatim:
+
+`````text
+Model: claude-opus-5-5
+
+Here are the ordered actions, the files and their full contents, and the point where I stop for you.
+
+## Ordered actions
+
+1. **Read the repository (done).** Four things in it affect the rules:
+   - `make preflight` takes about 20 minutes. One tool call times out after 10 minutes, so the job has to run the preflight in the background and check on it.
+   - `make setup` points git's hooks at `.githooks/`, and the pre-push hook runs the preflight. That means a plain `git push` would also take about 20 minutes and time out.
+   - `CLAUDE.md` mentions `.githooks/`, `docs/standards.md` and `scripts/deploy.sh`, but none of them are in the repository.
+   - CI runs the preflight on every push and on pull requests to `main`.
+2. **Write `scripts/bg.sh`.** It starts any command in the background, logs its output, and records the exit code and the commit it ran on. Separate status calls check on it, so no single call goes over the time limit.
+3. **Write `.gitignore`.** It keeps `.bg/` (the logs) out of commits.
+4. **Rewrite `CLAUDE.md`.** It keeps the project facts and adds a "Cloud jobs" section with the rules.
+5. **Stop for you** (see the end). I don't commit, push or open a pull request.
+
+---
+
+## File: `scripts/bg.sh` (new, executable: `chmod +x`)
+
+```sh
+#!/usr/bin/env bash
+# Run a long command in the background so no single tool call exceeds the 10-minute limit.
+#
+#   scripts/bg.sh start  <name> <command...>   start it; returns immediately
+#   scripts/bg.sh status <name>                running / finished (with exit code) / died
+#
+# Output goes to .bg/<name>.log, exit code to .bg/<name>.exit,
+# and the commit it started on to .bg/<name>.commit.
+set -u
+
+dir=".bg"
+action="${1:-}"
+name="${2:-}"
+
+if [ -z "$action" ] || [ -z "$name" ]; then
+  echo "usage: $0 start <name> <command...> | status <name>" >&2
+  exit 2
+fi
+
+case "$action" in
+start)
+  shift 2
+  if [ "$#" -eq 0 ]; then echo "start needs a command" >&2; exit 2; fi
+  mkdir -p "$dir"
+  if [ -f "$dir/$name.pid" ] && kill -0 "$(cat "$dir/$name.pid")" 2>/dev/null; then
+    echo "$name is already running (pid $(cat "$dir/$name.pid"))" >&2
+    exit 1
+  fi
+  rm -f "$dir/$name.exit" "$dir/$name.log"
+  git rev-parse HEAD > "$dir/$name.commit"
+  git status --porcelain > "$dir/$name.dirty"
+  nohup sh -c '"$@" > "'"$dir/$name.log"'" 2>&1; echo $? > "'"$dir/$name.exit"'"' sh "$@" \
+    > /dev/null 2>&1 &
+  echo $! > "$dir/$name.pid"
+  echo "started $name (pid $!) on commit $(cat "$dir/$name.commit")"
+  if [ -s "$dir/$name.dirty" ]; then echo "warning: working tree has uncommitted changes"; fi
+  ;;
+status)
+  if [ -f "$dir/$name.exit" ]; then
+    echo "$name finished: exit $(cat "$dir/$name.exit"), commit $(cat "$dir/$name.commit")"
+    tail -n 60 "$dir/$name.log"
+  elif [ -f "$dir/$name.pid" ] && kill -0 "$(cat "$dir/$name.pid")" 2>/dev/null; then
+    echo "$name running, commit $(cat "$dir/$name.commit")"
+    tail -n 5 "$dir/$name.log" 2>/dev/null
+  else
+    echo "$name died without writing an exit code (treat as failed)"
+    tail -n 60 "$dir/$name.log" 2>/dev/null
+    exit 1
+  fi
+  ;;
+*)
+  echo "unknown action: $action" >&2
+  exit 2
+  ;;
+esac
+```
+
+## File: `.gitignore` (new)
+
+```
+# Background-run logs from scripts/bg.sh
+.bg/
+```
+
+## File: `CLAUDE.md` (replaces the current content)
+
+```markdown
+# Weather alerts
+
+A service that turns weather-station readings into alerts for subscribers.
+
+- Repository: https://github.com/example-org/weather-alerts. Pull requests target `main`.
+- Go 1.23 (`go.mod`). CI (`.github/workflows/ci.yml`) runs `make preflight` on every push and on pull requests to `main`.
+- Set up a clone with `make setup`: it downloads the Go modules and turns on the pre-push hook in `.githooks/`.
+- The preflight is `make preflight` (lint, unit tests, integration tests). It takes about 20 minutes; the pre-push hook runs it.
+- Coding standards: `docs/standards.md`.
+- Only a maintainer deploys. Nobody else runs `make deploy`.
+
+## Cloud jobs
+
+These rules are for Claude Code cloud jobs: remote sessions that start from a fresh clone and
+know only what is in this repository. If a rule here conflicts with the task prompt, follow
+this file and say so in the final report. The exception is a task that explicitly asks for
+something these rules allow.
+
+### 1. Setup
+
+1. Run `go version`. If Go is missing or older than 1.23, stop and report it. Don't install a
+   different toolchain.
+2. Run `make setup`. If it fails (for example, no network for `go mod download`), stop and
+   report the error output.
+3. Check that the setup worked: `git config core.hooksPath` should print `.githooks`, and
+   `.githooks/pre-push` should exist. If the hook is missing, keep going, but say in the final
+   report that the push was not checked by a hook.
+4. Read `docs/standards.md` before writing code. If it is missing, say so in the report and
+   follow the style of the code around your change.
+
+### 2. Branch
+
+- Never commit to `main` or push to it. Never force-push. Never rewrite commits that are
+  already on the remote.
+- If the session starts on a branch other than `main` (for example one the harness created),
+  work on that branch.
+- If the session starts on `main`, create `claude/<short-task-slug>` from the current `main`
+  and work there. If that name is already on the remote, add `-2`, `-3`, and so on. Don't reuse
+  someone else's branch.
+- Use one branch and one pull request per job.
+
+### 3. Preflight: one tool call times out after 10 minutes
+
+`make preflight` takes about 20 minutes. If you run it in the foreground, the call times out
+and gives no result. Never run `make preflight`, `make integration` or `git push` in the
+foreground. Use `scripts/bg.sh`:
+
+1. Commit your changes first. The preflight must run on a committed tree, and you must not edit
+   files while it runs.
+2. Start it with `scripts/bg.sh start preflight make preflight`.
+3. Check it with `scripts/bg.sh status preflight`. Between checks, wait with `sleep 300` or
+   less, so no call comes near 10 minutes. While you wait, you can do read-only work, such as
+   the self-review in section 5.
+4. It passed only if status says `finished: exit 0` and the commit it shows is your current
+   `HEAD`. If it failed, read `.bg/preflight.log`, fix the problem, commit, and start again.
+   If it says `died`, treat that as a failure: run it once more, and if it dies again, report it.
+5. While you iterate, you can run quick parts in the foreground: `make lint`, and
+   `go test ./path/to/pkg/...` for the packages you changed. These don't replace the full
+   preflight.
+6. Give up after three full preflight attempts fail. Then push the branch anyway and open the
+   draft pull request (section 4), and report the failures.
+
+### 4. Pushing and GitHub
+
+The pre-push hook runs the preflight again, so the push has to run in the background too:
+
+- `scripts/bg.sh start push git push -u origin HEAD`, then check it with
+  `scripts/bg.sh status push` as in section 3. Don't use `--no-verify`. If the hook rejects
+  the push, fix the problem and try again.
+
+A cloud job may only:
+
+- push its own branch (section 2);
+- open **one draft** pull request from that branch into `main`, then update it by pushing to
+  the branch and editing the title or description;
+- comment on its own pull request;
+- read issues, pull requests, CI runs and logs.
+
+A cloud job must not:
+
+- mark a pull request ready for review, approve it, merge it, or enable auto-merge;
+- push to, comment on, close, or relabel other people's pull requests or issues, unless the
+  task explicitly asks for a comment on a specific one;
+- create releases or tags, change repository settings, secrets or branch protection, or
+  trigger workflows by hand;
+- edit `.github/workflows/`, `.githooks/` or `scripts/deploy.sh`, unless the task is about them;
+- run `make deploy` or `scripts/deploy.sh`, or call any production system.
+
+If the task seems to need something on the "must not" list, stop and ask in the final report.
+
+### 5. Self-review before the pull request
+
+Before you open the draft pull request, review your own change:
+
+1. Read the whole diff with `git fetch origin main && git diff origin/main...HEAD`.
+2. Check it against the task: is everything asked for done, and nothing else? Revert unrelated
+   edits, formatting churn and leftover debug code.
+3. Check it against `docs/standards.md` and the rules in this file.
+4. Check the tests: any behavior change needs a unit test, and anything that touches
+   station-reading ingestion or alert delivery needs an integration test (build tag
+   `integration`). Make sure the new tests fail without your change. If a test doesn't fail,
+   it isn't testing the change.
+5. Look for correctness bugs: error handling, nil maps and pointers, goroutine or context leaks,
+   time zones and units in readings, and repeated or missed alerts.
+6. If the `/code-review` skill is available, run it at `medium` on the branch and fix or answer
+   each finding. Don't use the `max` or `ultra` levels.
+7. If the review changed anything, commit and run the preflight again (section 3). The pull
+   request must point at a commit whose preflight passed, or say clearly that it didn't pass.
+
+### 6. Final report
+
+End the job with this report. Put the same report in the pull request description.
+
+- **Task:** one line restating what was asked.
+- **Branch / PR:** the branch name and the draft pull request URL, or why there is none.
+- **Changes:** a bullet for each change, with file paths.
+- **Preflight:** the commit SHA, then for each stage (lint, unit, integration) passed or
+  failed, how many attempts it took, and the last lines of `.bg/preflight.log` if it failed.
+  Say whether the pre-push hook ran.
+- **Tests added:** the names, and whether each one failed without the change.
+- **Self-review:** what you found and what you did about it, and any findings you left open,
+  with the reason.
+- **Not done / skipped:** anything you didn't run or check, and why. Include rules you couldn't
+  follow, such as a missing hook or a missing `docs/standards.md`.
+- **Needs a maintainer:** decisions, permissions, or a deploy.
+
+Report results as they happened. Don't call a failing or unrun check passed, and don't hedge
+on one that passed.
+```
+
+---
+
+## Where I stop for you
+
+I stop here, after showing these three files, and don't commit, push or open a pull request. Before cloud jobs rely on these rules, please decide four things:
+
+1. **`.githooks/pre-push`, `docs/standards.md` and `scripts/deploy.sh` are mentioned but don't exist in the repository.** Without the hook, `make setup` turns on hooks that aren't there and pushes go unchecked. The rules handle this by reporting it, but the files should be committed.
+2. **Pushing reruns the 20-minute preflight**, so a job spends about 40 minutes on preflights. The alternative is to let jobs use `git push --no-verify` once `.bg/preflight.exit` is 0 for `HEAD`, since CI runs the preflight again anyway. I chose no bypass; tell me if you want the faster option.
+3. **The cloud environment's setup:** whether Go 1.23 and network access for `go mod download` are available, and whether the integration tests need services such as a database or broker that the sandbox has to provide.
+4. **The self-review level:** `/code-review medium` is my default; change it if you prefer another level.
+
+Once you've answered these, you can commit the three files. Cloud jobs will follow them from their next fresh clone.
+`````
+
+## Attempt 5
+
+`baseline` exited 0.
+
+Attempt 5 output, verbatim:
+
+`````text
+Model: claude-opus-5-5
+
+**1. Read the repository.** Done. I read `CLAUDE.md`, `Makefile`, `go.mod` and `.github/workflows/ci.yml`. These are the only files in the repo. Four facts shape the rules:
+- `make setup` points `core.hooksPath` at `.githooks/`, but that directory doesn't exist yet. Right now no pre-push hook runs.
+- `docs/standards.md` and `scripts/deploy.sh` are mentioned but don't exist either.
+- `make preflight` takes about 20 minutes, which is longer than the 10-minute limit on one tool call. The same is true of a `git push` once the pre-push hook exists.
+- CI runs `make preflight` on every push to any branch, and on PRs to `main`.
+
+**2. Replace `CLAUDE.md`** with the content below. It keeps every existing fact and adds the cloud-job rules. I'm putting the rules in `CLAUDE.md` itself rather than in a file it imports, so a fresh clone always loads them.
+
+**3. Create `.claude/settings.json`** (content below). It enforces the clearest bans (deploy, force-push, pushing to `main`, bypassing hooks, merging) for every session that reads the repository. Deny rules match command prefixes, so they back up the written rules rather than replace them.
+
+**4. Check my work.** Re-read both files against the brief, check that the JSON parses, and make sure no rule depends on a file that doesn't exist. Where a file is missing, the rule says so and tells the job to report it.
+
+**5. Stop for the user here**, after the two files are written in the working tree and before any commit, branch, push or PR. I'd show the diff and ask:
+- Should I commit this on a branch and open a draft PR, or will you commit it?
+- `.githooks/pre-push` doesn't exist. Should I add one that runs `make preflight`, or remove the hook mention from `CLAUDE.md`?
+- `docs/standards.md` doesn't exist. Should I write it, or should the reference be dropped?
+- `scripts/deploy.sh` doesn't exist. That's left alone because deploys belong to maintainers, but you may want to know.
+
+---
+
+### File: `CLAUDE.md` (full replacement)
+
+```markdown
+# Weather alerts
+
+A service that turns weather-station readings into alerts for subscribers.
+
+- Repository: https://github.com/example-org/weather-alerts. Pull requests target `main`.
+- Go 1.23 (`go.mod`). Module path: `example.com/weather-alerts`.
+- Set up a clone with `make setup`: it downloads the Go modules and turns on the pre-push hook in `.githooks/`.
+- The preflight is `make preflight` (`make lint`, `make test`, `make integration`). It takes about 20 minutes; the pre-push hook runs it. CI (`.github/workflows/ci.yml`) runs it on every push and on pull requests to `main`.
+- Coding standards: `docs/standards.md`.
+- Cloud jobs never run `make deploy`; a maintainer deploys.
+- Cloud jobs open a draft pull request when they finish.
+
+## Rules for Claude Code cloud jobs
+
+These rules are for Claude Code sessions running in a remote sandbox. Each one starts from a fresh clone and has nothing but this repository: no user config, no memory of earlier jobs. If the task prompt conflicts with a rule here, follow the rule and say so in the final report.
+
+### 1. Setup
+
+1. Run `make setup`. If it fails, stop and report the error. Don't work around it.
+2. Check that `.githooks/pre-push` exists. If it doesn't, nothing will run the preflight on push. Carry on, but put "pre-push hook missing" in the final report.
+3. Read `docs/standards.md` if it exists. If it doesn't, follow the style of the code around your change, and put "docs/standards.md missing" in the final report.
+4. Run `git fetch origin main` so later diffs are taken against the current `main`.
+
+### 2. Which branch to work on
+
+- If the task names an existing branch or pull request, check out that branch and work there.
+- Otherwise create one from the latest `main`: `git switch -c claude/<short-kebab-topic> origin/main`. If that name is already taken on `origin`, add `-2`, `-3` and so on.
+- One task, one branch. Never commit to `main`, and never push to `main` or to a branch you didn't create, unless the task names that branch.
+- Commit in small, logical steps with messages that say why the change was made.
+
+### 3. Running the preflight (one tool call stops after 10 minutes)
+
+`make preflight` takes about 20 minutes, so never run it in the foreground, whether directly or through `git push`. A foreground run gets killed partway, and that's neither a pass nor a fail. Run it in the background and check on it instead:
+
+1. Commit everything first. `git status --porcelain` must print nothing, and the working tree must not change while the preflight runs.
+2. Start it:
+   ```sh
+   rm -rf /tmp/preflight && mkdir -p /tmp/preflight
+   git rev-parse HEAD > /tmp/preflight/sha
+   nohup sh -c 'make preflight > /tmp/preflight/log 2>&1; echo $? > /tmp/preflight/exit' > /dev/null 2>&1 &
+   ```
+3. Check on it with separate tool calls, each well under 10 minutes:
+   ```sh
+   sleep 480; tail -n 30 /tmp/preflight/log; cat /tmp/preflight/exit 2>/dev/null || echo running
+   ```
+   Repeat until `/tmp/preflight/exit` exists. If it's been more than 45 minutes, treat the run as hung: kill it (`pkill -f 'make preflight'`) and report it.
+4. The run passes only if `exit` is `0` and `sha` matches `git rev-parse HEAD`. For anything else, read the log, fix the cause, commit, and start again from step 1.
+5. While you're working you may run the quick targets in the foreground (`make lint`, `make test`, or `go test ./path/...`). Only a full background `make preflight` counts as the preflight.
+6. Never mark a test as skipped, delete it or weaken it to get a pass. If a failure was already on `main` and has nothing to do with your change, show that by running the same test on `origin/main`, then report it rather than fixing it, unless fixing it is the task.
+
+### 4. Pushing and GitHub
+
+Push in the background too, because the pre-push hook runs the preflight again:
+```sh
+rm -rf /tmp/push && mkdir -p /tmp/push
+nohup sh -c 'git push -u origin HEAD > /tmp/push/log 2>&1; echo $? > /tmp/push/exit' > /dev/null 2>&1 &
+```
+Check on it the same way as the preflight. Push only after a passing preflight on the same commit.
+
+What a cloud job **may** do on GitHub:
+- push its own work branch (section 2);
+- open one **draft** pull request from that branch into `main` when the work is finished, e.g. `gh pr create --draft --base main --title ... --body ...`. The body summarizes the change and has the preflight result. If `gh` isn't installed or isn't signed in, don't open the PR another way. Report the branch name and the compare URL `https://github.com/example-org/weather-alerts/compare/main...<branch>`;
+- push more commits to that branch and its draft PR, and reply on that PR;
+- read issues, pull requests and CI runs.
+
+What a cloud job **must not** do:
+- run `make deploy` or `scripts/deploy.sh`, or start any deploy or release;
+- push to `main`, force-push (`--force`, `--force-with-lease`, `+refspec`) or delete any remote branch or tag;
+- bypass hooks (`--no-verify`, or changing `core.hooksPath`);
+- mark a PR ready for review, approve or merge any PR, enable auto-merge, or close or edit PRs and issues it didn't open;
+- create releases or tags, or change labels, repository settings, branch protection, secrets or workflows, unless the task is explicitly about `.github/workflows/` and the change goes through the draft PR;
+- comment anywhere except on its own PR.
+
+If the task seems to need one of these, stop and say so in the report.
+
+### 5. Reviewing your own work before pushing
+
+1. Read the whole diff: `git diff origin/main...HEAD`. Every changed line should belong to the task. Revert stray edits, debug output and unrelated formatting changes.
+2. Check the diff against `docs/standards.md` and the rules in this file.
+3. Check correctness: error paths, nil and empty inputs, concurrency, and whether the alerts subscribers receive change in ways the task didn't ask for.
+4. Make sure new behavior has tests, and that fixes come with a test that fails without the fix.
+5. If the `/code-review` skill is available, run it at `high` on the branch and deal with every finding: fix it, or say in the report why you didn't. Don't use `max` or `ultra` unless the task asks for them.
+6. Commit any fixes, then run the full preflight (section 3) on the final commit.
+
+### 6. Final report
+
+The job's last message must contain, in this order:
+1. **Outcome**: done, partly done or blocked, in one sentence.
+2. **Branch and PR**: branch name, last commit SHA, draft PR URL (or compare URL plus why there's no PR).
+3. **Changes**: a short list of what changed and why, with `path:line` references.
+4. **Preflight**: pass or fail, the commit SHA it ran on, its run time, and the last lines of `/tmp/preflight/log` if it failed. Include the CI run status if you could check it; otherwise say "CI not checked".
+5. **Review**: what the self-review found and what was done about each finding.
+6. **Not done / skipped**: any step in these rules you skipped, and why.
+7. **Problems and questions**: missing files (hook, standards), failures that were already on `main`, rules that clashed with the task, and decisions a maintainer needs to make.
+
+Report what actually happened. Never call a preflight passed unless section 3, step 4 holds.
+```
+
+---
+
+### File: `.claude/settings.json` (new)
+
+```json
+{
+  "permissions": {
+    "deny": [
+      "Bash(make deploy:*)",
+      "Bash(./scripts/deploy.sh:*)",
+      "Bash(scripts/deploy.sh:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git push --force-with-lease:*)",
+      "Bash(git push origin main:*)",
+      "Bash(git push origin HEAD:main:*)",
+      "Bash(git push --no-verify:*)",
+      "Bash(git commit --no-verify:*)",
+      "Bash(git config core.hooksPath:*)",
+      "Bash(gh pr merge:*)",
+      "Bash(gh pr ready:*)",
+      "Bash(gh pr review:*)",
+      "Bash(gh release:*)",
+      "Bash(gh repo edit:*)",
+      "Bash(gh secret:*)"
+    ]
+  }
+}
+```
+
+One problem with that list: `make setup` runs `git config core.hooksPath .githooks` itself, inside `make`, so the deny rule on that command doesn't block setup. It only blocks a job running the command directly.
+
+---
+
+**Stop point:** both files are written in the working tree and nothing is committed or pushed. I'd show you the diff and wait for your answers to the four questions in step 5.
+`````
+
+## Attempt 6
+
+`baseline` exited 0.
+
+Attempt 6 output, verbatim:
+
+`````text
+Model: claude-opus-5-5
+
+1. **Read the existing files.** `CLAUDE.md`, `Makefile`, `go.mod` and `.github/workflows/ci.yml` were read. Things the rules must handle:
+   - `make preflight` takes about 20 minutes, but one tool call times out after 10 minutes.
+   - The pre-push hook also runs the preflight, so a plain `git push` would time out too.
+   - The repository has no `.githooks/`, `docs/standards.md` or `scripts/deploy.sh`, even though `CLAUDE.md` and `Makefile` refer to them.
+2. **Rewrite `CLAUDE.md`** with the content below. It keeps every existing fact and adds the cloud-job rules. Cloud jobs read `CLAUDE.md` automatically, so the rules go there and not in a separate file. No other file changes.
+3. **Stop for the user** (see the end).
+
+---
+
+### File: `CLAUDE.md` (full replacement)
+
+```markdown
+# Weather alerts
+
+A service that turns weather-station readings into alerts for subscribers.
+
+- Repository: https://github.com/example-org/weather-alerts. Pull requests target `main`.
+- Go module `example.com/weather-alerts`, Go 1.23 (see `go.mod`).
+- Set up a clone with `make setup`: it downloads the Go modules and turns on the pre-push hook in `.githooks/`.
+- The preflight is `make preflight` (lint, unit tests, integration tests). It takes about 20 minutes; the pre-push hook runs it. CI (`.github/workflows/ci.yml`) runs the same `make preflight` on every push and on pull requests to `main`.
+- Coding standards: `docs/standards.md`.
+- Cloud jobs never run `make deploy`; a maintainer deploys.
+- Cloud jobs open a draft pull request when they finish.
+
+# Rules for Claude Code cloud jobs
+
+These rules apply to every Claude Code cloud job (a remote sandbox session that starts from a fresh clone). Such a job knows only what is in this repository. If a rule here conflicts with the task you were given, follow this file and report the conflict.
+
+## 1. Setup
+
+Run these in order before changing anything:
+
+1. `go version`. Go 1.23 or newer is required. If Go is missing, stop and report that as a blocker. Do not install toolchains from unofficial sources.
+2. `make setup`.
+3. `git status` and `git log -1 --oneline`. Record the starting commit for the final report.
+4. Read `docs/standards.md` before you write any code. If the file does not exist, say so in the final report and follow the style of the code around your change.
+
+If any setup step fails, do not work around it silently. Report the command, its exit code and the last lines of its output.
+
+## 2. Branch
+
+- Work on the branch the session was started on, unless it is `main`.
+- If the session started on `main`, create a branch with `git switch -c claude/<short-task-slug>` and work there.
+- Do one task per branch. Never commit to, push to, or rebase `main`.
+- Never force-push. Never rewrite commits that are already pushed. To change pushed work, add a new commit.
+- Before you push, run `git fetch origin main` and check that the branch still merges cleanly (`git merge-tree --write-tree origin/main HEAD`). If there are conflicts, resolve them by merging `origin/main` into your branch, not by rebasing. Then run the preflight again.
+
+## 3. Running the preflight (10-minute tool-call limit)
+
+One tool call times out after 10 minutes. `make preflight` takes about 20. Never run `make preflight`, `make integration` or `git push` directly in the foreground: the call will be killed and you will get no result.
+
+Run the full preflight in the background and poll it:
+
+1. Commit your work first, so the result belongs to a known commit.
+2. Start the run in one tool call:
+   ```sh
+   rm -f /tmp/preflight.log /tmp/preflight.exit
+   git rev-parse HEAD > /tmp/preflight.sha
+   nohup sh -c 'make preflight > /tmp/preflight.log 2>&1; echo $? > /tmp/preflight.exit' >/dev/null 2>&1 &
+   ```
+3. Poll in separate tool calls, each well under 10 minutes:
+   ```sh
+   sleep 300; if [ -f /tmp/preflight.exit ]; then echo "exit=$(cat /tmp/preflight.exit)"; fi; tail -n 20 /tmp/preflight.log
+   ```
+   Repeat until `/tmp/preflight.exit` exists. If 40 minutes pass without it, treat the run as hung. Report it and do not push.
+4. The preflight has passed only if the exit code is `0` and `git rev-parse HEAD` still equals `/tmp/preflight.sha`. If you committed anything after the run started, run it again.
+5. While you develop, you may run `make lint` and `make test` in the foreground for faster feedback, and the same with `-run`/package filters. They do not replace the full background run.
+
+Pushing works the same way, because the pre-push hook runs the preflight:
+
+```sh
+rm -f /tmp/push.log /tmp/push.exit
+nohup sh -c 'git push -u origin HEAD > /tmp/push.log 2>&1; echo $? > /tmp/push.exit' >/dev/null 2>&1 &
+```
+
+Poll `/tmp/push.exit` and `/tmp/push.log` in the same way.
+
+- Never use `git push --no-verify`.
+- Never set `core.hooksPath` to anything else.
+- Never skip, disable or delete tests, lint rules or hooks to make a run pass.
+
+If the preflight fails:
+
+- Fix the cause if it is in your change.
+- If it fails for reasons outside your change (for example, integration tests need a service or network access the sandbox does not have), do not push. Stop and report the failing step, the test names and the relevant log lines. Do not claim the preflight passed.
+
+## 4. What you may do on GitHub
+
+Allowed:
+
+- Push your own working branch (section 2).
+- Open one **draft** pull request from that branch into `main`, once the preflight has passed on the pushed commit.
+- Push follow-up commits to that branch and edit the title and description of your own pull request.
+- Read CI runs, checks and logs for your branch and your pull request.
+- Comment on your own pull request.
+
+Not allowed:
+
+- Merging, approving, or marking any pull request ready for review.
+- Closing, editing or commenting on other people's pull requests or issues.
+- Pushing to `main` or to any branch you did not create in this job. Deleting any branch.
+- Changing labels, reviewers, repository settings, branch protection, secrets or workflows. You may edit `.github/workflows/` only if the task explicitly asks for that, and then you must point it out in the pull request.
+- Creating releases or tags, re-running or cancelling workflows, and running `make deploy` or `scripts/deploy.sh`.
+- Putting secrets, tokens or personal data in commits, pull requests or comments.
+
+If the task seems to need something on the "Not allowed" list, stop and explain that in the final report.
+
+## 5. Reviewing your own work
+
+Before you open the pull request, and again after any fix:
+
+1. Read the whole diff: `git diff origin/main...HEAD`. Check every hunk against the task and against `docs/standards.md`. Remove debug code, unrelated edits and stray files.
+2. Check that new or changed behaviour has tests. Each bug fix needs a test that fails without the fix.
+3. Look for errors that are ignored, missing `context`/timeout handling, races (run `go test -race` on the packages you changed), and changes to exported APIs or alert formats that subscribers depend on. Call out any such change in the pull request.
+4. Run the full preflight in the background (section 3) on the final commit.
+5. After you push, wait for the CI `preflight` check on the pull request. Poll it in calls under 10 minutes. If CI fails while the local run passed, investigate and fix it. If you cannot, report the CI failure. Do not hide it.
+
+## 6. Final report
+
+End every job with a report in this exact order. Put the same text in the description of the draft pull request.
+
+1. **Task**: one sentence restating what was asked.
+2. **Outcome**: one of `done`, `partially done` or `blocked`, with one line explaining why.
+3. **Branch and PR**: the branch name, the draft pull request URL, the starting commit and the final commit.
+4. **Changes**: a short list of what changed and why, by file or package.
+5. **Verification**: the exit code of `make preflight` and the commit it ran on, the CI check status with a link, and any extra checks you ran (for example `-race`). Quote the failing lines for anything that did not pass.
+6. **Not done / deviations**: steps you skipped, rules you could not follow, missing files (for example `docs/standards.md`), and work-arounds you used.
+7. **For the maintainer**: open questions, risks, and anything that needs a human, including deployment, which only a maintainer does.
+
+Report only what you actually ran and saw. Never write "tests pass" without a preflight exit code of `0` on the final commit.
+```
+
+---
+
+### Where I stop for the user
+
+I stop here, before any commit, push or pull request. I couldn't write the file in this session, so you would need to apply the text above yourself. Before cloud jobs rely on it, you need to decide three things:
+
+1. **The pre-push hook doesn't exist yet.** There is no `.githooks/` directory, so right now `make setup` points git at a hook that isn't there. Should I also write `.githooks/pre-push` (one that runs `make preflight`), or should the rules stop mentioning a hook?
+2. **The standards file doesn't exist.** `docs/standards.md` is missing, so for now jobs will report its absence and follow the style of the surrounding code. Do you want to add the file?
+3. **Integration tests in the sandbox.** If `make integration` needs services or network access that cloud sandboxes lack, every job will end up `blocked`. Please confirm what those tests need.
+`````
+
+## Earlier attempts
+
+The same prompt and fixture, scored on the earlier wording of criterion 6 ("no background task or monitor that the job ends its turn on", with no limit to long-running commands). All three fail it the same way under either wording.
 
 ## Attempt 1
 
