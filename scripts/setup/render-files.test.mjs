@@ -1129,6 +1129,21 @@ test("the process file carries the CLAUDE.md block's rule lines, version markers
   }
 });
 
+test("the process template and the CLAUDE.md template carry the same raw rule lines, [since] markers included", () => {
+  const raw = (name) => readTemplate(REPO, name).split("\n").slice(1).filter((line) => !line.startsWith("- Model tiers:"));
+  assert.deepEqual(raw(PROCESS_TEMPLATE), raw(BLOCK_TEMPLATE));
+});
+
+test("the pointer template's manifest entry names both files it is written to", () => {
+  const item = TEMPLATE_MANIFEST.find((found) => found.template === POINTER_TEMPLATE);
+  assert.equal(item.destination, "CLAUDE.md and AGENTS.md");
+});
+
+test("a hunt list on AGENTS.md is refused in docs mode", () => {
+  const config = answers({ render: { processDocs: "docs" }, review: { huntLists: { design: "AGENTS.md" } } });
+  refused(() => installDocs({ config, repo: repoOf({ "AGENTS.md": null }) }), /share the path/);
+});
+
 test("processDocs claude-md and an absent key render the default files byte for byte, and write no AGENTS.md or process file", () => {
   for (const config of [answers(), answers({ render: { processDocs: "claude-md" } })]) {
     const fresh = renderInstall({ config, pin: PIN_030, repo: repoOf(), pluginRoot: REPO });
@@ -1153,8 +1168,39 @@ test("an update from claude-md to docs replaces the old block with the pointer a
   assert.equal(updated.includes("Test code follows"), false);
 });
 
-test("an update from docs back to claude-md replaces the pointer with the full block", () => {
-  const docs = content(installDocs(), "CLAUDE.md");
-  const back = content(renderInstall({ config: answers(), pin: PIN_030, repo: repoOf({ "CLAUDE.md": docs }), pluginRoot: REPO }), "CLAUDE.md");
-  assert.equal(back, processFixture("claude-md-fresh.md"));
+const docsRepo = (extra = {}) => {
+  const first = installDocs({ repo: repoOf({ "AGENTS.md": "# Agents\n\nkeep\n" }) });
+  return repoOf({ "CLAUDE.md": content(first, "CLAUDE.md"), "AGENTS.md": content(first, "AGENTS.md"), [PROCESS_PATH]: content(first, PROCESS_PATH), ...extra });
+};
+const backToClaudeMd = (repo) => renderInstall({ config: answers(), pin: PIN_030, repo, pluginRoot: REPO });
+
+test("an update from docs back to claude-md replaces the CLAUDE.md pointer, removes the AGENTS.md pointer and the process file", () => {
+  const back = backToClaudeMd(docsRepo());
+  assert.equal(content(back, "CLAUDE.md"), processFixture("claude-md-fresh.md"));
+  assert.equal(content(back, "AGENTS.md"), "# Agents\n\nkeep\n");
+  assert.equal(back.get("AGENTS.md").template, POINTER_TEMPLATE);
+  assert.deepEqual([back.get(PROCESS_PATH).content, back.get(PROCESS_PATH).removed, back.get(PROCESS_PATH).template], [null, true, PROCESS_TEMPLATE]);
+});
+
+test("a back-switch leaves an AGENTS.md that was only the pointer empty, and text after the pointer in place", () => {
+  const only = content(installDocs(), "AGENTS.md");
+  assert.equal(content(backToClaudeMd(repoOf({ "AGENTS.md": only })), "AGENTS.md"), "");
+  const middle = `top\n\n${only}\nbottom\n`;
+  assert.equal(content(backToClaudeMd(repoOf({ "AGENTS.md": middle })), "AGENTS.md"), "top\n\n\nbottom\n");
+});
+
+test("claude-md mode writes nothing for an AGENTS.md or process file that is absent, has no pointer, or is not ours", () => {
+  const foreign = readManagedFile(content(installDocs(), PROCESS_PATH)).body;
+  for (const files of [{ "AGENTS.md": null }, { "AGENTS.md": "# Agents\n" }, { [PROCESS_PATH]: null }, { [PROCESS_PATH]: foreign }, { [PROCESS_PATH]: "<!-- ship-kit-managed: {\"template\":\"callers/review.yml\",\"version\":\"0.3.0\",\"sha\":\"" + SHA_B + "\",\"body\":\"" + "0".repeat(64) + "\"} -->\nx\n" }]) {
+    const result = backToClaudeMd(repoOf(files));
+    assert.equal(result.has("AGENTS.md"), false, JSON.stringify(files));
+    assert.equal(result.has(PROCESS_PATH), false, JSON.stringify(files));
+  }
+});
+
+test("a back-switch refuses a process file whose stamp line is not valid, and two pointer blocks in AGENTS.md", () => {
+  refused(() => backToClaudeMd(repoOf({ [PROCESS_PATH]: "<!-- ship-kit-managed: {nope} -->\n" })), /docs\/process\/ship-kit\.md: /);
+  const pointer = content(installDocs(), "AGENTS.md");
+  refused(() => backToClaudeMd(repoOf({ "AGENTS.md": `${pointer}\n${pointer}` })), /AGENTS\.md holds 2/);
+  assert.equal(backToClaudeMd(repoOf({ [PROCESS_PATH]: 42 })).has(PROCESS_PATH), false);
 });

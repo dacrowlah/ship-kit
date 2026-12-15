@@ -2212,7 +2212,10 @@ covering the lines between. The config carries `shipKit.version` and
    `render.processDocs` `"docs"`, the CLAUDE.md block is replaced by the
    pointer block (`templates/blocks/process-pointer.md`) in `CLAUDE.md` and
    `AGENTS.md`, and the rules render to `docs/process/ship-kit.md` from
-   `templates/files/ship-kit-process.md`.
+   `templates/files/ship-kit-process.md`. Rendering with `"claude-md"` over a
+   repository that holds those files removes the `AGENTS.md` pointer block
+   and the process file when its stamp is ours (an output entry with
+   `content: null`).
 6. **Show a diff** of every file against the working tree; write only on
    approval.
 7. **Validate**: config against the schema; the rendered YAML with
@@ -2812,7 +2815,7 @@ rc tag, so this release takes whichever patch is free (17.7 ruling 7).
 | 8 | `writing-cloud-agent-rules` + `template.md`, pressure test and fixture repository | additive | L | 4 |
 | 9 | `writing-dispatch-facts` + `template.md`, pressure test and fixture repository | additive | L | 4 |
 | 10 | `bootstrapping-a-project` and its reference files, pressure test and fixture project | additive; every skill it names is merged | L | 5 |
-| 12a | `render.processDocs` config key, `templates/blocks/claude-md-workflow.md` pointer form, `templates/files/ship-kit-process.md`, `scripts/setup/render-files.mjs` with tests | new behaviour dark until switched on: only `"docs"` changes what setup renders, and the default renders byte for byte what it renders without the key | M | 5 |
+| 12a | `render.processDocs` config key, `templates/blocks/process-pointer.md`, `templates/files/ship-kit-process.md`, `scripts/setup/render-files.mjs` with tests | new behaviour dark until switched on: only `"docs"` changes what setup renders, and the default renders byte for byte what it renders without the key | M | 5 |
 | 12b | the setup questions of 19.3 step 4 in `skills/setup/SKILL.md` and its answers | needs release 2's setup skill and `scripts/setup/cli.mjs` merged; asks only, each part runs on a yes | M | after release 2 setup |
 | 11 | README skills table; version bump with `scripts/release/bump-version.mjs` under the version rule above | last task; every skill it lists is merged; the tag is created after the owner approves | S | 6 |
 

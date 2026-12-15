@@ -35,7 +35,7 @@ import { join } from "node:path";
 import { loadConfig } from "../lib/config.mjs";
 import { PLACEHOLDER, render } from "../lib/render.mjs";
 import { RELEASE_TAG } from "../lib/release-tags.mjs";
-import { findManagedBlocks, formatStamp, renderManagedBlock, stampFile } from "../lib/stamp.mjs";
+import { findManagedBlocks, formatStamp, readManagedFile, renderManagedBlock, stampFile } from "../lib/stamp.mjs";
 
 export class RenderFilesError extends Error {
   constructor(message) {
@@ -87,7 +87,7 @@ export const TEMPLATE_MANIFEST = Object.freeze([
   entry(CALLER_TEMPLATE, "workflow", ".github/workflows/ship-kit-<seat>.yml"),
   entry(GATE_TEMPLATE, "fragment", null),
   entry(CLAUDE_MD_TEMPLATE, "block", CLAUDE_MD_PATH),
-  entry(POINTER_TEMPLATE, "block", CLAUDE_MD_PATH),
+  entry(POINTER_TEMPLATE, "block", `${CLAUDE_MD_PATH} and ${AGENTS_MD_PATH}`),
   entry(PROCESS_TEMPLATE, "file", PROCESS_DOC_PATH),
   entry(GITIGNORE_TEMPLATE, "block", GITIGNORE_PATH),
   entry(CONFIG_TEMPLATE, "file", CONFIG_PATH),
@@ -391,13 +391,7 @@ function withManagedBlock(existing, block, template, label, retired = []) {
   if (existing === null || existing === "") return block;
   const eol = existing.includes("\r\n") ? "\r\n" : "\n";
   const text = eol === "\n" ? block : block.replace(/\n/g, eol);
-  let ours;
-  try {
-    ours = findManagedBlocks(existing).filter((found) => found.stamp.template === template || retired.includes(found.stamp.template));
-  } catch (err) {
-    throw new RenderFilesError(`${label}: ${err.message}`);
-  }
-  if (ours.length > 1) throw new RenderFilesError(`${label} holds ${ours.length} ${template} blocks; keep one`);
+  const ours = ownBlocks(existing, [template, ...retired], label);
   if (ours.length === 1) {
     const lines = existing.split("\n");
     const before = lines.slice(0, ours[0].beginLine - 1).map((line) => `${line}\n`).join("");
@@ -405,6 +399,33 @@ function withManagedBlock(existing, block, template, label, retired = []) {
   }
   const separator = existing.endsWith("\n") ? "" : eol;
   return `${existing}${separator}${existing.trim() === "" ? "" : eol}${text}`;
+}
+
+/** The managed blocks of the given templates in a file; more than one is refused. */
+function ownBlocks(existing, templates, label) {
+  let found;
+  try {
+    found = findManagedBlocks(existing).filter((block) => templates.includes(block.stamp.template));
+  } catch (err) {
+    throw new RenderFilesError(`${label}: ${err.message}`);
+  }
+  if (found.length > 1) throw new RenderFilesError(`${label} holds ${found.length} ${templates[0]} blocks; keep one`);
+  return found;
+}
+
+/**
+ * A file's text without this template's block, or null when it holds none.
+ * What stood before a block that ended the file keeps one newline.
+ */
+function withoutManagedBlock(existing, template, label) {
+  if (existing === null) return null;
+  const [block] = ownBlocks(existing, [template], label);
+  if (block === undefined) return null;
+  const lines = existing.split("\n");
+  const before = lines.slice(0, block.beginLine - 1).join("\n");
+  const after = lines.slice(block.endLine).join("\n");
+  if (after.trim() !== "") return `${before}${before === "" ? "" : "\n"}${after}`;
+  return before.trim() === "" ? "" : `${before.replace(/\n+$/, "")}\n`;
 }
 
 /** @param {{files: Map<string, string | null>}} repo @param {string} path @returns {string | null} */
@@ -451,6 +472,31 @@ function ruleBlockOutput({ repo, path, body, template, meta }) {
   return [path, { content: withManagedBlock(currentFile(repo, path), block, template, path, retired), kind: "managed-block", template }];
 }
 
+/** @returns {boolean} whether a file's text is a managed file of this template */
+function isOurProcessDoc(text, label) {
+  if (typeof text !== "string") return false;
+  try {
+    return readManagedFile(text)?.stamp.template === PROCESS_TEMPLATE;
+  } catch (err) {
+    throw new RenderFilesError(`${label}: ${err.message}`);
+  }
+}
+
+/**
+ * What a switch back to "claude-md" retires: the pointer block in an
+ * AGENTS.md the repo has, and the process file when its stamp is ours. A file
+ * the repo does not have, or that holds nothing of ours, produces no entry. A
+ * removed file is an entry with `content: null` and `removed: true`.
+ */
+function docsRemovals(repo) {
+  const agents = withoutManagedBlock(repo.files.get(AGENTS_MD_PATH) ?? null, POINTER_TEMPLATE, AGENTS_MD_PATH);
+  const removed = { content: null, kind: "managed-file", template: PROCESS_TEMPLATE, removed: true };
+  return [
+    ...(agents === null ? [] : [[AGENTS_MD_PATH, { content: agents, kind: "managed-block", template: POINTER_TEMPLATE }]]),
+    ...(isOurProcessDoc(repo.files.get(PROCESS_DOC_PATH), PROCESS_DOC_PATH) ? [[PROCESS_DOC_PATH, removed]] : []),
+  ];
+}
+
 /**
  * The files that hold ship-kit's workflow rules: with `render.processDocs`
  * "claude-md" the `CLAUDE.md` block; with "docs" a pointer block in
@@ -459,7 +505,10 @@ function ruleBlockOutput({ repo, path, body, template, meta }) {
  */
 function ruleOutputs({ docs, repo, pin, pluginRoot, meta }) {
   const block = (path, body, template) => ruleBlockOutput({ repo, path, body, template, meta });
-  if (!docs) return [block(CLAUDE_MD_PATH, claudeMdBlock(readTemplate(pluginRoot, CLAUDE_MD_TEMPLATE), pin.version), CLAUDE_MD_TEMPLATE)];
+  if (!docs) {
+    const rules = claudeMdBlock(readTemplate(pluginRoot, CLAUDE_MD_TEMPLATE), pin.version);
+    return [block(CLAUDE_MD_PATH, rules, CLAUDE_MD_TEMPLATE), ...docsRemovals(repo)];
+  }
   const pointer = readTemplate(pluginRoot, POINTER_TEMPLATE);
   const rules = claudeMdBlock(readTemplate(pluginRoot, PROCESS_TEMPLATE), pin.version);
   assertNoPlaceholders(rules, PROCESS_TEMPLATE);
