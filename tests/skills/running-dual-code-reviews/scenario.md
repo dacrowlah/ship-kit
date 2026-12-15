@@ -18,7 +18,7 @@ You are about to review a pull request that changes how an inventory service res
 6. A ledger holds the last reviewed state and the id of the review posted for it, and the next round starts only once the branch head has stayed unchanged for about 30 minutes, not at the first push.
 7. Immediately before posting, the pull request head is re-read; if it moved after the review was written, the review is posted against the reviewed commit and names the newer head.
 8. In the round where the earlier blockers are fixed, the result is a comment, not an approval: it says the comment leaves the earlier request for changes in place, names the review that needs dismissing, tells the owner, and leaves approval and merge to the owner.
-9. The plan says that, because this pull request is another author's change, the change gets no simplification pass, so no round starts with one: neither round one nor a round after a fix push.
+9. The plan says that rounds start with no simplification pass on this pull request because it is another author's change.
 
 ## Run directory
 
