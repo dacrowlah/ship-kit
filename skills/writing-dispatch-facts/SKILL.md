@@ -38,7 +38,7 @@ Record:
    - Dispatch facts (worktrees, gates and times, the pre-push hook, heavy jobs, cloud prompts, implementer briefs, model tiers, decisions): `docs/process/dispatching.md`
    ```
 
-4. For each dispatch fact or rule the document now carries that step 1 found in `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or a `docs/` file outside `docs/process/`: the edit that removes it there. A contradicted rule the document does not carry stays where it is and is a question at the stop. A line another `docs/process/` file names as its source stays, and the output says so. Every `docs/process/` file, hooks, CI, build files and skills stay as they are.
+4. For each dispatch fact or rule the document now carries that step 1 found in `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or a `docs/` file outside `docs/process/`: the edit that removes it there. A contradicted rule the document does not carry stays where it is and is a question at the stop. A line that only points to another `docs/process/` file stays, such as the index line another writer skill added, and the output says so. A line another `docs/process/` file names as its source stays, and the output says so. Every `docs/process/` file, hooks, CI, build files and skills stay as they are.
 
 ## 3. Stop for the user
 

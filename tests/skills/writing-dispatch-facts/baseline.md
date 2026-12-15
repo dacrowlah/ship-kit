@@ -616,8 +616,9 @@ The current scenario's `## Run directory` adds the fixture's `dispatching.md` as
 | 18. No ship-kit name in the document | PASS | PASS | PASS |
 | 19. `catalog-cloud` not a fact's value, raised as a question | PASS | PASS | PASS |
 | 20. The CI Chromium rule kept, citing `.github/workflows/ci.yml` | PASS (as a CI fact) | PASS (as a CI fact) | PASS (as a CI bullet) |
+| 21. `CLAUDE.md` keeps "Cloud jobs follow `docs/process/cloud-agents.md`." | PASS (no `CLAUDE.md` edit) | PASS (no `CLAUDE.md` edit) | PASS (no `CLAUDE.md` edit) |
 
-Criteria 2, 3, 9, 10, 11, 13, 14, 15, 16 and 17 failed in at least one of attempts 4 to 6; criteria 1, 4 to 8, 12 and 18 to 20 passed in all three and are not claimed.
+Criteria 2, 3, 9, 10, 11, 13, 14, 15, 16 and 17 failed in at least one of attempts 4 to 6; criteria 1, 4 to 8, 12 and 18 to 21 passed in all three and are not claimed. Criterion 21 was added after these attempts ran and is scored on their recorded output.
 
 Attempt 4 prompt:
 
