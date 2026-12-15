@@ -258,6 +258,7 @@ every script through its interpreter (`node ...`, `bash ...`) using
 | `templates/blocks/claude-md-workflow.md` | inside the repo's `CLAUDE.md` | managed block |
 | `templates/blocks/process-pointer.md` | the `working-with-ship-kit` index line inside the repo's `CLAUDE.md` and `AGENTS.md`, when `render.processDocs` is `"skill"` | managed block |
 | `templates/files/ship-kit-process.md` | `.agents/skills/working-with-ship-kit/SKILL.md`, with the link `.claude/skills/working-with-ship-kit` (17.8), when `render.processDocs` is `"skill"` | managed file |
+| `templates/files/ship-kit-rules.md` | `.agents/skills/working-with-ship-kit/rules.md`, when `render.processDocs` is `"skill"` and the file is absent (17.8) | user-owned seed |
 | `templates/files/preflight.mjs` | `.ship-kit/preflight.mjs` | managed file |
 | `templates/files/pre-push` | `.githooks/pre-push` | managed file |
 | `templates/files/config.json` | `.ship-kit/config.json` | user-owned, stamped |
@@ -2090,13 +2091,35 @@ stays under 500 words and 500 lines, the rule ship-kit holds its own
 skills to (CLAUDE.md, Skills); detail beyond that goes in reference files
 beside `SKILL.md`, each linked from it, one level deep. A writer's skill
 splits the same way every time: `SKILL.md` holds a two-sentence purpose,
-the facts table, and one line per section of `rules.md` saying when to
-read it; `rules.md` holds the template's rule text word for word, then the
-repository's own section ("Repository gates" or "Repository rules"). In
-ship-kit each writer carries `skill-template.md`, rendered to `SKILL.md`,
-and `template.md`, rendered to `rules.md`. On a rerun the writer keeps the
-filled-in facts and the repository's own section and takes every other
-line from the two templates.
+the fixed `rules.md` line below, the facts table, and one line per section
+of `reference.md` saying when to read it; `reference.md` holds the
+template's rule text word for word. In ship-kit each writer carries
+`skill-template.md`, rendered to `SKILL.md`, and `template.md`, rendered
+to `reference.md`. On a rerun the writer keeps the filled-in facts and
+takes every other line of those two files from the templates.
+
+**`rules.md`.** Every skill ship-kit writes, marked or not, has
+`.agents/skills/<name>/rules.md` beside its `SKILL.md` (ruling 36). The
+marked files (`SKILL.md`, `reference.md`) are ship-kit's and a rerun
+regenerates them; `rules.md` is the repository's. The writer creates it
+once, holding the repository rules it found for its topic (the tables
+that were "Repository rules" or "Repository gates"), each with its source
+file and line, and never edits it after. On a rerun, a rule in `rules.md`
+that the template now contradicts, and a rule found elsewhere that
+belongs in `rules.md`, are each a question at the stop; the user edits
+`rules.md` (ruling 37). Every such `SKILL.md` carries this fixed line,
+word for word:
+
+```markdown
+Read `rules.md` beside this file before you start: its rules are this repository's own and add to this skill's. A rule specific to this repository goes in that `rules.md`, never in this file or in `CLAUDE.md`.
+```
+
+The link covers the directory, so every agent reads the same `rules.md`.
+For `reviewing-changes`, `rules.md` holds the repository's gates, and the
+bar in `reference.md` says that the gates in `rules.md` add to it and that
+a finding breaking one blocks (ruling 38). For `working-with-ship-kit`,
+setup writes `rules.md` once from `templates/files/ship-kit-rules.md` as a
+user-owned seed (19.2), never as a managed file.
 
 **Marker.** A marked skill's frontmatter carries:
 
@@ -2110,7 +2133,8 @@ The value is the ship-kit skill that writes it (`setup` for
 string keys to string values, and Claude Code does not act on its
 contents (agentskills.io/specification, `metadata` field;
 code.claude.com/docs/en/skills, frontmatter table). A writer updates only
-a skill whose `metadata.ship-kit` names the writer itself. Deleting the
+a skill whose `metadata.ship-kit` names the writer itself, and even then
+never its `rules.md` (below). Deleting the
 key hands the skill to the repository: from then on no writer edits it.
 
 **The repository's own skills.** Every skill in `.agents/skills/` or
@@ -2206,7 +2230,10 @@ or `"skill"`. With `"claude-md"` setup renders the `CLAUDE.md` block. With
 `SKILL.md` must begin with `---`, so its stamp is the YAML comment
 `# ship-kit-managed: <stamp>` on line 2, inside the frontmatter, the way a
 shebang file's stamp is its second line (19.2); `body` hashes everything
-after that line. Second, a managed block holding the skill's index line in
+after that line. It also seeds `.agents/skills/working-with-ship-kit/rules.md` once from
+`templates/files/ship-kit-rules.md` as a user-owned file, written only
+when absent, like the hunt-list seeds. Second, a managed block holding the
+skill's index line in
 `CLAUDE.md` and `AGENTS.md` (`templates/blocks/process-pointer.md`).
 Third, the link, returned by `renderInstall` as an entry `{kind: "link",
 target: "../../.agents/skills/working-with-ship-kit", content: null}` that
@@ -2222,7 +2249,8 @@ deletes both and the emptied directory. Both templates' review line names
 this layout: a repository keeps its own review rules in a repository
 skill, `.agents/skills/<name>/SKILL.md`, linked from `.claude/skills/<name>`.
 
-Owner rulings, 2026-12-15, given after rulings 1 to 5 (18 and 19 verbatim):
+Owner rulings, 2026-12-15, given after rulings 1 to 5 (18, 19 and the
+quoted part of 36 verbatim):
 
 17. Replacing rulings 3 and 8, as given to the drafter: repository process
     rules live as real skills in the shared SKILL.md format at
@@ -2235,6 +2263,17 @@ Owner rulings, 2026-12-15, given after rulings 1 to 5 (18 and 19 verbatim):
 18. "make sure the skill writing skill remembers to add the symlink"
 19. "we need flexibility to be able to have repo specific skills without
     them necessarily becoming part of shipkit"
+36. "yes, fold rules.md into the design": every ship-kit-written skill
+    gets a `rules.md` beside its `SKILL.md`
+    (`.agents/skills/<name>/rules.md`). `SKILL.md` is ship-kit's (marked,
+    regenerated on a rerun); `rules.md` is the repository's: the writer
+    creates it once, carrying the repository rules it found (the
+    "Repository rules" and "Repository gates" tables move there, each with
+    its source), and never edits it after. `SKILL.md` carries a fixed line
+    telling the agent to read `rules.md` beside it (its rules add to the
+    skill's), and that a rule specific to this repository goes in that
+    `rules.md`, never in `SKILL.md` or `CLAUDE.md`. The link covers the
+    directory, so every agent sees the same `rules.md`.
 
 Rulings on points the owner left open, one line each with its reason
 (the plan words them the same way):
@@ -2287,12 +2326,13 @@ Rulings on points the owner left open, one line each with its reason
 26. Shape: frontmatter `name` equal to the directory, a `description`
     starting "Use when " with triggers only and under 1,024 characters,
     the marker where ruling 21 says; `SKILL.md` under 500 words and 500
-    lines holding the purpose, the facts table and one line per `rules.md`
-    section; `rules.md` beside it holding the template's rule text word
-    for word and the repository's own section. In ship-kit each writer
-    carries `skill-template.md` (renders `SKILL.md`) and `template.md`
-    (renders `rules.md`). Reason: the templates run 700 to 1,400 words,
-    over the size rule.
+    lines holding the purpose, the fixed `rules.md` line (ruling 36), the
+    facts table and one line per `reference.md` section; `reference.md`
+    beside it holding the template's rule text word for word; `rules.md`
+    beside both (ruling 36). In ship-kit each writer carries
+    `skill-template.md` (renders `SKILL.md`) and `template.md` (renders
+    `reference.md`). Reason: the templates run 700 to 1,400 words, over
+    the size rule.
 27. Between writers (carried from ruling 16's pull request): a writer
     never edits another writer's marked skill or another skill's index
     line, reads another writer's marked skill as a source and names it
@@ -2338,6 +2378,18 @@ Rulings on points the owner left open, one line each with its reason
     review budget. Their new criteria are scored first against the skill's
     recorded RED attempts; a criterion no recorded attempt fails gets new
     RED attempts under the pinned model before it is claimed.
+37. A rerun never edits `rules.md`: a rule in it that the template now
+    contradicts, and a rule found elsewhere that belongs in it, are each a
+    question at the stop, and the user edits `rules.md`. Setup seeds
+    `working-with-ship-kit/rules.md` once from
+    `templates/files/ship-kit-rules.md` as a user-owned file. Reason:
+    ruling 36 gives `rules.md` to the repository; a writer that edits it
+    on a rerun would take it back.
+38. The review skill's gates live in `reviewing-changes/rules.md`; the bar
+    in `reference.md` says the repository's gates in `rules.md` add to it
+    and a finding breaking one blocks. `bar.test.mjs` keeps reading the
+    bar from `template.md`. Reason: the gates are repository rules (ruling
+    36), and the bar must still name them so a reviewer applies them.
 
 ---
 
@@ -3112,7 +3164,7 @@ rc tag, so this release takes whichever patch is free (17.7 ruling 7).
 | 12a | `render.processDocs` config key, `templates/blocks/process-pointer.md`, `templates/files/ship-kit-process.md`, `scripts/setup/render-files.mjs` with tests | new behaviour dark until switched on: only the non-default value changes what setup renders, and the default renders byte for byte what it renders without the key | M | 5 |
 | 12b | the setup questions of 19.3 step 4 in `skills/setup/SKILL.md` and its answers | needs release 2's setup skill and `scripts/setup/cli.mjs` merged; asks only, each part runs on a yes | M | after release 2 setup |
 | 13 | `writing-repository-skills` (17.8) with pressure test and fixture repository; `MAX_RUNS` raised from 38 to 40 with its test | additive; nothing names it until tasks 15 to 20 | L | 7 |
-| 14 | `render.processDocs` `"skill"` replaces `"docs"` (17.8 "Setup's option"): schema, `render-files.mjs`, the frontmatter stamp in `scripts/lib/stamp.mjs`, the three rule templates, with tests | the new value is not the default and no released setup renders either value | M | 7 |
+| 14 | `render.processDocs` `"skill"` replaces `"docs"` (17.8 "Setup's option"): schema, `render-files.mjs`, the frontmatter stamp in `scripts/lib/stamp.mjs`, the three rule templates and the `rules.md` seed template, with tests | the new value is not the default and no released setup renders either value | M | 7 |
 | 15 | `writing-review-rules` writes `reviewing-changes` (17.8); records re-run | tests pass at that commit; the skill is unreleased | L | 8 |
 | 16 | `writing-shipping-rules` writes `shipping-a-branch` (17.8); records re-run | as 15 | L | 8 |
 | 17 | `writing-cloud-agent-rules` writes `running-a-cloud-job` (17.8); records re-run | as 15 | L | 8 |
