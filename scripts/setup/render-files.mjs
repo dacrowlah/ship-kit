@@ -48,12 +48,16 @@ export const CALLER_TEMPLATE = "callers/review.yml";
 const GATE_TEMPLATE = "blocks/gate-step.sh";
 const CONFIG_TEMPLATE = "files/config.json";
 const CLAUDE_MD_TEMPLATE = "blocks/claude-md-workflow.md";
+const POINTER_TEMPLATE = "blocks/process-pointer.md";
+const PROCESS_TEMPLATE = "files/ship-kit-process.md";
 const GITIGNORE_TEMPLATE = "blocks/gitignore.txt";
 const CODE_SEED_TEMPLATE = "files/hunt-list-code.md";
 const DESIGN_SEED_TEMPLATE = "files/hunt-list-design.md";
 
 export const CONFIG_PATH = ".ship-kit/config.json";
 export const CLAUDE_MD_PATH = "CLAUDE.md";
+export const AGENTS_MD_PATH = "AGENTS.md";
+export const PROCESS_DOC_PATH = "docs/process/ship-kit.md";
 export const GITIGNORE_PATH = ".gitignore";
 export const SETTINGS_PATH = ".claude/settings.json";
 
@@ -83,6 +87,8 @@ export const TEMPLATE_MANIFEST = Object.freeze([
   entry(CALLER_TEMPLATE, "workflow", ".github/workflows/ship-kit-<seat>.yml"),
   entry(GATE_TEMPLATE, "fragment", null),
   entry(CLAUDE_MD_TEMPLATE, "block", CLAUDE_MD_PATH),
+  entry(POINTER_TEMPLATE, "block", CLAUDE_MD_PATH),
+  entry(PROCESS_TEMPLATE, "file", PROCESS_DOC_PATH),
   entry(GITIGNORE_TEMPLATE, "block", GITIGNORE_PATH),
   entry(CONFIG_TEMPLATE, "file", CONFIG_PATH),
   entry(CODE_SEED_TEMPLATE, "seed", "review.huntLists.code"),
@@ -378,15 +384,16 @@ export function claudeMdBlock(templateText, version) {
  * @param {string} block a rendered block (LF line endings, each line ending in a newline)
  * @param {string} template the block's template name, as stamped
  * @param {string} label the file's path, for messages
+ * @param {string[]} [retired] templates whose block this one replaces in place
  * @returns {string}
  */
-function withManagedBlock(existing, block, template, label) {
+function withManagedBlock(existing, block, template, label, retired = []) {
   if (existing === null || existing === "") return block;
   const eol = existing.includes("\r\n") ? "\r\n" : "\n";
   const text = eol === "\n" ? block : block.replace(/\n/g, eol);
   let ours;
   try {
-    ours = findManagedBlocks(existing).filter((found) => found.stamp.template === template);
+    ours = findManagedBlocks(existing).filter((found) => found.stamp.template === template || retired.includes(found.stamp.template));
   } catch (err) {
     throw new RenderFilesError(`${label}: ${err.message}`);
   }
@@ -433,10 +440,43 @@ function assertDistinct(paths) {
 }
 
 /**
+ * The managed block that carries ship-kit's workflow rules, or the pointer to
+ * them, in one file; it replaces the other form's block in place.
+ * @returns {[string, {content: string, kind: "managed-block", template: string}]}
+ */
+function ruleBlockOutput({ repo, path, body, template, meta }) {
+  assertNoPlaceholders(body, template);
+  const retired = [CLAUDE_MD_TEMPLATE, POINTER_TEMPLATE].filter((other) => other !== template);
+  const block = renderManagedBlock(body, meta(template), "html");
+  return [path, { content: withManagedBlock(currentFile(repo, path), block, template, path, retired), kind: "managed-block", template }];
+}
+
+/**
+ * The files that hold ship-kit's workflow rules: with `render.processDocs`
+ * "claude-md" the `CLAUDE.md` block; with "docs" a pointer block in
+ * `CLAUDE.md` and `AGENTS.md` and the rules as a managed file.
+ * @returns {Array<[string, {content: string, kind: string, template: string}]>}
+ */
+function ruleOutputs({ docs, repo, pin, pluginRoot }) {
+  const meta = (template) => ({ template, version: pin.version, sha: pin.sha });
+  const block = (path, body, template) => ruleBlockOutput({ repo, path, body, template, meta });
+  if (!docs) return [block(CLAUDE_MD_PATH, claudeMdBlock(readTemplate(pluginRoot, CLAUDE_MD_TEMPLATE), pin.version), CLAUDE_MD_TEMPLATE)];
+  const pointer = readTemplate(pluginRoot, POINTER_TEMPLATE);
+  const rules = claudeMdBlock(readTemplate(pluginRoot, PROCESS_TEMPLATE), pin.version);
+  assertNoPlaceholders(rules, PROCESS_TEMPLATE);
+  return [
+    block(CLAUDE_MD_PATH, pointer, POINTER_TEMPLATE),
+    block(AGENTS_MD_PATH, pointer, POINTER_TEMPLATE),
+    [PROCESS_DOC_PATH, { content: stampFile(rules, meta(PROCESS_TEMPLATE), "html"), kind: "managed-file", template: PROCESS_TEMPLATE }],
+  ];
+}
+
+/**
  * Everything setup writes for an install.
  * @param {{config: object, pin: {tag: string, sha: string, version: string}, repo: {defaultBranch: string, claudeIgnored: boolean, files: Map<string, string | null>}, pluginRoot: string}} args
  *   `config` is the answers' config (its `shipKit` is replaced by the pin);
- *   `repo.files` maps each path setup needs to read (CLAUDE.md,
+ *   `repo.files` maps each path setup needs to read (CLAUDE.md, and AGENTS.md
+ *   when `render.processDocs` is "docs",
  *   .claude/settings.json, both hunt list paths, and .gitignore when
  *   `claudeIgnored`) to its current text, or null when it does not exist.
  *   `claudeIgnored` must be true whenever `.claude/` needs the block, and
@@ -457,7 +497,9 @@ export function renderInstall({ config, pin, repo, pluginRoot }) {
   const loaded = rendered.config;
   const { code, design } = loaded.review.huntLists;
   const callerPaths = loaded.render.seats.map((seat) => `.github/workflows/ship-kit-${seat}.yml`);
+  const docs = loaded.render.processDocs === "docs";
   assertDistinct([
+    ...(docs ? [AGENTS_MD_PATH, PROCESS_DOC_PATH] : []),
     CONFIG_PATH,
     ...callerPaths,
     checkSeedPath(code),
@@ -484,14 +526,7 @@ export function renderInstall({ config, pin, repo, pluginRoot }) {
     out.set(path, { content, kind: "user-owned", template });
   }
 
-  const meta = (template) => ({ template, version: pin.version, sha: pin.sha });
-  const claudeMdBody = claudeMdBlock(readTemplate(pluginRoot, CLAUDE_MD_TEMPLATE), pin.version);
-  assertNoPlaceholders(claudeMdBody, CLAUDE_MD_TEMPLATE);
-  out.set(CLAUDE_MD_PATH, {
-    content: withManagedBlock(currentFile(repo, CLAUDE_MD_PATH), renderManagedBlock(claudeMdBody, meta(CLAUDE_MD_TEMPLATE), "html"), CLAUDE_MD_TEMPLATE, CLAUDE_MD_PATH),
-    kind: "managed-block",
-    template: CLAUDE_MD_TEMPLATE,
-  });
+  for (const [path, item] of ruleOutputs({ docs, repo, pin, pluginRoot })) out.set(path, item);
 
   out.set(SETTINGS_PATH, {
     content: mergeSettings(currentFile(repo, SETTINGS_PATH), pin, { withRef: SETTINGS_WITH_REF }),
@@ -499,6 +534,7 @@ export function renderInstall({ config, pin, repo, pluginRoot }) {
     template: null,
   });
 
+  const meta = (template) => ({ template, version: pin.version, sha: pin.sha });
   if (repo.claudeIgnored) {
     const body = readTemplate(pluginRoot, GITIGNORE_TEMPLATE);
     assertNoPlaceholders(body, GITIGNORE_TEMPLATE);

@@ -128,12 +128,14 @@ test("a template file with CRLF line endings is read as LF, so a Windows checkou
 });
 
 test("a full install uses every manifest entry: no listed template is dead, and no output comes from an unlisted one", () => {
-  const result = install({ config: answers({ render: { seats: ["general", "adversarial", "security", "test-integrity"] } }), repo: repoOf({}, { claudeIgnored: true }) });
-  const used = new Set([...result.values()].map((item) => item.template).filter((template) => template !== null));
+  const seats = ["general", "adversarial", "security", "test-integrity"];
+  const result = install({ config: answers({ render: { seats } }), repo: repoOf({}, { claudeIgnored: true }) });
+  const docs = install({ config: answers({ render: { seats, processDocs: "docs" } }), repo: repoOf({ "AGENTS.md": null }, { claudeIgnored: true }) });
+  const used = new Set([...result.values(), ...docs.values()].map((item) => item.template).filter((template) => template !== null));
   const fragments = TEMPLATE_MANIFEST.filter((item) => item.role === "fragment").map((item) => item.template);
   assert.deepEqual([...used, ...fragments].sort(), TEMPLATE_MANIFEST.map((item) => item.template).sort());
   const workflowTemplates = new Set(TEMPLATE_MANIFEST.filter((item) => item.role === "workflow").map((item) => item.template));
-  for (const [path, item] of result) {
+  for (const [path, item] of [...result, ...docs]) {
     if (path.toLowerCase().startsWith(".github/")) assert.ok(workflowTemplates.has(item.template), `${path} is not rendered from a manifest workflow`);
   }
 });
