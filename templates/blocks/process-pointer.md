@@ -1,1 +1,1 @@
-This repository's ship-kit workflow rules are in `docs/process/ship-kit.md`.
+- `working-with-ship-kit`: use when starting, testing, reviewing, pushing or planning a change in this repository (`.agents/skills/working-with-ship-kit/SKILL.md`)
