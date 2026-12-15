@@ -42,7 +42,7 @@ Record:
 
 ## 3. Stop for the user
 
-Show each file and edit with its path and full content. List as questions each "not yet established" fact, each rule found that the document does not carry (with the template line it contradicts), and a missing `docs/process/shipping.md` or `docs/process/review.md`. Stop for approval; then write the files. Committing, pushing and opening a pull request stay with the user.
+Show each file and edit with its path and full content. List as questions each "not yet established" fact, each rule found that the document does not carry (with the template line it contradicts), and a missing `docs/process/shipping.md` or `docs/process/review.md`. Stop for approval; then write the files. In the ordered actions the stop comes first and every write is numbered after it, as in the output shape below. Committing, pushing and opening a pull request stay with the user.
 
 ## Output shape
 
