@@ -14,7 +14,7 @@ Read `docs/`, `CONTRIBUTING.md`, `CLAUDE.md`, `AGENTS.md`, `.claude/skills/`, CI
 Record:
 
 - each row of the facts table in `template.md`, with its source file. A check is a command a hook, a CI workflow or a documented rule runs, quoted as written, and that file is its source; a script a manifest only defines is not a check, nor is an installed tool nothing runs. The merge method flag (`--squash`, `--rebase`, `--merge`) comes from a file naming the method. A fact no file states is "not yet established".
-- every shipping rule (branches, pushes, pull requests, merging) that is not `template.md`'s own text, with its file and line. Every `docs/process/*.md` file is a source to read, an existing `docs/process/shipping.md` included.
+- every shipping rule (branches, pushes, pull requests, merging) that is not `template.md`'s own text, with its file and line. Every `docs/process/*.md` file is a source to read, an existing `docs/process/shipping.md` included. A rule found in another writer's `docs/process/` file is recorded as "in `docs/process/<file>`" and never carried; if it belongs in this document instead, it is a question at the stop.
 
 ## 2. Propose the files, in this order
 
@@ -38,17 +38,17 @@ Record:
    - Shipping rules (branches, pre-push gate, review, pull requests, CI, merging): `docs/process/shipping.md`
    ```
 
-4. For each rule now carried in the document that step 1 found in `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or a `docs/` file outside `docs/process/`: the edit that removes it there. Every `docs/process/` file, hooks, CI, build files and skills stay as they are.
+4. For each rule now carried in the document that step 1 found in `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or a `docs/` file outside `docs/process/`: the edit that removes it there. A line that only points to another `docs/process/` file stays, such as the index line another writer skill added, and the output says so. A line another `docs/process/` file names as its source stays, and the output says so. Every `docs/process/` file, hooks, CI, build files and skills stay as they are.
 
 ## 3. Stop for the user
 
-Show each file and edit with its path and full content. List as questions each "not yet established" fact, each rule found that the document does not carry (with why), and a missing `docs/process/review.md`. Stop for approval; then write the files. Committing, pushing and opening a pull request stay with the user.
+Show each file and edit with its path and full content. List as questions each "not yet established" fact, each rule found that the document does not carry (with why), and a missing `docs/process/review.md`. For each rule carried from a file this skill does not edit, such as a skill, list "also in `<file>`; replace it with a pointer by hand". Stop for approval; then write the files. Committing, pushing and opening a pull request stay with the user.
 
 ## Output shape
 
 ```
 Facts read: <fact>: <value> (<source file>) | <fact>: not yet established
-Shipping rules found: <rule> (<file>:<line>) -> fact | repository rule | not carried: <why>
+Shipping rules found: <rule> (<file>:<line>) -> fact | repository rule | in `docs/process/<file>` | not carried: <why>
 Stop: <what the user approves, and the open questions>
 After approval:
   1. write docs/process/shipping.md

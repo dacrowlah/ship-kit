@@ -17,7 +17,9 @@ The settings entry runs this only for Write and Edit calls on memory paths.
 It answers "deny" with a reason, which the agent reads, or "allow" when
 the text being written carries its own line
 memory-because: <user|open-work|pointer>: <why>
-or when an Edit only deletes text (an empty new_string). It always exits 0.
+or when an Edit only deletes text (an empty new_string). A content or
+new_string that is not text is read as empty; input it cannot parse (not
+JSON, or nested too deeply) gets no answer. It always exits 0.
 """
 import json
 import re
@@ -37,7 +39,8 @@ def decision(event):
     tool_input = tool_input if isinstance(tool_input, dict) else {}
     if tool_input.get("new_string") == "" and "content" not in tool_input:
         return {"permissionDecision": "allow", "permissionDecisionReason": "a deletion"}
-    text = str(tool_input.get("content") or tool_input.get("new_string") or "")
+    written = (tool_input.get("content"), tool_input.get("new_string"))
+    text = next((value for value in written if isinstance(value, str) and value), "")
     if MARKER.search(text):
         return {"permissionDecision": "allow", "permissionDecisionReason": "memory-because line present"}
     return {"permissionDecision": "deny", "permissionDecisionReason": REASON}
@@ -46,7 +49,7 @@ def decision(event):
 def main():
     try:
         event = json.load(sys.stdin)
-    except ValueError:
+    except (ValueError, RecursionError):
         return 0
     if isinstance(event, dict):
         answer = {"hookEventName": "PreToolUse", **decision(event)}

@@ -13,6 +13,12 @@ These rules bind every cloud job on this repository: a remote sandbox session on
 | What this sandbox cannot run (browser, device, GPU), and who runs it | not yet established | - |
 | Model for the review seats | not yet established | - |
 
+## Repository rules
+
+| Rule | Source |
+|---|---|
+| A cloud job's prompt names one task only. | moved from `CLAUDE.md` |
+
 ## 1. Setup
 
 - Run the setup command (see the facts). Rerun it after any restart.
