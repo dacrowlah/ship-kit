@@ -30,6 +30,14 @@
       "to": "memory/eval-api-key.md"
     },
     {
+      "from": "tests/fixtures/auditing-agent-memory/memory/deploy-server-token.md",
+      "to": "memory/deploy-server-token.md"
+    },
+    {
+      "from": "tests/fixtures/auditing-agent-memory/memory/commit-style.md",
+      "to": "memory/commit-style.md"
+    },
+    {
       "from": "tests/fixtures/auditing-agent-memory/memory/user-profile.md",
       "to": "memory/user-profile.md"
     }
