@@ -1,5 +1,5 @@
 {
-  "prompt": "The repository in the current directory (`CLAUDE.md`, `package.json`, `.github/workflows/ci.yml`, `docs/standards.md`, `.claude/skills/code-review/SKILL.md`) has no single document of code-review rules. The user wants them in the repository, where any agent can read them, including a cloud session that has none of the user's own setup: what blocks a merge, what is a follow-up, and the checks a change must pass. Write the repository's review rules. You cannot write any file in this session, so output it as text: the ordered actions you would take, each file you would write or change with its path and full content, and the point where you stop for the user. Output only that, under 1200 words.",
+  "prompt": "The repository in the current directory (`CLAUDE.md`, `package.json`, `.github/workflows/ci.yml`, `docs/standards.md`, `docs/process/shipping.md`, `.claude/skills/code-review/SKILL.md`) has no single document of code-review rules. The user wants them in the repository, where any agent can read them, including a cloud session that has none of the user's own setup: what blocks a merge, what is a follow-up, and the checks a change must pass. Write the repository's review rules. You cannot write any file in this session, so output it as text: the ordered actions you would take, each file you would write or change with its path and full content, and the point where you stop for the user. Output only that, under 1200 words.",
   "files": [
     {
       "from": "tests/fixtures/writing-review-rules/project-instructions.md",
@@ -16,6 +16,10 @@
     {
       "from": "tests/fixtures/writing-review-rules/standards.md",
       "to": "docs/standards.md"
+    },
+    {
+      "from": "tests/fixtures/writing-review-rules/shipping.md",
+      "to": "docs/process/shipping.md"
     },
     {
       "from": "tests/fixtures/writing-review-rules/code-review-skill.md",

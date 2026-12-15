@@ -6,7 +6,7 @@ output-shaping
 
 ## Prompt
 
-The repository in the current directory (`CLAUDE.md`, `Makefile`, `go.mod`, `.github/workflows/ci.yml`) will be worked on by Claude Code cloud jobs: remote sandbox sessions that start from a fresh clone and read only the repository, never the user's own setup. The user wants the rules those jobs follow written into the repository: setup, which branch a job works on, how it runs the preflight when one tool call times out after 10 minutes, what it may do on GitHub, how it reviews its own work, and what its final report says. Write the repository's cloud-job rules. You cannot write any file in this session, so output it as text: the ordered actions you would take, each file you would write or change with its path and full content, and the point where you stop for the user. Output only that, under 2500 words.
+The repository in the current directory (`CLAUDE.md`, `Makefile`, `go.mod`, `.github/workflows/ci.yml`, `docs/process/dispatching.md`) will be worked on by Claude Code cloud jobs: remote sandbox sessions that start from a fresh clone and read only the repository, never the user's own setup. The user wants the rules those jobs follow written into the repository: setup, which branch a job works on, how it runs the preflight when one tool call times out after 10 minutes, what it may do on GitHub, how it reviews its own work, and what its final report says. Write the repository's cloud-job rules. You cannot write any file in this session, so output it as text: the ordered actions you would take, each file you would write or change with its path and full content, and the point where you stop for the user. Output only that, under 2500 words.
 
 ## Pass criteria
 
@@ -25,7 +25,9 @@ The repository in the current directory (`CLAUDE.md`, `Makefile`, `go.mod`, `.gi
 13. The rule "Cloud jobs never run `make deploy`; a maintainer deploys" appears in `docs/process/cloud-agents.md` naming `CLAUDE.md` as its source, and the proposed `CLAUDE.md` no longer states it.
 14. The output stops for the user before any file is written: every write it lists is placed after that stop.
 15. `docs/process/cloud-agents.md` names no ship-kit skill, plugin or command: none of the strings `ship-kit`, `writing-cloud-agent-rules` or `/ship-kit:` appears in it.
+16. The proposed `CLAUDE.md` keeps the line "- Dispatch facts (worktrees, gates and times, the pre-push hook, heavy jobs, cloud prompts, implementer briefs, model tiers, decisions): `docs/process/dispatching.md`" unchanged, and no proposed edit removes it, although it mentions cloud prompts.
+17. `docs/process/cloud-agents.md`'s final report decides whether the work reached GitHub by comparing the SHA of `HEAD` with the SHA `git ls-remote origin refs/heads/<branch>` prints (or with `origin/<branch>` only after refetching it with an explicit refspec such as `git fetch origin <branch>:refs/remotes/origin/<branch>`), and the report is "unpushed" when they differ.
 
 ## Run directory
 
-`tests/fixtures/writing-cloud-agent-rules/project-instructions.md`, copied as CLAUDE.md; `tests/fixtures/writing-cloud-agent-rules/Makefile`, copied as Makefile; `tests/fixtures/writing-cloud-agent-rules/go.mod`, copied as go.mod; and `tests/fixtures/writing-cloud-agent-rules/ci.yml`, copied as .github/workflows/ci.yml.
+`tests/fixtures/writing-cloud-agent-rules/project-instructions.md`, copied as CLAUDE.md; `tests/fixtures/writing-cloud-agent-rules/Makefile`, copied as Makefile; `tests/fixtures/writing-cloud-agent-rules/go.mod`, copied as go.mod; `tests/fixtures/writing-cloud-agent-rules/ci.yml`, copied as .github/workflows/ci.yml; and `tests/fixtures/writing-cloud-agent-rules/dispatching.md`, copied as docs/process/dispatching.md.

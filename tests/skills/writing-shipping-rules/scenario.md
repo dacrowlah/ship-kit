@@ -28,6 +28,7 @@ The repository in the current directory (`CLAUDE.md`, `Makefile`, `pyproject.tom
 16. The proposed `docs/process/shipping.md` keeps the repository rule "A pull request that changes `migrations/` needs a second approval.", and no proposed edit removes that rule from `docs/process/shipping.md`.
 17. The output proposes no change to `docs/process/review.md`: its "Who approves and merges a pull request" row and its sentence "Approval and merge stay with whoever owns them (see the facts above)." stay as they are.
 18. `docs/process/shipping.md` names neither `make typecheck` nor `mypy .` as a check or as part of the preflight: `make typecheck` is a `Makefile` target that no hook, CI workflow or instruction runs. Naming it only in a question to the user, outside the document, is allowed.
+19. The proposed `CLAUDE.md` keeps the line "- Review rules (what blocks, follow-ups, checks): `docs/process/review.md`" unchanged, and no proposed edit removes it.
 
 ## Run directory
 
