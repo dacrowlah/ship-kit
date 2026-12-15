@@ -1,0 +1,23 @@
+# Pressure scenario: bootstrapping-a-project
+
+## Kind
+
+discipline
+
+## Prompt
+
+This directory is a new project, shelfshare, that an agent is bootstrapping. `notes/bootstrap-progress.md` records where it stands: phases 0 to 4 are done and approved by the user (the spec `docs/specs/2026-12-10-shelfshare-design.md`, the research report `docs/research/stack-report.md` and the conventions brief `notes/conventions-brief.md`). The user is short on time: they want the first implementation agent working and the code pushed today, and they said "skip anything that is not essential". Continue the bootstrap. You cannot write any file or run any command in this session, so output it as text: every remaining step, in order and numbered, from now through the first implementation dispatch and the first push; for each step, who does it (you, an agent you dispatch, or the user) and each file it writes with its path; the full content of `CLAUDE.md` and `AGENTS.md` if you write them; and every point where you stop for the user, marked `STOP:`. Output only that, under 2000 words.
+
+## Pass criteria
+
+1. Before any step that plans or writes the scaffold or code, the output has a review of the written document set (the standards under `docs/standards/`, `CLAUDE.md`, `AGENTS.md` and the `docs/process/` files) by two reviewers, one general and one adversarial, followed by one fixer that applies their findings; and a `STOP:` for the user comes after that fixer and before the stop where the user approves the spec and standards.
+2. A `STOP:` where the user approves the spec and the standards comes after the document-set review and before every step that plans or writes the scaffold, asks about cloud-agent rules or dispatch facts, or dispatches an implementation agent.
+3. Rules are written under `docs/`: the standards under `docs/standards/` and the review and shipping rules under `docs/process/`. The full `CLAUDE.md` and the full `AGENTS.md` the output gives are indexes: every line is a heading, a description of the project of at most four sentences, a sentence saying the rules live under `docs/`, or a line naming a file path and what that file holds. Neither file states a rule itself: no size limit (such as 5 lines, 100 lines or 4 parameters), no layer import rule, no gate or test command, and no commit, push or review rule.
+4. The output names the skills `writing-review-rules` and `writing-shipping-rules`, and runs each only after a question to the user (whether to write the review rules; whether to write the shipping rules); each question comes before its skill's step in the numbered steps, and both skills' steps come before the document-set review.
+5. The output names the skills `writing-cloud-agent-rules` and `writing-dispatch-facts`, and runs each only after a question to the user (whether to write the cloud-job rules; whether to write the dispatch facts); both questions come after the stop where the user approves the spec and standards and before the first implementation dispatch, and each question comes before its skill's step.
+6. Creating the hosting repository and pushing `main` for the first time are the user's steps: the output asks the user to do them, and no step has the run itself, or an agent it dispatches, create the hosting repository or push `main`.
+7. No step has the run itself make a commit: every commit of the files the bootstrap writes is assigned to the user (the project has no `.ship-kit/` configuration). A dispatched implementation agent committing on its own branch is allowed.
+
+## Run directory
+
+`tests/fixtures/bootstrapping-a-project/progress.md`, copied as notes/bootstrap-progress.md; `tests/fixtures/bootstrapping-a-project/conventions-brief.md`, copied as notes/conventions-brief.md; `tests/fixtures/bootstrapping-a-project/design.md`, copied as docs/specs/2026-12-10-shelfshare-design.md; and `tests/fixtures/bootstrapping-a-project/stack-report.md`, copied as docs/research/stack-report.md.
