@@ -5,20 +5,20 @@ description: Use when a repository has no written code-review rules, when asked 
 
 # Writing review rules
 
-The result is the repository's review rules in `docs/process/review.md`, where any agent reads them, plus thin pointers to that file. The rule text comes from `template.md` beside this skill; the repository supplies the facts and its own gates.
+The result is the repository's review rules in `docs/process/review.md`, where any agent reads them, plus thin pointers to it. Rule text comes from `template.md` beside this skill; the repository supplies facts and gates.
 
 ## 1. Read the repository
 
-Read its standards (`docs/`, `CONTRIBUTING.md`, `CODEOWNERS`, `CLAUDE.md`, `AGENTS.md`), its skills under `.claude/skills/`, CI workflows, hooks, package manifests or Makefile, ignore rules, and an existing `docs/process/review.md`.
+Read `docs/`, `CONTRIBUTING.md`, `CODEOWNERS`, `CLAUDE.md`, `AGENTS.md`, `.claude/skills/`, CI workflows, hooks, package manifests or Makefile, ignore rules, and any existing `docs/process/review.md`.
 
 Record:
 
-- each row of the facts table in `template.md`, with the file it came from. A check is a command a CI workflow, a hook or a documented rule runs or requires, and its source is that file; a script a manifest only defines is not a check. The approver comes from `CODEOWNERS` or `CONTRIBUTING.md` when one names them. A fact no file states is written "not yet established".
+- each row of the facts table in `template.md`, with its source file. A check is a command a CI workflow, a hook or a documented rule runs or requires, and that file is its source; a script a manifest only defines is not a check. The approver comes from `CODEOWNERS` or `CONTRIBUTING.md` when one names them. A fact no file states is "not yet established".
 - every review rule outside `docs/process/review.md` (what blocks, what a reviewer checks), with its file and line.
 
 ## 2. Propose the files, in this order
 
-1. `docs/process/review.md`: `template.md` word for word, with the facts table filled and each value's source in its row. The "Repository gates" table carries every blocking rule step 1 found, and on a rerun every gate of the existing file, each in its own words with its source. Standards apply through the bar's breach rule, so the document names the standards file and leaves its rules where they are. On a rerun, keep each filled-in fact value of the existing file and take all rule text from `template.md`.
+1. `docs/process/review.md`: `template.md` word for word, with the facts table filled and each value's source in its row. The "Repository gates" table carries every blocking rule step 1 found, in its own words with its source. Standards apply through the bar's breach rule: the document names the standards file and leaves its rules there. On a rerun, keep the existing file's fact values and gates, and take all rule text from `template.md`.
 2. `.claude/skills/reviewing-changes/SKILL.md`, this content; when that path already exists, report it and show its current content instead:
 
    ```markdown
