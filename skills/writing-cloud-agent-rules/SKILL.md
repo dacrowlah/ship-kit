@@ -13,12 +13,12 @@ Read `docs/` (`docs/process/` included), `CONTRIBUTING.md`, `CLAUDE.md`, `AGENTS
 
 Record:
 
-- each row of the facts table in `template.md`, with its source file. A check is a command a hook, a CI workflow or a documented rule runs, quoted as written; a script a manifest only defines is not a check. The preflight's own steps come from the file that defines the preflight as those steps. A fact no file states is "not yet established".
+- each row of the facts table in `template.md`, with its source file. A check is a command a hook, a CI workflow or a documented rule runs, quoted as written; a script a manifest only defines is not a check. The preflight's own steps come from the file that defines the preflight as those steps. A value the rule text contradicts, such as a review-seat model below the top tier, stays out of the table and is a question. A fact no file states is "not yet established".
 - every rule for cloud jobs that is not `template.md`'s own text, with its file and line, and whether the rule text contradicts it.
 
 ## 2. Propose the files, in this order
 
-1. `docs/process/cloud-agents.md`: `template.md` word for word, with the facts table filled and each value's source in its row. "Repository rules" carries each rule step 1 found that the rule text does not contradict, in its own words with its source. On a rerun, keep the existing values and repository rules, and take all rule text from `template.md`.
+1. `docs/process/cloud-agents.md`: `template.md` word for word, with the facts table filled and each value's source in its row. "Repository rules" carries each rule step 1 found that the rule text does not contradict, in its own words with its source. On a rerun, keep the existing values and the repository rules the rule text does not contradict; each contradicted one is a question at the stop. Take all rule text from `template.md`.
 2. `.claude/skills/cloud-agent/SKILL.md`, this content; when that path already exists, report it and show its current content instead:
 
    ```markdown
@@ -38,7 +38,7 @@ Record:
    - Cloud-job rules (setup, branch, long runs, GitHub limits, review loop, report): `docs/process/cloud-agents.md`
    ```
 
-4. For each cloud-job rule step 1 found in `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or a `docs/` file outside `docs/process/`: the edit that removes it there, whether the document carries it or the rule text contradicts it. Files under `docs/process/`, hooks, CI, build files and skills stay as they are.
+4. For each cloud-job rule (one that names cloud jobs; a general rule stays) step 1 found in `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or a `docs/` file outside `docs/process/`: the edit that removes it there, whether the document carries it or the rule text contradicts it. Files under `docs/process/`, hooks, CI, build files and skills stay as they are.
 
 ## 3. Stop for the user
 

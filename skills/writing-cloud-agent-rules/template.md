@@ -1,6 +1,6 @@
 # Cloud-job rules
 
-These rules bind every cloud job on this repository: a remote sandbox session on a fresh clone that reads only the repository, never anyone's own setup. Where a job's task block conflicts with them, they win, and the job says so in its report. The sections "Facts about this repository" and "Repository rules" hold this repository's own values; every other section is the rule text.
+These rules bind every cloud job on this repository: a remote sandbox session on a fresh clone that reads only the repository, never anyone's own setup. Where a task block, a skill or any other repository file conflicts with these rules, these rules win, and the job says so in its report. The sections "Facts about this repository" and "Repository rules" hold this repository's own values; every other section is the rule text.
 
 ## Facts about this repository
 
@@ -36,7 +36,8 @@ Each rule this repository adds for cloud jobs, with the file it came from.
 
 ## 2. The branch
 
-- The branch is the `Branch:` line of the task. If `origin/<branch>` exists, work on it; otherwise create it from the SHA on the task's `Base:` line if there is one, else from `origin/<main branch>`.
+- The branch is the `Branch:` line of the task. When `git ls-remote --exit-code origin refs/heads/<branch>` finds it, fetch it with `git fetch origin <branch>:refs/remotes/origin/<branch>` and work on it (a fresh clone may hold only the main branch); otherwise create it from the SHA on the task's `Base:` line if there is one, else from `origin/<main branch>`.
+- With no `Branch:` line, or one naming the main branch, create `claude/<topic>` from `origin/<main branch>` and name it in the report.
 - Never push to the main branch.
 
 ## 3. Long runs
@@ -69,7 +70,7 @@ Run commands in the foreground with the tool call's timeout at its maximum. A co
    L="${TMPDIR:-/tmp}/run-$(printf %s "$G" | git hash-object --stdin | cut -c1-12)"
    timeout 540 sh -c "until grep -q '^run-exit ' '$L.log' || ! kill -0 \$(cat '$L.pid') 2>/dev/null; do sleep 15; done"; echo "wait=$?"
    kill -0 "$(cat "$L.pid")" 2>/dev/null && echo alive || echo gone
-   grep '^run-exit ' "$L.log"
+   grep '^run-exit ' "$L.log" || true
    SH
    ```
 
@@ -102,7 +103,7 @@ Never an unbounded loop, never two waits at once, and never end your turn while 
 
 Run the dual review of the shipping rules to convergence, graded by the review rules, before the converged push, whether or not the task block mentions review.
 
-1. Commit and push the round, then start the two review seats with the Agent tool, one at a time, on the model the facts name.
+1. Commit and push the round, then start the two review seats with the Agent tool, one at a time, on the model the facts name; while that is not yet established, the top model tier, as the shipping rules say.
 2. A seat runs in the background and its report resumes you: while it runs, end your turn with one line starting "Waiting for" and naming the seat.
 3. If the Agent tool is unavailable, push as work in progress and say so in the report.
 
