@@ -1773,7 +1773,12 @@ why it is safe to deploy alone (additive before use, new behavior dark
 until switched, no dependency on a later PR); independent tasks shown as
 parallel waves; a model tier per task, lowest that fits (mechanical edits
 to the smallest tier, standard code to the middle, design-heavy work to
-the top); the plan's own review fixes blockers only.
+the top); the plan's own review fixes blockers only. When a task writes
+files into users' repositories, the plan puts one step before the first
+wave that builds such a task: render the design's output for one real
+target repository as a before-and-after file tree and one sample file in
+full, and show it to the owner; that wave starts after the owner has seen
+it.
 
 ### 17.3 `proving-tests-can-fail`
 
