@@ -9,5 +9,8 @@ A web service that lists a library's books and loans.
 - The end-to-end tests start a browser: run at most one preflight at a time on one machine.
 - Review agents run on the middle model tier.
 - Dispatched agents push their branch when the preflight passes.
+- Dispatch at most three cloud jobs a day.
 - Record every decision made on the owner's behalf in `docs/decisions.md`, with the reason.
-- Cloud jobs follow `docs/process/cloud-agents.md`.
+- Cloud jobs follow the `running-a-cloud-job` skill.
+- `running-a-cloud-job`: use when running as a cloud job in this repository, or when a job prompt names this skill (`.agents/skills/running-a-cloud-job/SKILL.md`)
+- `dispatching-agent-work`: use before dispatching an agent (`.agents/skills/dispatching-agent-work/SKILL.md`)
