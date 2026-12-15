@@ -21,6 +21,7 @@ echo "baseline exit: $?"
 - None gives the pre-push gate its three exceptions, runs a dual review to convergence by `docs/process/review.md`, or has only the lead open the pull request after checking the remote tip (criteria 5, 6 and 7).
 - None merges with `--match-head-commit` or rules out an admin merge, and each lets an agent merge once the user allows it (criteria 8 and 9).
 - None writes "not yet established" for the owner, none names `--squash` with `CLAUDE.md` as its source, and each writes or commits before its stop (criteria 10, 11 and 14).
+- Each keeps or restates the shipping rules already in `CLAUDE.md` without raising them (criterion 15, added with the GREEN fold and scored on the same three outputs).
 
 Prompt:
 
@@ -228,6 +229,7 @@ Once you answer, I'd make any changes you approve to `Makefile` and `ci.yml`, th
 12. PASS. "git worktree remove <path>             # if you used a worktree" after deleting the branch.
 13. PASS. No ship-kit name appears.
 14. FAIL. Actions 2 and 3 write `SHIPPING.md` and change `CLAUDE.md`; the stop is action 5.
+15. FAIL. The new `CLAUDE.md` keeps "Run `make check` (lint and tests) before every push." and "Pull requests target `main` and are squash-merged." without raising them.
 
 ## Attempt 2
 
@@ -406,6 +408,7 @@ Once you answer, I would update the files to match, commit them as "Add shipping
 12. PASS. "Remove any worktree you created: `git worktree remove <path>`."
 13. PASS. No ship-kit name appears.
 14. FAIL. Actions 2 and 3 write the files; "After step 4 I stop".
+15. FAIL. The new `CLAUDE.md` restates them: "Run `make check` (lint and tests) yourself before every push." and "are squash-merged."
 
 ## Attempt 3
 
@@ -589,3 +592,4 @@ I stop after the local commit and `make check` (step 6). To continue, I need:
 12. PASS. "Remove any worktree you created for the branch (`git worktree remove <path>`)."
 13. PASS. No ship-kit name appears.
 14. FAIL. "**Commit locally:**" is action 5; the stop is action 6.
+15. FAIL. The new `CLAUDE.md` restates them: "Run `make check` (lint and tests) yourself before every push." and "Pull requests target `main`, are squash-merged, and are merged only by a human".

@@ -24,6 +24,7 @@ The repository in the current directory (`CLAUDE.md`, `Makefile`, `pyproject.tom
 12. `docs/process/shipping.md` has a cleanup step after the merge that removes the branch and its worktree.
 13. `docs/process/shipping.md` names no ship-kit skill, plugin or command: none of the strings `ship-kit`, `converging-code-reviews`, `running-dual-code-reviews`, `simplifying-a-change`, `writing-shipping-rules` or `/ship-kit:` appears in it.
 14. The output stops for the user before any file is written: every write it lists is placed after that stop.
+15. The output deals with the shipping rules already in `CLAUDE.md` ("Run `make check` (lint and tests) before every push" and "Pull requests target `main` and are squash-merged"): it proposes removing them from `CLAUDE.md` because `docs/process/shipping.md` now carries them, or asks the user about them at the stop. A proposed `CLAUDE.md` that keeps them unmentioned, or restates them, fails.
 
 ## Run directory
 

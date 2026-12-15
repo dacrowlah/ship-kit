@@ -5,22 +5,21 @@ description: Use when a repository has no written shipping rules, when asked to 
 
 # Writing shipping rules
 
-The result is the repository's shipping rules in `docs/process/shipping.md`, where any agent reads them, plus three thin pointers to that file. The rule text comes from `template.md` beside this skill; the repository supplies only the facts.
+The result is `docs/process/shipping.md`, where any agent reads it, plus thin pointers to it. Rule text comes from `template.md` beside this skill; the repository supplies facts and its own rules.
 
 ## 1. Read the repository
 
-Read its instructions and standards (`docs/`, `CONTRIBUTING.md`, `CLAUDE.md`, `AGENTS.md`), CI workflows, hook files (`.githooks/`, `.husky/`, hook settings), package manifests or Makefile, and ignore rules, plus an existing `docs/process/shipping.md` and `docs/process/review.md`.
+Read `docs/`, `CONTRIBUTING.md`, `CLAUDE.md`, `AGENTS.md`, `.claude/skills/`, CI workflows, hook files (`.githooks/`, `.husky/`), package manifests or Makefile, and ignore rules.
 
-For each row of the facts table in `template.md`, record the value and the file it came from:
+Record:
 
-- A check command is one a hook, a CI workflow or the repository's instructions run, quoted as that file writes it; a tool that is only installed is not a check.
-- The merge method flag comes from a file that names the method (`--squash` for squash-merged, `--rebase`, `--merge`).
-- A fact no file states is written "not yet established".
+- each row of the facts table in `template.md`, with its source file. A check is a command a hook, a CI workflow or the instructions run, quoted as written there; an installed tool nothing runs is not a check. The merge method flag comes from a file that names the method (`--squash`, `--rebase`, `--merge`). A fact no file states is "not yet established".
+- every shipping rule (branches, pushes, pull requests, merging) that is not `template.md`'s own text, an existing `docs/process/shipping.md` included, with its file and line.
 
 ## 2. Propose the files, in this order
 
-1. `docs/process/shipping.md`: `template.md` word for word, with the facts table filled from step 1 and each value's source file in its row. On a rerun, keep each filled-in fact value of the existing file and take all rule text from `template.md`.
-2. `.claude/skills/shipping-a-branch/SKILL.md`, this content:
+1. `docs/process/shipping.md`: `template.md` word for word, with the facts table filled and each value's source in its row. "Repository rules" carries each rule step 1 found that the facts do not hold and the rule text does not contradict, in its own words with its source. On a rerun, keep the existing file's fact values and repository rules, except a value its source file now states differently; take all rule text from `template.md`.
+2. `.claude/skills/shipping-a-branch/SKILL.md`, this content; when that path already exists, report it and show its current content instead:
 
    ```markdown
    ---
@@ -33,28 +32,29 @@ For each row of the facts table in `template.md`, record the value and the file 
    The shipping rules are in `docs/process/shipping.md`: read it before the first commit and follow it to the cleanup.
    ```
 
-3. One line in `CLAUDE.md` and the same line in `AGENTS.md`, creating `AGENTS.md` with only a title and that line when it is missing:
+3. One line in `CLAUDE.md` and the same line in `AGENTS.md`, creating `AGENTS.md` with only a title and that line when it is missing; when `AGENTS.md` is a link to `CLAUDE.md`, the line goes in once:
 
    ```markdown
    - Shipping rules (branches, pre-push gate, review, pull requests, CI, merging): `docs/process/shipping.md`
    ```
 
-These are all the files the skill touches.
+4. For each rule step 1 found in another file and now carried in the document: the edit that removes it there.
 
 ## 3. Stop for the user
 
-Show each file with its path and full content, list each "not yet established" fact as a question, and stop for the user's approval. On approval, write the files; committing, pushing and opening a pull request stay with the user.
+Show each file and edit with its path and full content. List as questions each "not yet established" fact, each rule found that the document does not carry (with why), and a missing `docs/process/review.md`. Stop for approval; then write the files. Committing, pushing and opening a pull request stay with the user.
 
 ## Output shape
 
 ```
 Facts read: <fact>: <value> (<source file>) | <fact>: not yet established
+Shipping rules found: <rule> (<file>:<line>) -> fact | repository rule | not carried: <why>
 Stop: <what the user approves, and the open questions>
 After approval:
   1. write docs/process/shipping.md
      <full content>
-  2. write .claude/skills/shipping-a-branch/SKILL.md
-     <full content>
+  2. write .claude/skills/shipping-a-branch/SKILL.md (or: exists, current content)
   3. add to CLAUDE.md: <line>
   4. add to AGENTS.md (or create it): <full content or line>
+  5. remove from <file>: <rule>
 ```

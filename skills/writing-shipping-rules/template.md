@@ -1,6 +1,6 @@
 # Shipping rules
 
-How a branch becomes merged code in this repository. Every person, agent and cloud job follows these steps, and a task brief does not override them. "The lead" is the session that dispatched the work and talks to the owner; "the owner" approves approaches. The section "Facts about this repository" holds this repository's own values; every other section is the rule text.
+How a branch becomes merged code in this repository. Every person, agent and cloud job follows these steps, and a task brief does not override them. "The lead" is the session that dispatched the work and talks to the owner; "the owner" approves approaches. The sections "Facts about this repository" and "Repository rules" hold this repository's own values; every other section is the rule text.
 
 ## Facts about this repository
 
@@ -11,12 +11,20 @@ How a branch becomes merged code in this repository. Every person, agent and clo
 | Full preflight: the checks a push needs | `<command>` | `<file that runs or defines it>` |
 | Pre-push hook | `<path>`, turned on with `<command>` | `<file>` |
 | Checks beyond the preflight (browser, device, manual) | not yet established | - |
-| How CI reports checks and review findings | `<workflow file>`: `<what it runs, on which events>`; `<CI reviewer, or no CI reviewer>` | `<file>` |
+| How CI reports checks and review findings | `<workflow file>`: `<what it runs, on which events>`; `<CI reviewer a file names, or not yet established>` | `<file>` |
 | Merge method flag | not yet established | - |
 | Owner (approves approaches) | not yet established | - |
 | Merge limits the owner set | not yet established | - |
 
 A value written "not yet established" is open: ask the user before relying on it.
+
+## Repository rules
+
+Each rule this repository adds to the steps below, with the file it came from.
+
+| Rule | Source |
+|---|---|
+| `<rule, in its own words>` | `<file it came from>` |
 
 ## 1. Branches
 
@@ -35,7 +43,7 @@ A push needs, on the final tree:
 Three exceptions, each named in the report's first line:
 
 - **Fails on the main branch too:** a check that fails the same way on the main branch at the branch's base does not block the push. Record the evidence and leave the unrelated code alone.
-- **Work in progress:** a cloud job pushes its branch after every commit, without the gate, so its work survives the sandbox. A failed push is retried with the next commit; the report names any commits not pushed.
+- **Work in progress:** a cloud job pushes its branch after every commit without waiting for the gate, so its work survives the sandbox; the hook still runs. A refused or failed push is retried with the next commit; the report names any commits not pushed.
 - **The hook says push again:** push again once. Any other refusal is reported and left in place.
 
 Every push runs the hook: never `--no-verify`. When CI fails on something the preflight passed, fix the preflight too.

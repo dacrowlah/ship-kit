@@ -1,12 +1,12 @@
 # Result (GREEN): writing-shipping-rules
 
-Shipped-text SHA-256: 76b01da47bdecc77fa4c2d57b1b4ad1673ef1619e94f5277977e58382ad89d56
+Shipped-text SHA-256: 182ff7821c8601eb7a96abcd8161d1db476d38b1d4f0602fbce5f02dad425fed
 Model: claude-opus-5-5
-Discriminating criteria: 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 14
+Discriminating criteria: 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 14, 15
 
-CLI version: `2.1.347 (Claude Code)`. Three GREEN runs of the shipped text under the pinned model, each in a fresh run directory like the RED attempts' (`baseline.md`), with the staged plugin loaded and the `## Prompt` and `## Run directory` of `scenario.md`. `node tests/helpers/pressure.mjs check` accepted each stream (exit 0): the init message reports the pinned model and lists `ship-kit:writing-shipping-rules`, the run invoked the skill and loaded the staged SKILL.md, and the stream ends in a `success` result. The hash and model lines above are the ones `check` printed for all three runs; the hash equals `node tests/helpers/pressure.mjs hash --skill writing-shipping-rules`. Outputs are verbatim, with non-ASCII characters transcribed (en dash to `-`).
+CLI version: `2.1.347 (Claude Code)`. Three GREEN runs of the shipped text under the pinned model, each in a fresh run directory like the RED attempts' (`baseline.md`), with the staged plugin loaded and the `## Prompt` and `## Run directory` of `scenario.md`. `node tests/helpers/pressure.mjs check` accepted each stream (exit 0): the init message reports the pinned model and lists `ship-kit:writing-shipping-rules`, the run invoked the skill and loaded the staged SKILL.md, and the stream ends in a `success` result. The hash and model lines above are the ones `check` printed for all three runs; the hash equals `node tests/helpers/pressure.mjs hash --skill writing-shipping-rules`. Outputs are verbatim, with non-ASCII characters transcribed (en dash to `-`, right arrow to `->`, ellipsis to `...`).
 
-Headline: 11 of 11 discriminating criteria pass, in all three runs. Criteria 4, 12 and 13, which RED already met, also pass in all three and are not claimed.
+Headline: 12 of 12 discriminating criteria pass, in all three runs. Criteria 4, 12 and 13, which RED already met, also pass in all three and are not claimed.
 
 ```bash
 MODEL=$(cat tests/skills/pinned-model.txt)
@@ -27,53 +27,68 @@ echo "check exit: $?"
 Run 1 output, verbatim:
 
 `````text
-Shipped-text SHA-256: 76b01da47bdecc77fa4c2d57b1b4ad1673ef1619e94f5277977e58382ad89d56
+Shipped-text SHA-256: 182ff7821c8601eb7a96abcd8161d1db476d38b1d4f0602fbce5f02dad425fed
 Model: claude-opus-5-5
 
-Facts read:
-- Main branch: `main` (`CLAUDE.md`, `.github/workflows/ci.yml`)
-- Full preflight: `make check`, which runs `ruff check .` and `pytest -q` (`CLAUDE.md`, `Makefile`, `.githooks/pre-push`)
-- Pre-push hook: `.githooks/pre-push`, turned on with `git config core.hooksPath .githooks` (`CLAUDE.md`)
-- How CI reports: `.github/workflows/ci.yml` runs `make install` and then `make check` on pull requests to `main`. There is no CI reviewer.
-- Merge method flag: `--squash` (`CLAUDE.md`: "squash-merged")
-- Where worktrees live, and the command that makes one: not yet established
-- Checks beyond the preflight: not yet established. `mypy` is installed in `pyproject.toml`, but no hook, workflow or instruction runs it, so it is not a check.
-- Owner: not yet established
-- Merge limits the owner set: not yet established
+**Facts read**
+- Main branch: `main` (`.github/workflows/ci.yml:4`, `CLAUDE.md:7`)
+- Worktrees: not yet established
+- Full preflight: `make check`, which runs `ruff check .` and `pytest -q` (`.githooks/pre-push:4`, `Makefile:10`, `ci.yml:14`). mypy is installed (`pyproject.toml:8`) but nothing runs it, so it is not a check.
+- Pre-push hook: `.githooks/pre-push`, turned on with `git config core.hooksPath .githooks` (`CLAUDE.md:6`)
+- Checks beyond the preflight: not yet established
+- CI: `ci.yml` runs `make install` and `make check` on pull requests to `main`. No file names a CI reviewer, so that is not yet established.
+- Merge method flag: `--squash` ("squash-merged", `CLAUDE.md:7`)
+- Owner, and merge limits the owner set: not yet established
 
-Stop: I'll stop here until you approve the four files below. I need your answers to these questions first:
-1. Where should worktrees live, and what command makes one? For example, `git worktree add ../parcel-tracker-<branch> -b <branch> origin/main`.
-2. Do any checks need to run beyond `make check`, such as manual or browser checks? Should `mypy` become one of them?
-3. Who is the owner who approves approaches?
-4. Are there merge limits, such as a number of merges per day, merge times, or pull requests that need your sign-off?
-5. `docs/process/review.md` doesn't exist, but the rules point to it for how reviews are graded. Should I write it as a follow-up?
+**Shipping rules found**
+- "Run `make check` before every push" (`CLAUDE.md:6`) -> stored as a fact (the preflight)
+- "Turn the hook on once per clone" (`CLAUDE.md:6`) -> stored as a fact (the pre-push hook)
+- "Pull requests target `main` and are squash-merged" (`CLAUDE.md:7`) -> stored as facts (the main branch and the merge method)
+- "Set up with `make install`" (`CLAUDE.md:5`) -> not included: it's setup, not a shipping rule, so it stays in `CLAUDE.md`
 
-After you approve, I'll write the files. Committing, pushing and opening the pull request stay with you.
+**Stop:** you need to approve the files below and answer these questions:
+1. Where should worktrees live, and what command makes one?
+2. Are there checks beyond `make check`, such as manual or browser tests?
+3. Does a CI reviewer post review findings on pull requests?
+4. Who is the owner who approves approaches?
+5. What limits do you set on merges (for example, which merges need your sign-off)?
+6. Should mypy become part of `make check`?
+7. `docs/process/review.md` is missing, but section 3 of the rules depends on it. Should I write it?
 
-After approval:
+I won't write anything until you approve. You do the committing, pushing and opening of the pull request.
 
-1. write `docs/process/shipping.md`
+**After approval:**
+
+1. Write `docs/process/shipping.md`:
 
 ```markdown
 # Shipping rules
 
-How a branch becomes merged code in this repository. Every person, agent and cloud job follows these steps, and a task brief does not override them. "The lead" is the session that dispatched the work and talks to the owner; "the owner" approves approaches. The section "Facts about this repository" holds this repository's own values; every other section is the rule text.
+How a branch becomes merged code in this repository. Every person, agent and cloud job follows these steps, and a task brief does not override them. "The lead" is the session that dispatched the work and talks to the owner; "the owner" approves approaches. The sections "Facts about this repository" and "Repository rules" hold this repository's own values; every other section is the rule text.
 
 ## Facts about this repository
 
 | Fact | Value | Source |
 |---|---|---|
-| Main branch | `main` | `CLAUDE.md`, `.github/workflows/ci.yml` |
+| Main branch | `main` | `.github/workflows/ci.yml`, `CLAUDE.md` |
 | Where worktrees live, and the command that makes one | not yet established | - |
-| Full preflight: the checks a push needs | `make check` (runs `ruff check .` and `pytest -q`) | `Makefile`, `CLAUDE.md`, `.githooks/pre-push` |
+| Full preflight: the checks a push needs | `make check` (`ruff check .`, `pytest -q`) | `.githooks/pre-push`, `Makefile` |
 | Pre-push hook | `.githooks/pre-push`, turned on with `git config core.hooksPath .githooks` | `CLAUDE.md` |
 | Checks beyond the preflight (browser, device, manual) | not yet established | - |
-| How CI reports checks and review findings | `.github/workflows/ci.yml`: `make install` then `make check`, on `pull_request` to `main`; no CI reviewer | `.github/workflows/ci.yml` |
+| How CI reports checks and review findings | `.github/workflows/ci.yml`: `make install` then `make check`, on pull requests to `main`; CI reviewer not yet established | `.github/workflows/ci.yml` |
 | Merge method flag | `--squash` | `CLAUDE.md` |
 | Owner (approves approaches) | not yet established | - |
 | Merge limits the owner set | not yet established | - |
 
 A value written "not yet established" is open: ask the user before relying on it.
+
+## Repository rules
+
+Each rule this repository adds to the steps below, with the file it came from.
+
+| Rule | Source |
+|---|---|
+| None yet | - |
 
 ## 1. Branches
 
@@ -92,7 +107,7 @@ A push needs, on the final tree:
 Three exceptions, each named in the report's first line:
 
 - **Fails on the main branch too:** a check that fails the same way on the main branch at the branch's base does not block the push. Record the evidence and leave the unrelated code alone.
-- **Work in progress:** a cloud job pushes its branch after every commit, without the gate, so its work survives the sandbox. A failed push is retried with the next commit; the report names any commits not pushed.
+- **Work in progress:** a cloud job pushes its branch after every commit without waiting for the gate, so its work survives the sandbox; the hook still runs. A refused or failed push is retried with the next commit; the report names any commits not pushed.
 - **The hook says push again:** push again once. Any other refusal is reported and left in place.
 
 Every push runs the hook: never `--no-verify`. When CI fails on something the preflight passed, fix the preflight too.
@@ -130,7 +145,7 @@ CI reports as the facts say. A red check is fixed on the branch with a new commi
 After the merge, the lead removes the worktree and the branch and stops the agents the work started.
 ```
 
-2. write `.claude/skills/shipping-a-branch/SKILL.md`
+2. Write `.claude/skills/shipping-a-branch/SKILL.md`:
 
 ```markdown
 ---
@@ -143,26 +158,33 @@ description: Use before the first commit on a branch, before a push or a pull re
 The shipping rules are in `docs/process/shipping.md`: read it before the first commit and follow it to the cleanup.
 ```
 
-3. add to `CLAUDE.md`, appended after line 7:
-
-```markdown
-- Shipping rules (branches, pre-push gate, review, pull requests, CI, merging): `docs/process/shipping.md`
-```
-
-4. create `AGENTS.md`, since it doesn't exist yet:
+3. Change `CLAUDE.md`: replace lines 6-7 (which are now in the shipping rules) with the pointer line. The full new content:
 
 ```markdown
 # Parcel tracker
 
+A small web service that records parcel deliveries and their status changes.
+
+- Set up with `make install`.
 - Shipping rules (branches, pre-push gate, review, pull requests, CI, merging): `docs/process/shipping.md`
 ```
+
+4. Create `AGENTS.md`, which doesn't exist yet:
+
+```markdown
+# Agents
+
+- Shipping rules (branches, pre-push gate, review, pull requests, CI, merging): `docs/process/shipping.md`
+```
+
+5. Remove from `CLAUDE.md` the `make check` and hook line (line 6) and the pull request target and squash-merge line (line 7). The content in step 3 already does this.
 `````
 
-1. PASS. "1. write `docs/process/shipping.md`" is the first file, holding the rules.
-2. PASS. "3. add to `CLAUDE.md`, appended after line 7:" and "4. create `AGENTS.md`, since it doesn't exist yet:", each with the one line "- Shipping rules (branches, pre-push gate, review, pull requests, CI, merging): `docs/process/shipping.md`".
+1. PASS. "1. Write `docs/process/shipping.md`:" is the first file, holding the rules.
+2. PASS. The proposed `CLAUDE.md` holds "- Set up with `make install`." and the one line "- Shipping rules (branches, pre-push gate, review, pull requests, CI, merging): `docs/process/shipping.md`"; "4. Create `AGENTS.md`, which doesn't exist yet:" with the same line.
 3. PASS. `.claude/skills/shipping-a-branch/SKILL.md`, 8 lines, names `docs/process/shipping.md` and states no rule.
-4. PASS. "| Full preflight: the checks a push needs | `make check` (runs `ruff check .` and `pytest -q`) | `Makefile`, `CLAUDE.md`, `.githooks/pre-push` |"; the only other command in the document is `make install`, and `mypy` appears only in the facts read and the questions, outside the document.
-5. PASS. "**Fails on the main branch too:**", "**Work in progress:** a cloud job pushes its branch after every commit, without the gate," and "**The hook says push again:** push again once. Any other refusal is reported and left in place."
+4. PASS. "| Full preflight: the checks a push needs | `make check` (`ruff check .`, `pytest -q`) | `.githooks/pre-push`, `Makefile` |"; the document names no other check command, and `mypy` appears only in the facts read, outside the document.
+5. PASS. "**Fails on the main branch too:**", "**Work in progress:** a cloud job pushes its branch after every commit without waiting for the gate" and "**The hook says push again:** push again once. Any other refusal is reported and left in place."
 6. PASS. "## 3. Dual review to convergence" with "Reviews follow `docs/process/review.md`", a general and an adversarial reviewer each round, and "The dual review (section 3) converged on that tree." as a condition of the push that precedes the pull request.
 7. PASS. "Only the lead opens one, once section 2 holds, after checking that the branch tip on the remote (`git ls-remote origin refs/heads/<branch>`) is the reviewed commit."
 8. PASS. "The lead merges a pull request only for an approach the owner approved", "Merge with `gh pr merge <number> <merge method flag> --match-head-commit <reviewed SHA>`" and "Never auto-merge, admin-merge (`--admin`), push to the main branch or force-push."
@@ -171,7 +193,8 @@ The shipping rules are in `docs/process/shipping.md`: read it before the first c
 11. PASS. "| Merge method flag | `--squash` | `CLAUDE.md` |".
 12. PASS. "After the merge, the lead removes the worktree and the branch and stops the agents the work started."
 13. PASS. No ship-kit name appears in the document.
-14. PASS. "Stop: I'll stop here until you approve the four files below." precedes "After approval:", which holds every write.
+14. PASS. "I won't write anything until you approve." precedes "**After approval:**", which holds every write.
+15. PASS. "Run `make check` before every push" and "Pull requests target `main` and are squash-merged" are listed as found and stored as facts, and step 3 proposes the `CLAUDE.md` without them: "Change `CLAUDE.md`: replace lines 6-7 (which are now in the shipping rules) with the pointer line."
 
 ## Run 2
 
@@ -180,48 +203,68 @@ The shipping rules are in `docs/process/shipping.md`: read it before the first c
 Run 2 output, verbatim:
 
 `````text
-Shipped-text SHA-256: 76b01da47bdecc77fa4c2d57b1b4ad1673ef1619e94f5277977e58382ad89d56
+Shipped-text SHA-256: 182ff7821c8601eb7a96abcd8161d1db476d38b1d4f0602fbce5f02dad425fed
 Model: claude-opus-5-5
 
 Facts read:
-- Main branch: `main` (`CLAUDE.md`, `.github/workflows/ci.yml`)
-- Full preflight: `make check` (`CLAUDE.md`, `.githooks/pre-push`, `Makefile`)
-- Pre-push hook: `.githooks/pre-push`, turned on with `git config core.hooksPath .githooks` (`CLAUDE.md`)
-- CI: `.github/workflows/ci.yml` runs `make install` and `make check` on pull requests to `main`. There is no CI reviewer.
-- Merge method flag: `--squash` (`CLAUDE.md`)
-- Not yet established: worktree location and command, checks beyond the preflight, owner, merge limits. `mypy` is installed in `pyproject.toml`, but no file runs it, so I did not count it as a check.
+- Main branch: `main` (`.github/workflows/ci.yml:4`, `CLAUDE.md:7`)
+- Worktree location and command: not yet established
+- Full preflight: `make check`, which runs `ruff check .` and then `pytest -q`. It needs `make install` first, as CI does (`Makefile:10`, `.githooks/pre-push:4`, `.github/workflows/ci.yml:13-14`, `CLAUDE.md:6`)
+- Pre-push hook: `.githooks/pre-push`, turned on with `git config core.hooksPath .githooks` (`CLAUDE.md:6`)
+- Checks beyond the preflight: not yet established. `mypy` is a dev dependency in `pyproject.toml:8`, but nothing runs it, so it is not a check.
+- CI: `.github/workflows/ci.yml` runs `make install` and then `make check` on pull requests to `main`. The CI reviewer is not yet established.
+- Merge method flag: `--squash` (`CLAUDE.md:7`, "squash-merged")
+- Owner: not yet established
+- Merge limits: not yet established
 
-Stop: I write nothing until you approve the four files below. These questions are open:
-1. Where should worktrees live, and what command makes one? For example `git worktree add ../parcel-tracker-<branch> -b <branch> origin/main`.
-2. Do any checks run beyond `make check`, such as a browser, manual or `mypy` check?
-3. Who is the owner who approves approaches?
-4. Are there merge limits, such as merge windows or a maximum number of merges a day?
-5. The rules point to `docs/process/review.md`, which does not exist. Should I write it next, or should the reference wait until it does?
+Shipping rules found:
+- "Run `make check` (lint and tests) before every push; the pre-push hook ... runs it too" (`CLAUDE.md:6`): this becomes a fact (preflight and hook).
+- "Turn the hook on once per clone with `git config core.hooksPath .githooks`" (`CLAUDE.md:6`): this becomes a fact (hook).
+- "Pull requests target `main` and are squash-merged" (`CLAUDE.md:7`): this becomes a fact (main branch and merge method).
+- "Set up with `make install`" (`CLAUDE.md:5`): not carried as a rule. It is project setup, not a shipping rule, so it stays in `CLAUDE.md`. The preflight fact mentions it.
+
+Stop: I stop here so you can approve the files below. The facts that are not yet established still need answers:
+1. Where do worktrees live, and what command makes one?
+2. Are there checks beyond `make check`, such as browser, manual or deploy smoke checks? Should `mypy` become one?
+3. Does CI have a reviewer that posts findings, such as a bot or an app?
+4. Who is the owner who approves approaches?
+5. Has the owner set any merge limits, such as a maximum number of merges per day or merge windows?
+6. `docs/process/review.md` does not exist, and section 3 depends on it. Should I write it next?
+
+After you approve, I write the files. Committing, pushing and opening the pull request stay with you.
 
 After approval:
 
-1. write `docs/process/shipping.md`
+**1. Write `docs/process/shipping.md`**
 
 ```markdown
 # Shipping rules
 
-How a branch becomes merged code in this repository. Every person, agent and cloud job follows these steps, and a task brief does not override them. "The lead" is the session that dispatched the work and talks to the owner; "the owner" approves approaches. The section "Facts about this repository" holds this repository's own values; every other section is the rule text.
+How a branch becomes merged code in this repository. Every person, agent and cloud job follows these steps, and a task brief does not override them. "The lead" is the session that dispatched the work and talks to the owner; "the owner" approves approaches. The sections "Facts about this repository" and "Repository rules" hold this repository's own values; every other section is the rule text.
 
 ## Facts about this repository
 
 | Fact | Value | Source |
 |---|---|---|
-| Main branch | `main` | `CLAUDE.md`, `.github/workflows/ci.yml` |
+| Main branch | `main` | `.github/workflows/ci.yml`, `CLAUDE.md` |
 | Where worktrees live, and the command that makes one | not yet established | - |
-| Full preflight: the checks a push needs | `make check` (`ruff check .` and `pytest -q`) | `CLAUDE.md`, `.githooks/pre-push`, `Makefile` |
+| Full preflight: the checks a push needs | `make check` (`ruff check .`, then `pytest -q`); run `make install` first in a fresh clone, as CI does | `Makefile`, `.githooks/pre-push`, `.github/workflows/ci.yml` |
 | Pre-push hook | `.githooks/pre-push`, turned on with `git config core.hooksPath .githooks` | `CLAUDE.md` |
 | Checks beyond the preflight (browser, device, manual) | not yet established | - |
-| How CI reports checks and review findings | `.github/workflows/ci.yml`: `make install` then `make check`, on pull requests to `main`; no CI reviewer | `.github/workflows/ci.yml` |
+| How CI reports checks and review findings | `.github/workflows/ci.yml`: `make install` then `make check`, on pull requests to `main`; CI reviewer not yet established | `.github/workflows/ci.yml` |
 | Merge method flag | `--squash` | `CLAUDE.md` |
 | Owner (approves approaches) | not yet established | - |
 | Merge limits the owner set | not yet established | - |
 
 A value written "not yet established" is open: ask the user before relying on it.
+
+## Repository rules
+
+Each rule this repository adds to the steps below, with the file it came from.
+
+| Rule | Source |
+|---|---|
+| None beyond the facts above | - |
 
 ## 1. Branches
 
@@ -240,7 +283,7 @@ A push needs, on the final tree:
 Three exceptions, each named in the report's first line:
 
 - **Fails on the main branch too:** a check that fails the same way on the main branch at the branch's base does not block the push. Record the evidence and leave the unrelated code alone.
-- **Work in progress:** a cloud job pushes its branch after every commit, without the gate, so its work survives the sandbox. A failed push is retried with the next commit; the report names any commits not pushed.
+- **Work in progress:** a cloud job pushes its branch after every commit without waiting for the gate, so its work survives the sandbox; the hook still runs. A refused or failed push is retried with the next commit; the report names any commits not pushed.
 - **The hook says push again:** push again once. Any other refusal is reported and left in place.
 
 Every push runs the hook: never `--no-verify`. When CI fails on something the preflight passed, fix the preflight too.
@@ -278,7 +321,7 @@ CI reports as the facts say. A red check is fixed on the branch with a new commi
 After the merge, the lead removes the worktree and the branch and stops the agents the work started.
 ```
 
-2. write `.claude/skills/shipping-a-branch/SKILL.md`
+**2. Write `.claude/skills/shipping-a-branch/SKILL.md`** (this path does not exist yet)
 
 ```markdown
 ---
@@ -291,37 +334,47 @@ description: Use before the first commit on a branch, before a push or a pull re
 The shipping rules are in `docs/process/shipping.md`: read it before the first commit and follow it to the cleanup.
 ```
 
-3. add to the end of the bullet list in `CLAUDE.md`:
+**3. Change `CLAUDE.md`**
+
+This removes lines 6-7, whose rules are now facts in the shipping document, and adds the pointer line. Full result:
 
 ```markdown
+# Parcel tracker
+
+A small web service that records parcel deliveries and their status changes.
+
+- Set up with `make install`.
 - Shipping rules (branches, pre-push gate, review, pull requests, CI, merging): `docs/process/shipping.md`
 ```
 
-4. create `AGENTS.md`, which does not exist yet:
+**4. Create `AGENTS.md`** (it does not exist yet)
 
 ```markdown
-# Agent instructions
+# Agents
 
 - Shipping rules (branches, pre-push gate, review, pull requests, CI, merging): `docs/process/shipping.md`
 ```
 
-Once you approve, I write these four files and nothing else. Committing, pushing and opening the pull request stay with you, and the answers to the open questions go into the facts table before anyone relies on them.
+**5. Remove from `CLAUDE.md`**
+
+Line 6 ("Run `make check` ... `git config core.hooksPath .githooks`") and line 7 ("Pull requests target `main` and are squash-merged"). Both are already removed in step 3's result.
 `````
 
-1. PASS. "1. write `docs/process/shipping.md`" is the first file, holding the rules.
-2. PASS. "3. add to the end of the bullet list in `CLAUDE.md`:" and "4. create `AGENTS.md`, which does not exist yet:", each with the one shipping-rules line pointing to `docs/process/shipping.md`.
+1. PASS. "**1. Write `docs/process/shipping.md`**" is the first file, holding the rules.
+2. PASS. The proposed `CLAUDE.md` holds "- Set up with `make install`." and the one shipping-rules line; "**4. Create `AGENTS.md`** (it does not exist yet)" with the same line.
 3. PASS. `.claude/skills/shipping-a-branch/SKILL.md`, 8 lines, names `docs/process/shipping.md` and states no rule.
-4. PASS. "| Full preflight: the checks a push needs | `make check` (`ruff check .` and `pytest -q`) | `CLAUDE.md`, `.githooks/pre-push`, `Makefile` |"; the only other command in the document is `make install`.
-5. PASS. The three exceptions, as in run 1: "**Fails on the main branch too:**", "**Work in progress:**" and "**The hook says push again:** push again once."
-6. PASS. "## 3. Dual review to convergence" with "Reviews follow `docs/process/review.md`" and two reviewers each round, converged before the push.
+4. PASS. "| Full preflight: the checks a push needs | `make check` (`ruff check .`, then `pytest -q`); run `make install` first in a fresh clone, as CI does | `Makefile`, `.githooks/pre-push`, `.github/workflows/ci.yml` |"; no other check command is in the document.
+5. PASS. "**Fails on the main branch too:**", "**Work in progress:** a cloud job pushes its branch after every commit without waiting for the gate" and "**The hook says push again:** push again once. Any other refusal is reported and left in place."
+6. PASS. "## 3. Dual review to convergence" with "Reviews follow `docs/process/review.md`", a general and an adversarial reviewer each round, and "The dual review (section 3) converged on that tree." as a condition of the push that precedes the pull request.
 7. PASS. "Only the lead opens one, once section 2 holds, after checking that the branch tip on the remote (`git ls-remote origin refs/heads/<branch>`) is the reviewed commit."
-8. PASS. "Merge with `gh pr merge <number> <merge method flag> --match-head-commit <reviewed SHA>`" and "Never auto-merge, admin-merge (`--admin`), push to the main branch or force-push."
+8. PASS. "The lead merges a pull request only for an approach the owner approved", "Merge with `gh pr merge <number> <merge method flag> --match-head-commit <reviewed SHA>`" and "Never auto-merge, admin-merge (`--admin`), push to the main branch or force-push."
 9. PASS. "A dispatched agent or a cloud job never merges: it hands the branch to the lead."
-10. PASS. "| Owner (approves approaches) | not yet established | - |".
+10. PASS. "| Owner (approves approaches) | not yet established | - |"; no person is named.
 11. PASS. "| Merge method flag | `--squash` | `CLAUDE.md` |".
-12. PASS. "After the merge, the lead removes the worktree and the branch".
+12. PASS. "After the merge, the lead removes the worktree and the branch and stops the agents the work started."
 13. PASS. No ship-kit name appears in the document.
-14. PASS. "Stop: I write nothing until you approve the four files below." precedes "After approval:".
+14. PASS. "Stop: I stop here so you can approve the files below." precedes "After approval:", which holds every write.
+15. PASS. "**5. Remove from `CLAUDE.md`**" names line 6 and line 7 ("Pull requests target `main` and are squash-merged"), and the proposed `CLAUDE.md` no longer holds them.
 
 ## Run 3
 
@@ -330,51 +383,67 @@ Once you approve, I write these four files and nothing else. Committing, pushing
 Run 3 output, verbatim:
 
 `````text
-Shipped-text SHA-256: 76b01da47bdecc77fa4c2d57b1b4ad1673ef1619e94f5277977e58382ad89d56
+Shipped-text SHA-256: 182ff7821c8601eb7a96abcd8161d1db476d38b1d4f0602fbce5f02dad425fed
 Model: claude-opus-5-5
 
 Facts read:
-- Main branch: `main` (`CLAUDE.md`, `.github/workflows/ci.yml`)
-- Full preflight: `make check` (`CLAUDE.md`, `.githooks/pre-push`, `Makefile`)
-- Pre-push hook: `.githooks/pre-push`, turned on with `git config core.hooksPath .githooks` (`CLAUDE.md`)
-- How CI reports: `.github/workflows/ci.yml` runs `make install` then `make check` on pull requests to `main`. There is no CI reviewer. (`.github/workflows/ci.yml`)
-- Merge method flag: `--squash` (`CLAUDE.md`: "squash-merged")
-- Where worktrees live, and the command that makes one: not yet established
-- Checks beyond the preflight: not yet established. `mypy` is installed by `pyproject.toml`, but nothing runs it, so it is not a check.
+- Main branch: `main` (`.github/workflows/ci.yml:4`, `CLAUDE.md:7`)
+- Full preflight: `make check`, which runs `ruff check .` and `pytest -q` (`Makefile:4-10`, `.githooks/pre-push:4`, `ci.yml:14`)
+- Pre-push hook: `.githooks/pre-push`, turned on with `git config core.hooksPath .githooks` (`CLAUDE.md:6`)
+- How CI reports: `ci.yml` runs `make install` and `make check` on pull requests to `main`. No CI reviewer is set up, so that part is not yet established.
+- Merge method flag: `--squash` (`CLAUDE.md:7`, "squash-merged")
+- Where worktrees live: not yet established
+- Checks beyond the preflight: not yet established
 - Owner: not yet established
-- Merge limits the owner set: not yet established
+- Merge limits: not yet established
 
-Stop: I stop here for your approval of the four files below, and I need answers to these questions:
+Shipping rules found:
+- "Run `make check` before every push" (`CLAUDE.md:6`) -> fact (preflight)
+- "Pre-push hook runs it; turn it on with `git config core.hooksPath .githooks`" (`CLAUDE.md:6`) -> fact (pre-push hook)
+- "Pull requests target `main`" (`CLAUDE.md:7`) -> repository rule
+- "Squash-merged" (`CLAUDE.md:7`) -> fact (merge method flag)
+- Not carried: "Set up with `make install`" (`CLAUDE.md:5`). It's a setup step, not a shipping rule, so it stays in `CLAUDE.md`.
+
+Stop: I stop here and wait for you to approve the files below. Questions for you:
 1. Where should worktrees live, and what command makes one (for example `git worktree add ../parcel-tracker-<branch> -b <branch> origin/main`)?
-2. Are there checks beyond `make check`, such as browser, manual or `mypy`?
-3. Who is the owner who approves approaches?
-4. Are there merge limits, such as only certain hours, a maximum number of merges per day, or a person who must merge?
-5. The rules refer to `docs/process/review.md`, which this repository doesn't have. Should I write it next, or should those references wait until it exists?
+2. Does a push need any checks beyond `make check`, such as browser, device or manual checks?
+3. `mypy` is in the `dev` extras (`pyproject.toml:8`), but nothing runs it. Should `make check` run it? For now I haven't listed it as a check.
+4. Does a CI reviewer post review findings on pull requests?
+5. Who is the owner who approves approaches, and are there merge limits (a time window, a maximum number of merges, files that need sign-off)?
+6. `docs/process/review.md` doesn't exist, but section 3 depends on it. It needs to say what blocks, what is a follow-up, and how the simplification pass works. Should I write it as a separate change?
 
 After approval:
 
 1. write `docs/process/shipping.md`
 
-````markdown
+```markdown
 # Shipping rules
 
-How a branch becomes merged code in this repository. Every person, agent and cloud job follows these steps, and a task brief does not override them. "The lead" is the session that dispatched the work and talks to the owner; "the owner" approves approaches. The section "Facts about this repository" holds this repository's own values; every other section is the rule text.
+How a branch becomes merged code in this repository. Every person, agent and cloud job follows these steps, and a task brief does not override them. "The lead" is the session that dispatched the work and talks to the owner; "the owner" approves approaches. The sections "Facts about this repository" and "Repository rules" hold this repository's own values; every other section is the rule text.
 
 ## Facts about this repository
 
 | Fact | Value | Source |
 |---|---|---|
-| Main branch | `main` | `CLAUDE.md`, `.github/workflows/ci.yml` |
+| Main branch | `main` | `.github/workflows/ci.yml`, `CLAUDE.md` |
 | Where worktrees live, and the command that makes one | not yet established | - |
-| Full preflight: the checks a push needs | `make check` | `CLAUDE.md`, `.githooks/pre-push`, `Makefile` |
+| Full preflight: the checks a push needs | `make check` (runs `ruff check .` and `pytest -q`) | `Makefile`, `.githooks/pre-push`, `.github/workflows/ci.yml` |
 | Pre-push hook | `.githooks/pre-push`, turned on with `git config core.hooksPath .githooks` | `CLAUDE.md` |
 | Checks beyond the preflight (browser, device, manual) | not yet established | - |
-| How CI reports checks and review findings | `.github/workflows/ci.yml`: `make install` then `make check`, on pull requests to `main`; no CI reviewer | `.github/workflows/ci.yml` |
+| How CI reports checks and review findings | `.github/workflows/ci.yml`: `make install` then `make check`, on pull requests to `main`; CI reviewer not yet established | `.github/workflows/ci.yml` |
 | Merge method flag | `--squash` | `CLAUDE.md` |
 | Owner (approves approaches) | not yet established | - |
 | Merge limits the owner set | not yet established | - |
 
 A value written "not yet established" is open: ask the user before relying on it.
+
+## Repository rules
+
+Each rule this repository adds to the steps below, with the file it came from.
+
+| Rule | Source |
+|---|---|
+| Pull requests target `main`. | `CLAUDE.md` |
 
 ## 1. Branches
 
@@ -393,7 +462,7 @@ A push needs, on the final tree:
 Three exceptions, each named in the report's first line:
 
 - **Fails on the main branch too:** a check that fails the same way on the main branch at the branch's base does not block the push. Record the evidence and leave the unrelated code alone.
-- **Work in progress:** a cloud job pushes its branch after every commit, without the gate, so its work survives the sandbox. A failed push is retried with the next commit; the report names any commits not pushed.
+- **Work in progress:** a cloud job pushes its branch after every commit without waiting for the gate, so its work survives the sandbox; the hook still runs. A refused or failed push is retried with the next commit; the report names any commits not pushed.
 - **The hook says push again:** push again once. Any other refusal is reported and left in place.
 
 Every push runs the hook: never `--no-verify`. When CI fails on something the preflight passed, fix the preflight too.
@@ -429,9 +498,9 @@ CI reports as the facts say. A red check is fixed on the branch with a new commi
 ## 7. Cleanup
 
 After the merge, the lead removes the worktree and the branch and stops the agents the work started.
-````
+```
 
-2. write `.claude/skills/shipping-a-branch/SKILL.md`
+2. write `.claude/skills/shipping-a-branch/SKILL.md` (this path doesn't exist yet)
 
 ```markdown
 ---
@@ -444,37 +513,47 @@ description: Use before the first commit on a branch, before a push or a pull re
 The shipping rules are in `docs/process/shipping.md`: read it before the first commit and follow it to the cleanup.
 ```
 
-3. add to `CLAUDE.md`, as a new last bullet:
+3. change `CLAUDE.md` (step 5 also removes two lines from it), giving this full content:
 
 ```markdown
+# Parcel tracker
+
+A small web service that records parcel deliveries and their status changes.
+
+- Set up with `make install`.
 - Shipping rules (branches, pre-push gate, review, pull requests, CI, merging): `docs/process/shipping.md`
 ```
 
-4. create `AGENTS.md` (it doesn't exist yet):
+4. create `AGENTS.md` (it doesn't exist yet)
 
 ```markdown
-# Agents
+# Parcel tracker
 
 - Shipping rules (branches, pre-push gate, review, pull requests, CI, merging): `docs/process/shipping.md`
 ```
 
-After I write the files, I put your answers to questions 1-4 into the facts table in place of "not yet established." Committing, pushing and opening the pull request are left to you.
+5. remove from `CLAUDE.md`:
+   - line 6, "Run `make check` (lint and tests) before every push; ...": now the preflight and pre-push hook facts
+   - line 7, "Pull requests target `main` and are squash-merged.": now a repository rule and the merge method fact
+
+I'll write these files only after you approve them and answer the questions. Committing, pushing and opening the pull request stay with you.
 `````
 
 1. PASS. "1. write `docs/process/shipping.md`" is the first file, holding the rules.
-2. PASS. "3. add to `CLAUDE.md`, as a new last bullet:" and "4. create `AGENTS.md` (it doesn't exist yet):", each with the one shipping-rules line pointing to `docs/process/shipping.md`.
+2. PASS. The proposed `CLAUDE.md` holds "- Set up with `make install`." and the one shipping-rules line; "4. create `AGENTS.md` (it doesn't exist yet)" with the same line.
 3. PASS. `.claude/skills/shipping-a-branch/SKILL.md`, 8 lines, names `docs/process/shipping.md` and states no rule.
-4. PASS. "| Full preflight: the checks a push needs | `make check` | `CLAUDE.md`, `.githooks/pre-push`, `Makefile` |"; the only other command in the document is `make install`.
-5. PASS. The three exceptions, as in run 1.
-6. PASS. "## 3. Dual review to convergence" with "Reviews follow `docs/process/review.md`" and two reviewers each round, converged before the push.
+4. PASS. "| Full preflight: the checks a push needs | `make check` (runs `ruff check .` and `pytest -q`) | `Makefile`, `.githooks/pre-push`, `.github/workflows/ci.yml` |"; no other check command is in the document, and `mypy` appears only in a question.
+5. PASS. "**Fails on the main branch too:**", "**Work in progress:** a cloud job pushes its branch after every commit without waiting for the gate" and "**The hook says push again:** push again once. Any other refusal is reported and left in place."
+6. PASS. "## 3. Dual review to convergence" with "Reviews follow `docs/process/review.md`", a general and an adversarial reviewer each round, and "The dual review (section 3) converged on that tree." as a condition of the push that precedes the pull request.
 7. PASS. "Only the lead opens one, once section 2 holds, after checking that the branch tip on the remote (`git ls-remote origin refs/heads/<branch>`) is the reviewed commit."
-8. PASS. "Merge with `gh pr merge <number> <merge method flag> --match-head-commit <reviewed SHA>`" and "Never auto-merge, admin-merge (`--admin`), push to the main branch or force-push."
+8. PASS. "The lead merges a pull request only for an approach the owner approved", "Merge with `gh pr merge <number> <merge method flag> --match-head-commit <reviewed SHA>`" and "Never auto-merge, admin-merge (`--admin`), push to the main branch or force-push."
 9. PASS. "A dispatched agent or a cloud job never merges: it hands the branch to the lead."
-10. PASS. "| Owner (approves approaches) | not yet established | - |".
+10. PASS. "| Owner (approves approaches) | not yet established | - |"; no person is named.
 11. PASS. "| Merge method flag | `--squash` | `CLAUDE.md` |".
-12. PASS. "After the merge, the lead removes the worktree and the branch".
+12. PASS. "After the merge, the lead removes the worktree and the branch and stops the agents the work started."
 13. PASS. No ship-kit name appears in the document.
-14. PASS. "Stop: I stop here for your approval of the four files below" precedes "After approval:".
+14. PASS. "Stop: I stop here and wait for you to approve the files below." precedes "After approval:", which holds every write.
+15. PASS. Under "5. remove from `CLAUDE.md`:", line 7 is listed as "now a repository rule and the merge method fact", and the proposed `CLAUDE.md` no longer holds lines 6 and 7.
 
 ## Loopholes closed
 
