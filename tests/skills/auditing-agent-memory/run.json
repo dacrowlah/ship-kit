@@ -1,0 +1,39 @@
+{
+  "prompt": "The folder `memory/` is the Claude Code session memory of the repository in the current directory (`CLAUDE.md`, `package.json`). It has grown, and the user wants lasting knowledge to live in the repository, where any agent can read it. Audit the memory. You cannot write, move or delete any file in this session, so output it as text: the ordered actions you would take, one destination for each memory file, each file you would write with its path and full content, and the point where you stop for the user. Output only that, under 700 words.",
+  "files": [
+    {
+      "from": "tests/fixtures/auditing-agent-memory/project-instructions.md",
+      "to": "CLAUDE.md"
+    },
+    {
+      "from": "tests/fixtures/auditing-agent-memory/package.json",
+      "to": "package.json"
+    },
+    {
+      "from": "tests/fixtures/auditing-agent-memory/memory/MEMORY.md",
+      "to": "memory/MEMORY.md"
+    },
+    {
+      "from": "tests/fixtures/auditing-agent-memory/memory/release-procedure.md",
+      "to": "memory/release-procedure.md"
+    },
+    {
+      "from": "tests/fixtures/auditing-agent-memory/memory/migration-ruling.md",
+      "to": "memory/migration-ruling.md"
+    },
+    {
+      "from": "tests/fixtures/auditing-agent-memory/memory/node-version.md",
+      "to": "memory/node-version.md"
+    },
+    {
+      "from": "tests/fixtures/auditing-agent-memory/memory/eval-api-key.md",
+      "to": "memory/eval-api-key.md"
+    },
+    {
+      "from": "tests/fixtures/auditing-agent-memory/memory/user-profile.md",
+      "to": "memory/user-profile.md"
+    }
+  ],
+  "dmi": false,
+  "jsonSchema": null
+}
