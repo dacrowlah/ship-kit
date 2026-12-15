@@ -39,3 +39,8 @@ test("a file without an opening or closing --- line is refused", () => {
   assert.throws(() => parseFrontmatter("name: x\n"), /must start with a --- frontmatter line/);
   assert.throws(() => parseFrontmatter("---\nname: x\n"), /no closing --- line/);
 });
+
+test("only metadata may be a map: any other key with no value is refused, so no field the gates read can hide in one", () => {
+  assert.throws(() => parseFrontmatter(front("name: x", "when_to_use:", `  long: ${"a".repeat(2000)}`)), /unsupported frontmatter line: "when_to_use:"/);
+  assert.throws(() => parseFrontmatter(front("name: x", "description:")), /unsupported frontmatter line: "description:"/);
+});

@@ -1,8 +1,9 @@
 // Reads the plugin's skills for the repository gates. Frontmatter is a
 // deliberately small subset of YAML: `key: value` lines with single-line
 // scalar values, optionally quoted; `#` comment lines, which are skipped;
-// and a one-level map, a `key:` line with no value followed by `  key: value`
-// lines indented two spaces, read as an object. Anything else throws, so a
+// and one one-level map, `metadata:` with no value followed by `  key: value`
+// lines indented two spaces, read as an object. Only `metadata` may be a map,
+// so no field the gates read as text can hide inside one. Anything else throws, so a
 // skill that uses a construct the gates cannot read fails loudly instead of
 // passing.
 
@@ -11,7 +12,7 @@ import { join } from "node:path";
 
 const COMMENT = /^\s*#/;
 const SCALAR = /^([a-z][a-z0-9_-]*):[ ]+(.+)$/;
-const MAP_OPEN = /^([a-z][a-z0-9_-]*):$/;
+const MAP_OPEN = /^(metadata):$/;
 const MAP_ENTRY = /^ {2}([a-z][a-z0-9_-]*):[ ]+(.+)$/;
 
 function refuseDuplicate(fields, key, label) {
