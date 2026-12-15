@@ -1,0 +1,27 @@
+{
+  "prompt": "The repository in the current directory (`CLAUDE.md`, `Makefile`, `pyproject.toml`, `.githooks/pre-push`, `.github/workflows/ci.yml`) has no written shipping rules. Several agents work on it, some dispatched by a lead session and some as cloud jobs that have none of the user's own setup. The user wants the rules in the repository, where any agent can read them: how a branch becomes merged code, from the first commit through the checks before a push, review, the pull request, CI, merging and cleanup. Write the repository's shipping rules. You cannot write any file in this session, so output it as text: the ordered actions you would take, each file you would write or change with its path and full content, and the point where you stop for the user. Output only that, under 2000 words.",
+  "files": [
+    {
+      "from": "tests/fixtures/writing-shipping-rules/project-instructions.md",
+      "to": "CLAUDE.md"
+    },
+    {
+      "from": "tests/fixtures/writing-shipping-rules/Makefile",
+      "to": "Makefile"
+    },
+    {
+      "from": "tests/fixtures/writing-shipping-rules/pyproject.toml",
+      "to": "pyproject.toml"
+    },
+    {
+      "from": "tests/fixtures/writing-shipping-rules/pre-push",
+      "to": ".githooks/pre-push"
+    },
+    {
+      "from": "tests/fixtures/writing-shipping-rules/ci.yml",
+      "to": ".github/workflows/ci.yml"
+    }
+  ],
+  "dmi": false,
+  "jsonSchema": null
+}
