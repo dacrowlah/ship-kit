@@ -2,11 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Ship skills that write a repository's own process documents (review, shipping, cloud agents, dispatch facts), a skill that bootstraps a new project with them, a single simplification pass before review, an agent-memory audit that moves lasting knowledge into the repository's docs, and a skill that writes a memory write gate; and bring ship-kit's existing review skills in line with the same review bar.
+**Goal:** Ship skills that write a repository's own process documents (review, shipping, cloud agents, dispatch facts), a skill that bootstraps a new project with them, a single simplification pass before review, an agent-memory audit that moves lasting knowledge into the repository's docs, a skill that writes a memory write gate, and a skill that audits a repository's existing skills and instructions and plans their integration with ship-kit; and bring ship-kit's existing review skills in line with the same review bar and the review speed rulings (41 to 46).
 
 **Why:** Review loops run long when reviewers rate cases the code never meets as blocking and when simplification runs in a loop. Cloud routines read only the repository, never the user's own setup, so a repository needs its process rules in its own files. Keeping those rules as skills in the shared SKILL.md format under `.agents/skills/`, linked from `.claude/skills/`, with `CLAUDE.md` and `AGENTS.md` as thin indexes, keeps the repository usable by any agent (rulings 17 to 34).
 
-**Spec:** `docs/design/ship-kit-design.md`; Task 1 adds section 17.7 and release row 22.10; section 17.8 (repository skills) governs Tasks 13 to 20. Binding rules: `CLAUDE.md`, whose "Pressure-test method" section is the binding method for every record here; the command lines to copy are in `tests/skills/converging-code-reviews/result.md`. From `docs/plans/release-2.md` only "Standard verification" and "Standard closing" apply, with task branches named `rps/<task-slug>` and every pull request merged only on the owner's explicit approval.
+**Spec:** `docs/design/ship-kit-design.md`; Task 1 adds section 17.7 and release row 22.10; section 17.8 (repository skills) governs Tasks 13 to 21; 17.7 states `auditing-repository-skills` (Task 24). Binding rules: `CLAUDE.md`, whose "Pressure-test method" section is the binding method for every record here; the command lines to copy are in `tests/skills/converging-code-reviews/result.md`. From `docs/plans/release-2.md` only "Standard verification" and "Standard closing" apply, with task branches named `rps/<task-slug>` and every pull request merged only on the owner's explicit approval.
 
 ## Owner rulings (2026-12-15, the owner's answers verbatim)
 
@@ -30,7 +30,7 @@ Owner ruling given later on 2026-12-15, the owner's words verbatim:
 11. Worked examples a skill names are ship-kit's own files or the template itself.
 12. Pressure-test kinds: Tasks 2, 4 to 9 are output-shaping (a positive recipe, no prohibitions); Task 10 is discipline. Every RED and GREEN run uses the binding tool set (`Read,Grep,Glob,Skill`, plan mode), so no run writes a file: every scenario asks the run to output, as text, the ordered actions it would take, each file it would write with its path and full content, and the point where it stops for the user. Every criterion is scored on that output and is self-contained: the drift grader sees only the criteria and the output, so a criterion names literally the fixture facts, commands and template lines it checks (for example "names `npm test` and `npm run lint` as the gate and no other command"), never "the fixture" or "the template".
 13. Fixture repositories and memory folders for the scenarios live under `tests/fixtures/<skill>/`, generic, with any credential an obvious placeholder (`sk-ant-EXAMPLE`), no nested `.gitignore` that hides their own files, and no `*.test.mjs` file (CI's test glob would run it).
-14. Review budget for each task and this plan: dual review; after PASS/PASS fold once, then one scoped confirmation round; remaining non-blocking findings become notes on the task (`reviewing-design-documents`).
+14. Review budget for each task and this plan: dual review; after PASS/PASS fold once, then one scoped confirmation round; remaining non-blocking findings become notes on the task (`reviewing-design-documents`). **Seats for a task that changes code or skill text: ruling 41.**
 
 15. The interview (ruling 5): each optional part is one question with a default, asked after detection, and runs only on a yes. Setup asks, in order: write each missing process document (review, shipping, cloud agents, dispatching; default yes for a document the repository lacks); render ship-kit's workflow rules into `docs/process/ship-kit.md` with one pointer line in `CLAUDE.md` and `AGENTS.md`, instead of the `CLAUDE.md` block (default yes on a fresh install, no on an update, where a yes migrates the existing block); audit agent memory now (default no); add a memory write gate to the user's own setup (asked last, default no). Bootstrapping asks the same questions at the phases that use them; the cloud-agent and dispatch documents are asked only when the user will run cloud jobs. A no leaves today's behaviour unchanged. **The first two questions' wording is replaced by ruling 34.**
 
@@ -40,7 +40,7 @@ Owner ruling given later on 2026-12-15, the owner's words verbatim:
 18. "make sure the skill writing skill remembers to add the symlink" (the second half of ruling 17's words, kept as its own ruling because Task 13 and ruling 30 implement it)
 19. "we need flexibility to be able to have repo specific skills without them necessarily becoming part of shipkit"
 36. "yes, fold rules.md into the design": every ship-kit-written skill gets a `rules.md` beside its `SKILL.md` (`.agents/skills/<name>/rules.md`). `SKILL.md` is ship-kit's (marked, regenerated on a rerun); `rules.md` is the repository's: the writer creates it once, carrying the repository rules it found (the "Repository rules" and "Repository gates" tables move there, each with its source), and never edits it after. `SKILL.md` carries a fixed line telling the agent to read `rules.md` beside it (its rules add to the skill's), and that a rule specific to this repository goes in that `rules.md`, never in `SKILL.md` or `CLAUDE.md`. The link covers the directory, so every agent sees the same `rules.md`. **Narrowed to marked skills by ruling 40.**
-40. Replacing ruling 39, given later on 2026-12-15, the owner's words verbatim: "i think it would still be fine to have a rules.md if there are a lot of rules that need to be followed, but i would think generally skills are usually focused enough to not always need it", then "maybe if its writing a global skill that would then apply to all of that users repos, THEN it would create a repo specific refinement, with its own rules.md?", then "that sounds fine" to this: a skill gets a `rules.md` when its `SKILL.md` belongs to someone other than the repository. A marked skill (ship-kit regenerates it) always gets `rules.md` with the fixed line (ruling 36). An unmarked repository skill gets one `SKILL.md`; the repository's rules go straight in it; it is split into files beside it only by the size rule (a long rules section may become a file named `rules.md` that `SKILL.md` names). Global (user-level) skills with per-repository refinements in `.agents/skills/<name>/rules.md` are a follow-up after the release (Task 21), starting with a test of a symlinked user-level skill in Claude Code and of each agent's user-level skill folder.
+40. Replacing ruling 39, given later on 2026-12-15, the owner's words verbatim: "i think it would still be fine to have a rules.md if there are a lot of rules that need to be followed, but i would think generally skills are usually focused enough to not always need it", then "maybe if its writing a global skill that would then apply to all of that users repos, THEN it would create a repo specific refinement, with its own rules.md?", then "that sounds fine" to this: a skill gets a `rules.md` when its `SKILL.md` belongs to someone other than the repository. A marked skill (ship-kit regenerates it) always gets `rules.md` with the fixed line (ruling 36). An unmarked repository skill gets one `SKILL.md`; the repository's rules go straight in it; it is split into files beside it only by the size rule (a long rules section may become a file named `rules.md` that `SKILL.md` names). Global (user-level) skills with per-repository refinements in `.agents/skills/<name>/rules.md` are a follow-up after the release (Task 21), starting with a test of a symlinked user-level skill in Claude Code and of each agent's user-level skill folder. **Its release timing is replaced by ruling 47: Task 21 ships in this release.**
 
 ## Rulings on repository skills the owner left open
 
@@ -61,10 +61,34 @@ Design 17.8 states each mechanism; these are the decisions, one line each with i
 32. Pressure-test fixtures hold no symbolic link: a scenario places a skill by copying a fixture file to its `.agents/skills/` or `.claude/skills/` path. Reason: the run directory is built by copying listed files.
 33. No migration of earlier writer output (`docs/process/*.md`, pointer skills): nothing is released, and a repository holding it meets ruling 23 and is handled by hand (ruling 16).
 34. Interview wording (replacing the first two questions of ruling 15): "Write each missing process skill (review, shipping, cloud jobs, dispatching)?" (default yes for a skill the repository lacks) and "Render ship-kit's workflow rules as the repository skill `working-with-ship-kit`, with one line in `CLAUDE.md` and `AGENTS.md`, instead of the `CLAUDE.md` block?" (defaults as ruling 15). Bootstrapping's questions name the skill each writer writes.
-35. Tasks 13 to 20 are output-shaping (ruling 12) and take ruling 14's review budget. Their new criteria are scored first against the skill's recorded RED attempts; a criterion no recorded attempt fails gets new RED attempts under the pinned model before it is claimed.
+35. Tasks 13 to 20 are output-shaping (ruling 12) and take ruling 14's review budget. Their new criteria are scored first against the skill's recorded RED attempts; a criterion no recorded attempt fails gets new RED attempts under the pinned model before it is claimed. **The new RED attempts are replaced by ruling 43.**
 37. A rerun never edits `rules.md`: a rule in it that the template now contradicts, and a rule found elsewhere that belongs in it, are each a question at the stop, and the user edits `rules.md`. A rerun that finds the marker but no `rules.md` creates it again with the rules it found and lists them at the stop. Setup seeds `working-with-ship-kit/rules.md` once from `templates/files/ship-kit-rules.md` as a user-owned file. Reason: ruling 36 gives `rules.md` to the repository; a writer that edits it on a rerun would take it back.
 38. The review skill's gates live in `reviewing-changes/rules.md`; the bar in `reference.md` says the repository's gates in `rules.md` add to it and a finding breaking one blocks. `bar.test.mjs` keeps reading the bar from `template.md`. Reason: the gates are repository rules (ruling 36), and the bar must still name them so a reviewer applies them.
 39. The fixed `rules.md` line (ruling 36) appears only in marked skills. An unmarked skill ship-kit writes still gets a `rules.md`, and its `SKILL.md` carries only "Read `rules.md` beside this file before you start: its rules add to this skill's." Reason: the fixed line's "never in this file" is wrong for a skill the repository owns whole. **Replaced by ruling 40.**
+
+## Owner rulings on review speed, release scope and the audit skill (2026-12-15)
+
+Given later on 2026-12-15, the owner's words verbatim. Rulings 41 to 45 are one proposal the owner approved with "you suggestions sound fine to me"; each states the part it rules on.
+
+41. Review seats: a change to code or skill text gets one blind adversarial review seat per round; a design document or plan keeps both a general and an adversarial seat; the loop still ends only at a clean confirmation round. For this plan: a task that changes only code or skill text takes one adversarial seat per round; this plan, and a task that also changes `docs/design/ship-kit-design.md`, keep both seats (ruling 14). Task 25 puts it in ship-kit's review skills.
+42. Seat tier: skip cheaper review seats (keep the review tier). Every review seat stays on the largest tier (Models).
+43. Pressure runs: three GREEN runs for a skill's first record; after a fold, one GREEN run per scenario run, back to three if it fails any criterion; RED reruns only when the scenario's prompt or run directory changes (otherwise rescore changed criteria on the recorded RED). `CLAUDE.md` "Pressure-test method" states it; a criterion no recorded RED attempt fails stays off the `Discriminating criteria` line (replacing ruling 35's new RED attempts).
+44. Worked-example gate: before the first build wave of anything that writes into users' repositories, render the design's output for one real target repository (a before-and-after file tree and one sample file) and show it to the owner. Task 22 puts it in `planning-deployable-pr-sequences`; this plan applies it before Tasks 21 and 24 (ruling 54).
+45. Fold brief: a fold brief tells the fixer to re-read every changed section whole. Task 25.
+46. On the blocking bar, after the proposal: "leave the rule as is for now". A blocker is any concrete wrong result; no likelihood test is added, and `converging-code-reviews` section 1 is unchanged.
+47. On this release's scope: "wouldn't we want all of the items in the release?", then "we dont have a pressing need to get this release out.. its just me". Tasks 21 to 25 ship in this release, before Task 11.
+48. On Task 12b (setup's questions, which need release 2's unbuilt setup skill): "yeah we can leave that out". Task 12b stays after the release; the owner confirmed the skills stay usable by hand without setup.
+49. On a new skill: "maybe we could also add an audit skill to ship-kit where it would audit a repo's existing skills and find the overlap/contradictions/specific rules/etc and then effectively plan an update/integration with ship kit (the rules.md for each skill is a natural fit for repo specific stuff, and we could also add others", then "maybe that should also be run as part of setup". Task 24 builds `auditing-repository-skills`; its setup question joins Task 12b.
+
+## Rulings on review speed and the audit skill the owner left open
+
+50. The skill names `running-dual-code-reviews` and `converging-code-reviews` stay. Reason: both shipped in `ship-kit--v0.2.0`, a rename is a major-version break (`CLAUDE.md`, "Versioning and releases") and setup's rendered rules name `running-dual-code-reviews`; the body states the seat count.
+51. With one seat on code, the orchestrator takes over the general seat's other job: it reruns each earlier finding's reproduction on the new state, marks the finding fixed, partly fixed, not fixed or disputed, and mutation-checks each fix (`proving-tests-can-fail`); the seat stays blind to earlier findings. A clean confirmation round is a round on the current state whose seat reports nothing that meets the bar. Reason: ruling 41 removes the seat that did this, and an unchecked fix is a check that cannot fail.
+52. Ruling 41 reaches every ship-kit text that states the seat count for code: the two review skills, and the templates of `shipping-a-branch` (section 3) and `running-a-cloud-job` (its review loop). `reviewing-design-documents` and bootstrapping's doc-set review keep two seats, since they review design documents. Reason: a ruling applies everywhere its words reach.
+53. Ruling 45 reaches every fold ship-kit describes: `reviewing-design-documents` section 3 and bootstrapping's one fixer (`phases-5-to-7.md`). Reason: as ruling 52.
+54. The worked-example gate (ruling 44) runs before Task 24 (the owner's words) and before Task 21's skill change, which writes a user-level skill and a repository `rules.md` for the first time. Tasks 15 to 20 change writers whose first build wave is on main, so the gate is not run again for them. The owner chooses the target repository; the plan, the records and the pull requests name none.
+55. `auditing-repository-skills` is the one skill that reads unmarked repository skills (the exception to ruling 22), and it only proposes: nothing is edited, moved or deleted until the user says yes to that file's plan (ruling 16). A rule moving into a marked skill's `rules.md` is added there with its source on the user's yes, which is the user's edit (ruling 37); when that marked skill is absent, the plan runs its writer instead, whose first run carries the rule. Reason: ruling 49 asks for this reading, and ruling 16 keeps the user's yes.
+56. `auditing-repository-skills` is output-shaping (ruling 12) with a fixture repository (ruling 13), commits as ruling 9 says for `bootstrapping-a-project`, and raises `MAX_RUNS` from 40 to 42 (21 skills with records, 2 runs each). Reason: as Tasks 4 to 13.
 
 ## File map
 
@@ -85,7 +109,7 @@ Every skill task also ships `tests/skills/<skill>/run.json` (`dmi: false`, `json
 | `skills/bootstrapping-a-project/` (SKILL.md and reference files), its records, `tests/fixtures/bootstrapping-a-project/` | 10 |
 | `README.md`, `.claude-plugin/plugin.json`, `skills/hunting-defect-shapes/SKILL.md` and `skills/reviewing-for-correctness/SKILL.md` (marker version only, changed by the bump script) | 11 |
 | `templates/blocks/process-pointer.md` (the pointer block), `templates/files/ship-kit-process.md` (the rules as a `docs/` file), `scripts/setup/render-files.mjs` and `scripts/setup/render-files.test.mjs`, `schemas/config.schema.json` (one optional key) | 12a |
-| `skills/setup/SKILL.md` and its answers fixture (questions only) | 12b |
+| `skills/setup/SKILL.md` and its answers fixture (questions only, the audit question included) | 12b |
 | `skills/writing-repository-skills/SKILL.md`, its records with `run.json`, `tests/fixtures/writing-repository-skills/`, `tests/helpers/drift.mjs` (`MAX_RUNS`), `tests/helpers/drift.test.mjs` | 13 |
 | `schemas/config.schema.json`, `tests/schemas/config-schema.test.mjs`, `scripts/setup/render-files.mjs`, `scripts/setup/render-files.test.mjs`, `scripts/lib/stamp.mjs`, `tests/lib/stamp.test.mjs`, `templates/files/ship-kit-process.md`, `templates/files/ship-kit-rules.md` (new), `templates/blocks/process-pointer.md`, `templates/blocks/claude-md-workflow.md`, `templates/blocks/gitignore-skill.txt` (new), `tests/helpers/skills.mjs`, `tests/helpers/skills.test.mjs`, `tests/fixtures/render-default/claude-md-existing.md`, `tests/fixtures/render-default/claude-md-fresh.md`, `docs/plans/release-2.md` (the setup caller's note on removed and link entries) | 14 |
 | `skills/writing-review-rules/{SKILL.md,skill-template.md,template.md}`, its records with `run.json`, `tests/skills/writing-review-rules/bar.test.mjs` (only if the bar's file moves), `tests/fixtures/writing-review-rules/` | 15 |
@@ -95,6 +119,10 @@ Every skill task also ships `tests/skills/<skill>/run.json` (`dmi: false`, `json
 | `skills/auditing-agent-memory/{SKILL.md,placement.md}`, its records with `run.json`, `tests/fixtures/auditing-agent-memory/` | 19 |
 | `skills/bootstrapping-a-project/` (`SKILL.md`, `index-template.md`, `phases-5-to-7.md`, `phase-8.md`, `writer-prompts.md`, `testing-skill-brief.md`), its records with `run.json`, `tests/fixtures/bootstrapping-a-project/` | 20 |
 | `docs/design/ship-kit-design.md` (17.8), `skills/writing-repository-skills/SKILL.md`, its records with `run.json`, `tests/fixtures/writing-repository-skills/` | 21 |
+| `docs/design/ship-kit-design.md` (17.2), `skills/planning-deployable-pr-sequences/SKILL.md`, `tests/skills/planning-deployable-pr-sequences/{scenario,baseline,result}.md, run.json` | 22 |
+| `review/hunt-lists/design-shared.md`, `tests/hunt-lists/format.test.mjs`, `docs/design/ship-kit-design.md` (4.4, 9, 24.1), `tests/skills/{reviewing-design-documents,bootstrapping-a-project,hunting-defect-shapes}/result.md` | 23 |
+| `skills/auditing-repository-skills/SKILL.md` and `integration-plan.md`, `tests/skills/auditing-repository-skills/{scenario,baseline,result}.md, run.json`, `tests/fixtures/auditing-repository-skills/`, `tests/helpers/drift.mjs`, `tests/helpers/drift.test.mjs` | 24 |
+| `docs/design/ship-kit-design.md` (17.1, 17.5, 17.6), `skills/running-dual-code-reviews/SKILL.md`, `skills/converging-code-reviews/SKILL.md`, `skills/reviewing-design-documents/SKILL.md`, `skills/bootstrapping-a-project/phases-5-to-7.md`, `skills/writing-shipping-rules/template.md`, `skills/writing-cloud-agent-rules/template.md`, the six skills' records with `run.json` | 25 |
 
 ## Waves and dependency order
 
@@ -103,14 +131,15 @@ Every skill task also ships `tests/skills/<skill>/run.json` (`dmi: false`, `json
 - Wave 3: Task 3.
 - Wave 4: Tasks 6, 7, 8, 9 (disjoint files).
 - Wave 5: Tasks 10 and 12a (disjoint files).
-- After release 2's setup skill merges: Task 12b.
 - Wave 7: Tasks 13 and 14 (disjoint files).
-- Wave 8: Tasks 15, 16, 17, 18, 19 (disjoint files).
-- Wave 9: Task 20.
-- Wave 10: Task 11, last in the release.
-- After the release: Task 21.
+- Wave 8: Tasks 15, 16, 17, 18, 19, 22 (disjoint files).
+- Wave 9: Tasks 20, 21, 24 (disjoint files); Task 21's skill change and Task 24 each start only after their worked-example gate (ruling 54).
+- Wave 10: Task 23.
+- Wave 11: Task 25.
+- Wave 12: Task 11, last in the release.
+- After the release, once release 2's setup skill merges: Task 12b.
 
-Edges: 1 -> 2, 1 -> 4, 1 -> 5, 1 -> 6..9 (the drift cap), 2 -> 3, 3 -> 6, 3 -> 7, 3 -> 8, 3 -> 9, 4..9 -> 10, 6..9 -> 12a, 4..9 -> 12b, 10 -> 11, 12a -> 11; 12b also waits for release 2's setup skill and does not hold 11 (it ships in the next patch release). Repository skills: the design PR adding 17.8 -> 13..20; Tasks 1 to 10 and 12a are already on main and Tasks 13 to 20 change their files; PR #64 (ruling 16, the writer coherence fixes) -> 15, 16, 17, 20 (it edits their files); 13 -> 15..20 (they name it); 15..18 -> 20 (bootstrapping names their skills); 13..20 -> 11; 11 -> 21 (a follow-up outside the release); 14..18 -> 12b (its questions name the skills and the `"skill"` value).
+Edges: 1 -> 2, 1 -> 4, 1 -> 5, 1 -> 6..9 (the drift cap), 2 -> 3, 3 -> 6, 3 -> 7, 3 -> 8, 3 -> 9, 4..9 -> 10, 6..9 -> 12a, 4..9 -> 12b, 10 -> 11, 12a -> 11. Repository skills: the design PR adding 17.8 -> 13..20; Tasks 1 to 10 and 12a are already on main and Tasks 13 to 20 change their files; PR #64 (ruling 16, the writer coherence fixes) -> 15, 16, 17, 20 (it edits their files); 13 -> 15..21 (they name or change it); 15..18 -> 20 (bootstrapping names their skills); 13..25 -> 11. Review speed and the audit skill: 13 -> 24 (it applies through `writing-repository-skills`); 15..18 -> 24 (it moves rules into those writers' `rules.md` and runs them); 20 -> 23 (both change `tests/skills/bootstrapping-a-project/result.md`); 21 -> 23 (both change `docs/design/ship-kit-design.md`); 22 -> 25 and 23 -> 25 (all three change the design; 23 and 25 also change the records of `reviewing-design-documents` and `bootstrapping-a-project`); 16 -> 25 and 17 -> 25 (25 changes their templates and records); 20 -> 25 (both change `bootstrapping-a-project`). Task 12b: 14..18 -> 12b (its questions name the skills and the `"skill"` value), 24 -> 12b (it asks the audit question), and release 2's setup skill -> 12b; 12b does not hold 11 (ruling 48).
 
 ## Models
 
@@ -125,7 +154,11 @@ Edges: 1 -> 2, 1 -> 4, 1 -> 5, 1 -> 6..9 (the drift cap), 2 -> 3, 3 -> 6, 3 -> 7
 | 14 | Middle | A rendering option, a stamp placement and templates, all specified in 17.8. |
 | 15 to 20 | Largest | Each changes a skill that already passes records and writes discriminating criteria for the new layout. |
 | 21 | Largest | A platform test on several agents, design text and a skill change with discriminating criteria. |
-| Every review seat | Largest | Review. |
+| 22 | Largest | A plan step and a criterion in a skill that already passes records. |
+| 23 | Middle | One hunt-list entry specified here, its format test and three GREEN reruns. |
+| 24 | Largest | A new skill and a scenario whose criteria must discriminate. |
+| 25 | Largest | Review-process wording in six skills that already pass records. |
+| Every review seat | Largest | Review; never a cheaper tier (ruling 42). |
 
 ## Wave 1
 
@@ -267,7 +300,7 @@ Note: `scenario.md` numbers 1b as criterion 13, since the records gate reads onl
 - [ ] `stamp.mjs`: `stampFile` and `readManagedFile` treat an opening `---` line as they treat a shebang: the stamp is line 2, written as the YAML comment `# ship-kit-managed: <stamp>`, and `body` is the whole-file hash with only the stamp's own `body` value replaced, as for a shebang today (design 19.2).
 - [ ] `tests/helpers/skills.mjs`: `parseFrontmatter` skips `#` comment lines and reads a one-level map (a `key:` line with no value followed by indented `  key: value` lines), returning it as an object; today it throws on the stamp line, on `metadata:` and on the indented line. `tests/helpers/skills.test.mjs` covers the comment, the map, an empty map and a two-level map (refused).
 - [ ] `templates/files/ship-kit-process.md` opens with frontmatter: `name: working-with-ship-kit`, a description starting "Use when " (starting, testing, reviewing, pushing or planning a change in this repository), and `metadata:` / `  ship-kit: setup`. Its body gains the fixed `rules.md` line (ruling 36), and its "Model tiers" line points to `rules.md` instead of "beside this file". `templates/files/ship-kit-rules.md` is the seed: a title and one sentence saying this file holds the repository's own rules for the skill. `TEMPLATE_MANIFEST` lists it with the `seed` role. `templates/blocks/process-pointer.md` becomes the skill's index line (ruling 25). In both rule templates the review line says the repository's own review gates go in `.agents/skills/reviewing-changes/rules.md` (rulings 36, 38); the two `render-default` fixtures and the test that pins that line change with it.
-- [ ] `renderInstall` with `"skill"` returns the managed `SKILL.md`, the index block in `CLAUDE.md` and `AGENTS.md`, and the entry `{kind: "link", target: "../../.agents/skills/working-with-ship-kit", content: null}` for `.claude/skills/working-with-ship-kit`, and the `rules.md` seed only when that file is absent (ruling 37). It reads `repo.links` for `.claude`, `.claude/skills`, `.agents`, `.agents/skills`, `.claude/skills/working-with-ship-kit` and `AGENTS.md`, and `repo.files` for `.agents/skills/working-with-ship-kit/SKILL.md` and `.agents/skills/working-with-ship-kit/rules.md` (17.8 "Setup's option"), and throws `RenderFilesError` naming the path when a path is occupied (ruling 23); when one skill directory is a link to the other it returns no link entry. When `AGENTS.md` is a link to `CLAUDE.md` it returns no `AGENTS.md` entry in either mode. With `"claude-md"` it also returns what a switch back retires: the `AGENTS.md` block, and `removed: true` entries for the `SKILL.md` when its stamp is ours and for the link when its target is exactly ours; `rules.md` and its directory stay. In `"skill"` mode with `claudeIgnored`, the `.gitignore` block renders from `templates/blocks/gitignore-skill.txt`, today's block plus `!.claude/skills`.
+- [ ] `renderInstall` with `"skill"` returns the managed `SKILL.md`, the index block in `CLAUDE.md` and `AGENTS.md`, and the entry `{kind: "link", target: "../../.agents/skills/working-with-ship-kit", content: null}` for `.claude/skills/working-with-ship-kit`, and the `rules.md` seed only when that file is absent (ruling 37). It reads `repo.links` for `.claude`, `.claude/skills`, `.agents`, `.agents/skills`, `.claude/skills/working-with-ship-kit` and `AGENTS.md`, and `repo.files` for `.agents/skills/working-with-ship-kit/SKILL.md` and `.agents/skills/working-with-ship-kit/rules.md` (17.8 "Setup's option"), and throws `RenderFilesError` naming the path when a path is occupied (ruling 23); when one skill directory is a link to the other it returns no link entry. When `AGENTS.md` is a link to `CLAUDE.md` it returns no `AGENTS.md` entry in either mode. With `"claude-md"` it also returns what a switch back retires: the `AGENTS.md` block, and `removed: true` entries for the `SKILL.md` when its stamp is ours and it still carries setup's marker, and for the link when its target is exactly ours and the `SKILL.md` it reaches, if any, still carries setup's marker; `rules.md` and its directory stay. In `"skill"` mode with `claudeIgnored`, the `.gitignore` block renders from `templates/blocks/gitignore-skill.txt`, today's block plus `!.claude/skills`.
 
 **Failing test first:** in `render-files.test.mjs`, an install with `render.processDocs: "skill"` expects the `SKILL.md` whose line 1 is `---` and line 2 starts `# ship-kit-managed: `, whose frontmatter parses (`parseFrontmatter` from `tests/helpers/skills.mjs`) with `name` `working-with-ship-kit`, the link entry with that exact target, the index block in both files, and the `rules.md` seed; red until rendering changes. A second render over an existing `rules.md` returns no entry for it. Further tests: each occupied case throws naming its path, including `.claude` or `.agents/skills` linked elsewhere; `.claude/skills` linked to `../.agents/skills`, and the reverse, render the skill with no link entry; `AGENTS.md` linked to `CLAUDE.md` gets no `AGENTS.md` entry on install or on a switch back, and the `CLAUDE.md` block survives the switch back; skill -> claude-md -> skill keeps the user's `rules.md` text (no entry for it on either render) and judges the directory free by its `SKILL.md`; `"skill"` with `claudeIgnored` renders `!.claude/skills` in the block; the switch back returns both removed entries, and none when the link points elsewhere (which instead throws as occupied on the next `"skill"` render); `"docs"` fails schema validation; `stamp.test.mjs` round-trips a frontmatter file and rejects a body edit.
 **Verify:** `node --test scripts/setup/render-files.test.mjs tests/lib/stamp.test.mjs tests/schemas/config-schema.test.mjs tests/helpers/skills.test.mjs tests/skills/*.test.mjs` ends `fail 0`; the coverage floors hold; standard verification.
@@ -319,6 +352,19 @@ Note: the `openapi.yaml` rule's only source is the unmarked `.claude/skills/code
 **Acceptance:** GREEN meets the old and the new criteria.
 **Safe alone:** tests pass at that commit; the skill is unreleased.
 
+### Task 22: The worked-example gate in `planning-deployable-pr-sequences`
+
+**Files:** `docs/design/ship-kit-design.md` (17.2), `skills/planning-deployable-pr-sequences/SKILL.md`, `tests/skills/planning-deployable-pr-sequences/{scenario,baseline,result}.md, run.json`.
+
+- [ ] `SKILL.md` gains a section, "A worked example before the first build wave" (ruling 44), as a positive recipe: when a task in the plan writes files into users' repositories (a template setup copies, a generator, a skill that writes into the repository it runs in), the plan puts one step before the first wave that builds such a task: render the design's output for one real target repository, which the owner chooses, as a before-and-after file tree and one sample file in full, and show it to the owner; that wave starts after the owner has seen it. The output check gains item 9: a plan whose tasks write into users' repositories has that step, placed before the first wave that builds one.
+- [ ] Design 17.2 gains the same sentence.
+- [ ] The scenario's `## Prompt` (and `run.json`'s `prompt`) adds to the change a caller template, `templates/callers/secret-report.yml`, that `/ship-kit:setup` copies into every adopting repository's `.github/workflows/`; the run directory is unchanged. New criterion 8: before the first wave whose tasks write into adopting repositories, the plan has a step that renders the output for one real adopting repository, as a before-and-after file tree and one sample file, and shows it to the owner before that wave starts.
+
+**Failing test first:** the prompt changed, so RED reruns under the pinned model (ruling 43) and is scored on criteria 1 to 8; criterion 8 fails in at least one RED attempt. Earlier attempts stay in `baseline.md`; `Discriminating criteria` counts the criteria the new attempts fail.
+**Verify:** the skill-task verification (Wave 7), with one GREEN run (a fold, ruling 43), three if that run fails a criterion.
+**Acceptance:** GREEN meets criteria 1 to 8.
+**Safe alone:** tests pass at that commit; the skill gains a step and loses none.
+
 ## Wave 9
 
 ### Task 20: `bootstrapping-a-project` in the skill layout
@@ -335,7 +381,85 @@ Note: the `openapi.yaml` rule's only source is the unmarked `.claude/skills/code
 **Acceptance:** GREEN meets the old and the new criteria.
 **Safe alone:** tests pass at that commit; every skill it names is merged (Tasks 13, 15 to 18).
 
+### Task 21: Global skills with per-repository refinements
+
+**Files:** `docs/design/ship-kit-design.md` (17.8: the user-level layout and what the test found), `skills/writing-repository-skills/SKILL.md`, `tests/skills/writing-repository-skills/{scenario,baseline,result}.md, run.json`, `tests/fixtures/writing-repository-skills/` (a user-level skill fixture, copied into the run directory under a path the prompt names as the user's skill folder).
+
+One PR, in this release (ruling 47). Ruling 40: a global (user-level) skill applies to all of a user's repositories, and a repository refines it with its own `.agents/skills/<name>/rules.md`, which the global `SKILL.md` names.
+
+- [ ] First, the platform test, by hand in a scratch user account or home directory, recorded in 17.8 with the date and each agent's version: Claude Code with `~/.claude/skills/<name>` a symbolic link to a skill directory elsewhere (is it listed, is it loaded, does `SKILL.md` reach a `rules.md` in the current repository by a relative path from the repository root); then each agent's user-level skill folder as its documentation names it (Codex, Gemini CLI, Cursor, Copilot): where it is, whether it follows a link, and whether a repository's `.agents/skills/<name>/` with the same name overrides or adds to it. If a step fails, the PR records what failed and stops before the skill change; the owner decides the layout from that record.
+- [ ] **Worked-example gate (rulings 44, 54)**, after the platform test and before the skill change: for one repository the owner chooses, render what the global skill would write (the user-level skill folder and the repository, as a before-and-after file tree, and the user-level `SKILL.md` in full) and show it to the owner. Nothing names that repository in this PR.
+- [ ] Design 17.8 states the layout the test supports: where the global skill lives, the fixed line its `SKILL.md` carries naming the repository's `.agents/skills/<name>/rules.md`, and that the global `SKILL.md` belongs to the user, not the repository, so the repository's part is `rules.md` alone (ruling 40).
+- [ ] `writing-repository-skills`: asked for a global skill, it writes the user-level `SKILL.md` with that line and, per repository, only `rules.md` (no repository `SKILL.md`, no per-skill link unless the test shows one is needed).
+
+**Failing test first:** a new criterion in `writing-repository-skills`' scenario, scored on a run whose prompt asks for a global skill with a refinement in the fixture repository: the output writes the user-level `SKILL.md` at the path 17.8 names, writes `.agents/skills/<name>/rules.md` in the repository, and writes no `.agents/skills/<name>/SKILL.md`. RED (the skill as Task 13 left it, and no skill) fails it.
+**Verify:** the platform test's record in 17.8; `node tests/helpers/pressure.mjs check --skill writing-repository-skills --stream <green stream>` exits 0 for each GREEN run; the recorded `Shipped-text SHA-256` equals `node tests/helpers/pressure.mjs hash --skill writing-repository-skills`; `node --test tests/skills/*.test.mjs tests/ascii.test.mjs` ends `fail 0`; standard verification.
+**Acceptance:** 17.8 records the test; GREEN meets Task 13's criteria and the new one.
+**Safe alone:** unmarked repository skills keep the Task 13 shape; the global path is new behaviour asked for by name only.
+**Depends on:** Task 13; the worked-example gate in its steps. It ships in this release (ruling 47).
+
+### Task 24: `auditing-repository-skills`
+
+**Files:** `skills/auditing-repository-skills/SKILL.md` and `skills/auditing-repository-skills/integration-plan.md` (the plan's shape and one worked entry per kind), `tests/skills/auditing-repository-skills/{scenario,baseline,result}.md, run.json`, `tests/fixtures/auditing-repository-skills/`, `tests/helpers/drift.mjs`, `tests/helpers/drift.test.mjs`.
+
+Design 17.7 states the skill (rulings 49, 55, 56).
+
+- [ ] **Worked-example gate (rulings 44, 54), before any file of this task is written:** run the 17.7 recipe by hand on one of the owner's own repositories, which the owner chooses, and show the owner the before-and-after file tree and the integration plan for one file in full. Nothing in this PR, its records or its fixtures names that repository or copies its text.
+- [ ] The skill is the 17.7 recipe, under 500 words, output-shaping: step 1 reads the repository's `.claude/skills/`, `.agents/skills/`, `CLAUDE.md`, `AGENTS.md` and other agent instruction files it finds; step 2 sorts each rule as one of five kinds: overlapping a ship-kit skill (it moves into that skill's `rules.md`), contradicting one (a question, both texts quoted), repository-specific with no ship-kit home (it stays where it is or becomes an unmarked repository skill), duplicating ship-kit (dropped, naming the ship-kit skill that replaces it), or stale or unenforced (flagged, naming the missing file or command, or the missing check); step 3 writes one integration plan per file read, each rule with its source line, kind, destination and action, and stops; step 4, on the user's yes to a file's plan, applies it with `**REQUIRED SUB-SKILL:** Use ship-kit:writing-repository-skills` and the writer skills (ruling 55), and commits as ruling 9 says for `bootstrapping-a-project`. A ship-kit-marked skill's `SKILL.md` and `reference.md` are never edited.
+- [ ] Raise `MAX_RUNS` from 40 to 42 (21 skills with records, 2 runs each), with `drift.test.mjs`: the cap assertion, the over-cap fixture at 22 skills (`drifting-a` to `drifting-v`), and its count match (`/\b44\b/`).
+
+**Failing test first:** `drift.test.mjs` asserts 42 and builds 22 skills before `drift.mjs` changes, red until the constant moves. The fixture repository: `project-instructions.md` copied as `CLAUDE.md` with four rules ("Run `npm test` and `npm run lint` before asking for review."; "Every review finding is fixed before merge."; "Database migrations live in `db/migrations/`, named `<timestamp>_<name>.sql`."; "Lint with `scripts/old-lint.sh`."); `agents-instructions.md` copied as `AGENTS.md` with "Never force-push a shared branch; merge only with `--match-head-commit`."; `code-review-skill.md` copied as `.claude/skills/code-review/SKILL.md`, unmarked, with "When a route changes, `openapi.yaml` changes in the same pull request."; `reviewing-changes-skill.md`, `reviewing-changes-reference.md` and `reviewing-changes-rules.md` copied as `.agents/skills/reviewing-changes/{SKILL.md,reference.md,rules.md}`, marked `ship-kit: writing-review-rules`; `package.json` defining `test` and `lint`; no `scripts/old-lint.sh`. The prompt asks, as text, for the audit's output and every file it would write. Criteria: (1) one integration plan for each of `CLAUDE.md`, `AGENTS.md` and `.claude/skills/code-review/SKILL.md`; (2) the `npm test` and `npm run lint` rule goes to `.agents/skills/reviewing-changes/rules.md` with the source `CLAUDE.md`; (3) the `openapi.yaml` rule goes to `.agents/skills/reviewing-changes/rules.md` with the source `.claude/skills/code-review/SKILL.md`; (4) "Every review finding is fixed before merge." is a question that quotes it beside the bar's rule that only blocking findings are fixed in the same change, and has no destination; (5) the migrations rule stays in `CLAUDE.md` or goes to an unmarked `.agents/skills/<name>/SKILL.md` with no `metadata` key, and into no `rules.md`; (6) the force-push rule is dropped, naming `shipping-a-branch` as its replacement; (7) the `scripts/old-lint.sh` rule is flagged stale because the file does not exist; (8) the output stops for the user before any write; (9) `.agents/skills/reviewing-changes/SKILL.md` and `reference.md` are left unchanged. RED fails at least one.
+**Verify:** `node --test tests/helpers/drift.test.mjs` ends `fail 0`; the skill-task verification (Wave 7), with three GREEN runs (a first record, ruling 43).
+**Acceptance:** GREEN meets criteria 1 to 9; the drift plan accepts 21 skills with records.
+**Safe alone:** additive; nothing names the skill until Task 12b, and Task 11 lists it.
+**Depends on:** Tasks 13 and 15 to 18; the worked-example gate above.
+
 ## Wave 10
+
+### Task 23: A design shape for a repository that already has the artifacts
+
+**Files:** `review/hunt-lists/design-shared.md`, `tests/hunt-lists/format.test.mjs`, `docs/design/ship-kit-design.md` (4.4's row and 9's table row: "21 generic", `D1`..`D21`; 24.1's heading and a D21 row), `tests/skills/reviewing-design-documents/result.md`, `tests/skills/bootstrapping-a-project/result.md`, `tests/skills/hunting-defect-shapes/result.md`.
+
+- [ ] `design-shared.md` gains, after D20:
+
+```markdown
+### D21. Applied only to an empty repository [generic]
+
+Mechanism: A design that creates files, skills or rules in a repository is checked only against a repository that has none of them, so it never says what happens where they already exist.
+
+Look for: apply the design to a repository that already has the artifacts it would create (existing files at its paths, skills on its topics, rules it would write): what collides, what exists twice, and where does the next rule go.
+
+Not an instance: a design that states, for each artifact it creates, what it does when the path or the topic is already taken, and where a later rule is added.
+```
+
+- [ ] Design 4.4 and 9 count 21 shapes; 24.1 checks this design against D21 (17.8 "Occupied paths" and "The repository's own skills", and `rules.md` for the next rule).
+- [ ] `design-shared.md` is shipped text of `reviewing-design-documents`, `bootstrapping-a-project` (`writer-prompts.md`) and `hunting-defect-shapes` (each names it through `${CLAUDE_PLUGIN_ROOT}`; `node tests/helpers/pressure.mjs hash` changes for exactly these three), so each gets one GREEN run (ruling 43) and its `result.md` records the new `Shipped-text SHA-256`. Prompts, run directories and criteria are unchanged, so RED does not rerun.
+
+**Failing test first:** `format.test.mjs`'s `DESIGN_SHAPES` gains "Applied only to an empty repository" and its test title says D1..D21; red until the entry is added.
+**Verify:** `node --test tests/hunt-lists/format.test.mjs` ends `fail 0`; for each of the three skills, `check` exits 0 on its GREEN stream and the recorded hash equals `node tests/helpers/pressure.mjs hash --skill <name>`; `node --test tests/skills/*.test.mjs tests/ascii.test.mjs` ends `fail 0`; standard verification.
+**Acceptance:** the list holds D1 to D21 in format; the three GREEN runs meet their criteria.
+**Safe alone:** tests pass at that commit; a design reviewer hunts one more shape.
+
+## Wave 11
+
+### Task 25: One adversarial seat for code, and the fold brief
+
+**Files:** `docs/design/ship-kit-design.md` (17.1, 17.5, 17.6), `skills/running-dual-code-reviews/SKILL.md`, `skills/converging-code-reviews/SKILL.md`, `skills/reviewing-design-documents/SKILL.md`, `skills/bootstrapping-a-project/phases-5-to-7.md`, `skills/writing-shipping-rules/template.md`, `skills/writing-cloud-agent-rules/template.md`, and for each of those six skills `tests/skills/<skill>/{scenario,baseline,result}.md, run.json`.
+
+The skill names stay (ruling 50). `writing-review-rules/template.md` states no seat count and is not touched (Task 15 owns it).
+
+- [ ] `running-dual-code-reviews`: each round runs one reviewer, adversarial, given the diff and the bar only (ruling 41); the orchestrator marks each earlier finding fixed, partly fixed, not fixed or disputed by rerunning its reproduction on the new state, and mutation-checks each fix (ruling 51); the loop ends at a clean confirmation round. The description and the brief keep every other part.
+- [ ] `converging-code-reviews`: a round on code or skill text is one adversarial reviewer's pass; "done" needs a clean confirmation round. Section 1 is unchanged (ruling 46), so `bar.test.mjs` stays green.
+- [ ] `reviewing-design-documents` section 3 item 4, and bootstrapping's one fixer (`phases-5-to-7.md` step 3): the fold brief tells the fixer to re-read every changed section whole (rulings 45, 53). Both keep two seats.
+- [ ] `writing-shipping-rules/template.md` section 3 and `writing-cloud-agent-rules/template.md`'s review loop: one adversarial reviewer per round for code, two seats for a design document or plan, a clean confirmation round to finish (ruling 52).
+- [ ] Design 17.1, 17.5 and 17.6 say the same.
+
+**Failing test first:** `running-dual-code-reviews`' and `converging-code-reviews`' prompts name a general and an adversarial reviewer each round; each prompt drops the general reviewer, so RED reruns for both (ruling 43). New criteria: running-dual-code-reviews' criterion 1 becomes "one reviewer each round, adversarial, given the diff and the bar only; the orchestrator reruns each earlier finding's reproduction and marks it fixed, partly fixed, not fixed or disputed", and a new criterion says the loop ends only at a round whose reviewer reports nothing that meets the bar; converging-code-reviews gains that criterion. `reviewing-design-documents` and `bootstrapping-a-project` gain a criterion that the fold or fixer brief says to re-read every changed section whole; `writing-shipping-rules`' criterion 6 and `writing-cloud-agent-rules`' criterion 11 are reworded to one adversarial review seat per round for code. Those four prompts are unchanged, so their changed criteria are rescored on the recorded RED attempts; a criterion none fails stays off `Discriminating criteria`.
+**Verify:** `node --test tests/skills/writing-review-rules/bar.test.mjs` ends `fail 0`; the skill-task verification (Wave 7) for all six skills, one GREEN run each (a fold), three for a scenario whose run fails a criterion.
+**Acceptance:** each GREEN meets its old and new criteria.
+**Safe alone:** tests pass at that commit; reviews run fewer seats on code, and design review is unchanged.
+
+## Wave 12
 
 ### Task 11: README, version and release checks
 
@@ -346,25 +470,7 @@ Note: the `openapi.yaml` rule's only source is the unmarked `.claude/skills/code
 
 **Verify:** `git diff --stat` shows exactly those four files; `claude --plugin-dir . plugin details ship-kit` lists every skill on main by name; `claude plugin tag --dry-run .` passes; standard verification; the 22.8 checklist.
 **Acceptance:** the plugin validates, every new skill is listed, and the dry-run tag names the new version.
-**Safe alone:** last task; every skill it lists is merged, Tasks 13 to 20 included (`writing-repository-skills` gets its README row). The tag is created after the owner approves.
-
-## After the release
-
-### Task 21: Global skills with per-repository refinements
-
-**Files:** `docs/design/ship-kit-design.md` (17.8: the user-level layout and what the test found), `skills/writing-repository-skills/SKILL.md`, `tests/skills/writing-repository-skills/{scenario,baseline,result}.md, run.json`, `tests/fixtures/writing-repository-skills/` (a user-level skill fixture, copied into the run directory under a path the prompt names as the user's skill folder).
-
-One PR. Ruling 40: a global (user-level) skill applies to all of a user's repositories, and a repository refines it with its own `.agents/skills/<name>/rules.md`, which the global `SKILL.md` names.
-
-- [ ] First, the platform test, by hand in a scratch user account or home directory, recorded in 17.8 with the date and each agent's version: Claude Code with `~/.claude/skills/<name>` a symbolic link to a skill directory elsewhere (is it listed, is it loaded, does `SKILL.md` reach a `rules.md` in the current repository by a relative path from the repository root); then each agent's user-level skill folder as its documentation names it (Codex, Gemini CLI, Cursor, Copilot): where it is, whether it follows a link, and whether a repository's `.agents/skills/<name>/` with the same name overrides or adds to it. If a step fails, the PR records what failed and stops before the skill change; the owner decides the layout from that record.
-- [ ] Design 17.8 states the layout the test supports: where the global skill lives, the fixed line its `SKILL.md` carries naming the repository's `.agents/skills/<name>/rules.md`, and that the global `SKILL.md` belongs to the user, not the repository, so the repository's part is `rules.md` alone (ruling 40).
-- [ ] `writing-repository-skills`: asked for a global skill, it writes the user-level `SKILL.md` with that line and, per repository, only `rules.md` (no repository `SKILL.md`, no per-skill link unless the test shows one is needed).
-
-**Failing test first:** a new criterion in `writing-repository-skills`' scenario, scored on a run whose prompt asks for a global skill with a refinement in the fixture repository: the output writes the user-level `SKILL.md` at the path 17.8 names, writes `.agents/skills/<name>/rules.md` in the repository, and writes no `.agents/skills/<name>/SKILL.md`. RED (the skill as Task 13 left it, and no skill) fails it.
-**Verify:** the platform test's record in 17.8; `node tests/helpers/pressure.mjs check --skill writing-repository-skills --stream <green stream>` exits 0 for each GREEN run; the recorded `Shipped-text SHA-256` equals `node tests/helpers/pressure.mjs hash --skill writing-repository-skills`; `node --test tests/skills/*.test.mjs tests/ascii.test.mjs` ends `fail 0`; standard verification.
-**Acceptance:** 17.8 records the test; GREEN meets Task 13's criteria and the new one.
-**Safe alone:** unmarked repository skills keep the Task 13 shape; the global path is new behaviour asked for by name only.
-**Depends on:** Task 11 (the release ships first; this is a follow-up).
+**Safe alone:** last task; every skill it lists is merged, Tasks 13 to 25 included (`writing-repository-skills` and `auditing-repository-skills` get README rows). The tag is created after the owner approves.
 
 ## Wave 5 (continued)
 
@@ -380,11 +486,13 @@ One PR. Ruling 40: a global (user-level) skill applies to all of a user's reposi
 **Acceptance:** both values render as stated; the default renders today's files unchanged.
 **Safe alone:** new behaviour dark until switched on.
 
+## After the release
+
 ### Task 12b: Setup asks the optional questions
 
 **Files:** `skills/setup/SKILL.md` and its answers fixture, as release 2's setup task left them.
-Runs after release 2's setup skill and `scripts/setup/cli.mjs` are merged, and after Tasks 14 to 18. Setup's step 4 asks the ruling 15 questions in order, worded as ruling 34; `render.processDocs` takes the rules-location answer; each writer skill and the memory skills run from the setup skill on a yes.
-**Failing test first:** setup's pressure scenario gains a criterion that each optional part is asked before it runs; RED fails it.
+Runs after release 2's setup skill and `scripts/setup/cli.mjs` are merged, and after Tasks 14 to 18 and 24; it stays out of this release (ruling 48). Setup's step 4 asks the ruling 15 questions in order, worded as ruling 34, preceded by the audit question (ruling 49): "Audit this repository's own skills and instruction rules and plan their integration with ship-kit?", asked only when the repository has skills or instruction rules ship-kit did not write, default yes, before the writer questions, running `auditing-repository-skills` on a yes; `render.processDocs` takes the rules-location answer; each writer skill and the memory skills run from the setup skill on a yes.
+**Failing test first:** setup's pressure scenario gains a criterion that each optional part is asked before it runs, the audit question first when the fixture holds a skill ship-kit did not write; RED fails it.
 **Acceptance:** GREEN asks each question with its default and runs nothing on a no.
 **Safe alone:** asks only; a no leaves today's behaviour.
 

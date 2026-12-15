@@ -93,6 +93,14 @@ Every skill ships `tests/skills/<skill>/{scenario,baseline,result}.md`;
   `Glob` aimed at the staged copy must have a result that is not an error,
   since a run refused those reads never saw the text its hash covers.
   Other runs are discarded.
+- Run counts. A skill's first record takes three GREEN runs. After a fold
+  (an edit to the skill's shipped text or its scenario), one GREEN run per
+  scenario run; when that run fails any criterion, the scenario goes back
+  to three GREEN runs. RED reruns only when the scenario's `## Prompt` or
+  its `## Run directory` changes; otherwise a changed or added criterion
+  is rescored on the RED attempts already recorded in `baseline.md`, and
+  one that no recorded attempt fails stays off the `Discriminating
+  criteria` line. (owner, 2026-12-15)
 - `result.md` records `Discriminating criteria: <numbers>`, the criteria
   that failed in at least one RED attempt; only those count in a headline.
 - Every RED and GREEN run passes `--model <id>`, where `<id>` is the one
