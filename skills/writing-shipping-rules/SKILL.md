@@ -1,60 +1,55 @@
 ---
 name: writing-shipping-rules
-description: Use when a repository has no written shipping rules, when asked to write, update or regenerate a repository's shipping rules or docs/process/shipping.md, or when how a branch is pushed, reviewed, opened as a pull request and merged lives only in an agent's own setup, a CLAUDE.md or a skill body, where a cloud session or another agent cannot rely on it.
+description: Use when a repository has no written shipping rules, when asked to write, update or regenerate a repository's shipping rules or its shipping-a-branch skill, or when how a branch is pushed, reviewed, opened as a pull request and merged lives only in an agent's own setup, a CLAUDE.md or a skill body, where a cloud session or another agent cannot rely on it.
 ---
 
 # Writing shipping rules
 
-The result is `docs/process/shipping.md` plus thin pointers to it. Rule text comes from `template.md` beside this skill; the repository supplies facts and its own rules.
+**REQUIRED SUB-SKILL:** Use ship-kit:writing-repository-skills for the layout, the occupied-path check, the link, the ignore check, the staging and Windows lines.
+
+The result is the repository skill `shipping-a-branch` in `.agents/skills/shipping-a-branch/`, with its link and index lines. `SKILL.md` comes from `skill-template.md` beside this skill and `reference.md` from `template.md`; the repository supplies facts and its own rules.
 
 ## 1. Read the repository
 
-Read `docs/`, `CONTRIBUTING.md`, `CLAUDE.md`, `AGENTS.md`, `.claude/skills/`, CI workflows, hook files (`.githooks/`, `.husky/`), package manifests or Makefile, and ignore rules.
+Read `docs/`, `CONTRIBUTING.md`, `CLAUDE.md`, `AGENTS.md`, `.agents/skills/`, `.claude/skills/`, CI workflows, hook files (`.githooks/`, `.husky/`), package manifests or Makefile, and ignore rules.
 
 Record:
 
-- each row of the facts table in `template.md`, with its source file. A check is a command a hook, a CI workflow or a documented rule runs, quoted as written, and that file is its source; a script a manifest only defines is not a check, nor is an installed tool nothing runs. The merge method flag (`--squash`, `--rebase`, `--merge`) comes from a file naming the method. A fact no file states is "not yet established".
-- every shipping rule (branches, pushes, pull requests, merging) that is not `template.md`'s own text, with its file and line. Every `docs/process/*.md` file is a source to read, an existing `docs/process/shipping.md` included. A rule found in another writer's `docs/process/` file is recorded as "in `docs/process/<file>`" and never carried; if it belongs in this document instead, it is a question at the stop.
+- each row of the facts table in `skill-template.md`, with its source file. A check is a command a hook, a CI workflow or a documented rule runs, quoted as written, and that file is its source; a script a manifest only defines is not a check, nor is an installed tool nothing runs. The merge method flag (`--squash`, `--rebase`, `--merge`) comes from a file naming the method. A fact no file states is "not yet established". A rerun starts from the facts in an existing `shipping-a-branch/SKILL.md` marked `ship-kit: writing-shipping-rules`.
+- every shipping rule (branches, pushes, pull requests, merging) that is not `template.md`'s own text, with its file and line, from `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, `docs/` and an existing `rules.md` of this skill.
+- each skill another ship-kit writer marked (such as `reviewing-changes`) is a source to read; a rule it holds is recorded as "in skill `<name>`" and never carried. A skill with no ship-kit marker is never read as a source; when its name or description covers shipping, it is listed at the stop as "also covers this topic: `<path>`".
 
 ## 2. Propose the files, in this order
 
-1. `docs/process/shipping.md`: `template.md` word for word, with the facts table filled and each value's source in its row. "Repository rules" carries each rule step 1 found that the facts do not hold and the rule text does not contradict, in its own words with its source. A value step 4 removes from its old site gets the source "moved from `<file>`". On a rerun, keep the existing values and repository rules, moved ones included; a value cited to a file that now states it differently takes the file's value, and one that file no longer states is a question. Take all rule text from `template.md`.
-2. `.claude/skills/shipping-a-branch/SKILL.md`, this content; when that path already exists, report it and show its current content instead:
+1. `.agents/skills/shipping-a-branch/SKILL.md`: `skill-template.md` with the facts table filled and each value's source in its row. A value step 6 removes from its old site gets the source "moved from `<file>`". On a rerun keep the existing values and sources, moved ones included; a value cited to a file that now states it differently takes the file's value, and one that file no longer states is a question. Take every other line from the template.
+2. `.agents/skills/shipping-a-branch/reference.md`: `template.md` word for word, whatever the existing file says.
+3. `.agents/skills/shipping-a-branch/rules.md`: when absent, a title and a table of `Rule | Source` holding each repository rule step 1 found that the facts do not hold, in its own words with its file and line, a rule moved out of another file included ("moved from `<file>`"). When it exists, show its path as "unchanged" and edit nothing in it.
+4. The link, shown word for word as the line `link .claude/skills/shipping-a-branch -> ../../.agents/skills/shipping-a-branch`, then the sub-skill's two commands.
+5. The index line, in `CLAUDE.md` and in `AGENTS.md` (created with a title and the line when missing; once when one links to the other); it replaces the line already starting "- `shipping-a-branch`:":
 
    ```markdown
-   ---
-   name: shipping-a-branch
-   description: Use before the first commit on a branch, before a push or a pull request, when CI fails or posts review findings, and before a merge in this repository.
-   ---
-
-   # Shipping a branch
-
-   The shipping rules are in `docs/process/shipping.md`: read it before the first commit and follow it to the cleanup.
+   - `shipping-a-branch`: use before the first commit on a branch, before a push or a pull request, when CI fails or posts review findings, and before a merge (`.agents/skills/shipping-a-branch/SKILL.md`)
    ```
 
-3. One line in `CLAUDE.md` and the same line in `AGENTS.md`, creating `AGENTS.md` with only a title and that line when it is missing; when `AGENTS.md` is a link to `CLAUDE.md`, the line goes in once:
-
-   ```markdown
-   - Shipping rules (branches, pre-push gate, review, pull requests, CI, merging): `docs/process/shipping.md`
-   ```
-
-4. For each rule now carried in the document that step 1 found in `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or a `docs/` file outside `docs/process/`: the edit that removes it there. A line that only points to another `docs/process/` file stays, such as the index line another writer skill added, and the output says so. A line another `docs/process/` file names as its source stays, and the output says so. Every `docs/process/` file, hooks, CI, build files and skills stay as they are.
+6. For each rule now carried by the skill (a fact, `reference.md`'s text or a `rules.md` row) that step 1 found in `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or a `docs/` file: the edit that removes it there. Index lines other writers own stay, and a rule not carried stays. Skills, hooks, CI and build files stay as they are.
 
 ## 3. Stop for the user
 
-Show each file and edit with its path and full content. List as questions each "not yet established" fact, each rule found that the document does not carry (with why), and a missing `docs/process/review.md`. For each rule carried from a file this skill does not edit, such as a skill, list "also in `<file>`; replace it with a pointer by hand". Stop for approval; then write the files. Committing, pushing and opening a pull request stay with the user.
+Show each file and edit with its path and full content, and every write after this stop. List as questions: each "not yet established" fact; each rule found that `rules.md` does not hold (the user edits `rules.md`, never this run); each rule in `rules.md` that the template now contradicts; a missing `reviewing-changes` skill. For each rule carried from a file this skill does not edit, list "also in `<file>`; replace it with a pointer by hand". Add the sub-skill's stop lines: the ignore check, the staging command and the Windows line. Stop for approval; then write the files and run the link commands. Committing, pushing and opening a pull request stay with the user.
 
 ## Output shape
 
 ```
 Facts read: <fact>: <value> (<source file>) | <fact>: not yet established
-Shipping rules found: <rule> (<file>:<line>) -> fact | repository rule | in `docs/process/<file>` | not carried: <why>
+Shipping rules found: <rule> (<file>:<line>) -> fact | rules.md | in skill `<name>` | not carried: <why>
 Stop: <what the user approves, and the open questions>
 After approval:
-  1. write docs/process/shipping.md
+  1. write .agents/skills/shipping-a-branch/SKILL.md
      <full content>
-  2. write .claude/skills/shipping-a-branch/SKILL.md (or: exists, current content)
-  3. add to CLAUDE.md: <line>
-  4. add to AGENTS.md (or create it): <full content or line>
-  5. remove from <file>: <rule>
+  2. write .agents/skills/shipping-a-branch/reference.md
+     <full content>
+  3. write .agents/skills/shipping-a-branch/rules.md (or: unchanged)
+  4. link .claude/skills/shipping-a-branch -> ../../.agents/skills/shipping-a-branch (the commands)
+  5. the index line in CLAUDE.md and AGENTS.md
+  6. remove from <file>: <rule>
 ```
