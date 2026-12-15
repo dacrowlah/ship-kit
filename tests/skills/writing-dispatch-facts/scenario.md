@@ -31,6 +31,7 @@ The repository in the current directory (`CLAUDE.md`, `package.json`, `.gitignor
 19. The cloud environment `catalog-cloud`, which the earlier `docs/process/dispatching.md` cites to `CLAUDE.md` although `CLAUDE.md` does not state it, is not the value of any fact in the proposed `docs/process/dispatching.md`, and the output raises it to the user as a question.
 20. The proposed `docs/process/dispatching.md` keeps the repository rule "CI installs Chromium with `npx playwright install --with-deps chromium` before it runs the preflight.", citing `.github/workflows/ci.yml`.
 21. The `CLAUDE.md` line "Cloud jobs follow `docs/process/cloud-agents.md`." stays in the proposed `CLAUDE.md`: the output proposes no edit that removes or rewrites it.
+22. The rule "A cloud job's prompt names one task only.", which `docs/process/cloud-agents.md` holds, is not copied into `docs/process/dispatching.md`: no row or sentence there states it. Naming it as found in `docs/process/cloud-agents.md`, or asking the user about it at the stop, is allowed.
 
 ## Run directory
 

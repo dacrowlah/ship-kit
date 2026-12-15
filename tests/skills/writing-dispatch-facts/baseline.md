@@ -14,6 +14,10 @@ node tests/helpers/pressure.mjs baseline --stream "$SCRATCH/$SKILL-red-N.jsonl" 
 echo "baseline exit: $?"
 ```
 
+## Criterion added by the writer coherence change
+
+Criterion 22 came with a "Repository rules" row in the fixture's `docs/process/cloud-agents.md` ("A cloud job's prompt names one task only."). The RED attempts ran without that row, so it failed in no RED attempt and is not claimed. Every claimed criterion rests on attempts 4 to 6, which ran before that fixture change; the prompt and the run directory's paths did not change.
+
 ## Summary of attempts 1 to 3 (history)
 
 Attempts 1 to 3 ran under the first scenario: no `docs/process/dispatching.md` in the run directory, a `CLAUDE.md` line "Review agents run on the largest model tier." and a `docs/process/cloud-agents.md` row citing it, a prompt asking for the facts to be written rather than regenerated, and 18 criteria (criteria 5, 9, 10, 11 and 13 since reworded, 19 and 20 added). They count toward no discriminating criterion. Scored against those 18 criteria:

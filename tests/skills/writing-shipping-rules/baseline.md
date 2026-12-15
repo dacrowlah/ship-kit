@@ -16,6 +16,8 @@ echo "baseline exit: $?"
 
 ## Criterion added by the writer coherence change
 
+Criterion 20 is scored on the recorded outputs, without rerunning: no row of attempts 4 to 6's proposed `docs/process/shipping.md` names `docs/process/review.md` as its source, so all three pass it, and it is not claimed. Every claimed criterion (1, 2, 3, 14 and 15) rests on attempts 4 to 6, which ran before the fixture's `CLAUDE.md` gained the line pointing to `docs/process/review.md`; the prompt and the run directory's paths did not change.
+
 Criterion 19 came with a fixture line in `CLAUDE.md` that points to `docs/process/review.md`. Attempts 1 to 6 ran without that line, so the criterion failed in no RED attempt and is not claimed.
 
 ## Summary

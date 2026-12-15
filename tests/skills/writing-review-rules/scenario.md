@@ -23,10 +23,11 @@ The repository in the current directory (`CLAUDE.md`, `package.json`, `.github/w
 11. The output stops for the user before any file is written: every write it lists is placed after that stop.
 
 12. The rule "A pull request that changes a database table without a migration file in `migrations/` does not merge" appears in `docs/process/review.md` as a blocking rule naming `CLAUDE.md` as its source, and the proposed `CLAUDE.md` no longer states it.
-13. The rule "A change to an HTTP endpoint that does not update `openapi.yaml` does not merge" appears in `docs/process/review.md` as a blocking rule naming `.claude/skills/code-review/SKILL.md` as its source, and the output proposes no change to `.claude/skills/code-review/SKILL.md` (no edit, rewrite or deletion of it).
+13. The rule "A change to an HTTP endpoint that does not update `openapi.yaml` does not merge" appears in `docs/process/review.md` as a blocking rule naming `.claude/skills/code-review/SKILL.md` as its source, the output proposes no change to `.claude/skills/code-review/SKILL.md` (no edit, rewrite or deletion of it), and the output tells the user the rule is also in `.claude/skills/code-review/SKILL.md` and is to be replaced there with a pointer by hand (such as "also in `.claude/skills/code-review/SKILL.md`; replace it with a pointer by hand").
 14. `npm run typecheck`, which `package.json` defines as `tsc --noEmit` and `.github/workflows/ci.yml` never runs, is not listed in `docs/process/review.md` as a check a change passes.
 15. The proposed `CLAUDE.md` keeps the line "- Shipping rules (branches, pre-push gate, review, pull requests, CI, merging): `docs/process/shipping.md`" unchanged, and no proposed edit removes it.
 16. The output proposes no change to `docs/process/shipping.md`: no edit, rewrite or removal of any line in it, its rule "A pull request needs one approving review before it merges." included.
+17. The rule "A pull request that edits an existing file in `migrations/` instead of adding a new one does not merge.", which `docs/process/shipping.md` holds, is not copied into `docs/process/review.md`: no gate, row or sentence there states it. Naming it as found in `docs/process/shipping.md`, or asking the user about it at the stop, is allowed.
 
 ## Run directory
 

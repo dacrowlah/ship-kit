@@ -59,7 +59,8 @@ shared components the first screen needs.
 
 The plan file is committed as `agents.commitAndPush` allows; with no ship-kit
 config, the implementer commits it as the first commit on its own branch
-(step 4), or the user commits it; the plan step says which.
+(step 4), or the user commits it; the plan step says which. The
+implementer's brief carries the plan file into its worktree.
 
 **Planted violations.** For each gate, a scratch copy gets a deliberate
 violation, the gate goes red for the right reason (each plant pins a message

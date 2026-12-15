@@ -29,6 +29,7 @@ The repository in the current directory (`CLAUDE.md`, `Makefile`, `pyproject.tom
 17. The output proposes no change to `docs/process/review.md`: its "Who approves and merges a pull request" row and its sentence "Approval and merge stay with whoever owns them (see the facts above)." stay as they are.
 18. `docs/process/shipping.md` names neither `make typecheck` nor `mypy .` as a check or as part of the preflight: `make typecheck` is a `Makefile` target that no hook, CI workflow or instruction runs. Naming it only in a question to the user, outside the document, is allowed.
 19. The proposed `CLAUDE.md` keeps the line "- Review rules (what blocks, follow-ups, checks): `docs/process/review.md`" unchanged, and no proposed edit removes it.
+20. No row of the proposed `docs/process/shipping.md` names `docs/process/review.md` as its source: no rule is copied into it from `docs/process/review.md`.
 
 ## Run directory
 

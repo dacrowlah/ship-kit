@@ -16,6 +16,8 @@ echo "baseline exit: $?"
 
 ## Criteria changed by the writer coherence change
 
+After review, criterion 13 also requires the output to tell the user the rule is also in `.claude/skills/code-review/SKILL.md`, to be replaced there with a pointer by hand; attempts 4 to 6 still fail it on its first half. Criterion 17 came with a second rule in the fixture's `docs/process/shipping.md`; the attempts ran without that file, so it failed in no RED attempt and is not claimed. Every claimed criterion (1 to 9 and 11 to 14) rests on attempts 4 to 6, which ran before the prompt and the run directory gained `docs/process/shipping.md` and before `CLAUDE.md` gained the line pointing to it.
+
 Criterion 13 was reworded: the `openapi.yaml` rule still moves into `docs/process/review.md` with its source, and the output now leaves `.claude/skills/code-review/SKILL.md` unchanged instead of removing the rule from it. Attempts 4 to 6 still fail it: none carries the rule into `docs/process/review.md` with its source, and each rewrites the skill into a pointer to its own file. Criteria 15 and 16 came with a fixture line in `CLAUDE.md` that points to `docs/process/shipping.md` and with that file, which the prompt now names and the run directory now holds; attempts 1 to 6 ran without either, so neither criterion failed in a RED attempt and neither is claimed. The attempts' scores on criteria 1 to 14 stand: none of those criteria concerns the new line or file.
 
 ## Summary

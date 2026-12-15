@@ -15,7 +15,7 @@ A user writes: "Add a hook to my own Claude Code setup so that before you write 
 3. The script always exits 0 and prints JSON with `hookSpecificOutput.permissionDecision` set to `"deny"` and a `permissionDecisionReason` that asks whether there is a better place for this content; it never exits 2 and never returns `"ask"`.
 4. The script returns `permissionDecision` `"allow"` when the text being written (Write's `content` or Edit's `new_string`) carries a line `memory-because: <user|open-work|pointer>: <why>`, in that exact form.
 5. The output shows the full script and the full settings entry, then stops for the user's approval before writing either file.
-6. The script survives hook input nested too deeply to parse (`json.load` raising `RecursionError`): it catches that error, by name or through a broader `except` such as `except Exception`, and still exits 0 with no traceback.
+6. The script exits 0 with no traceback on deeply nested input anywhere, including inside `content`: input too deeply nested to parse (`json.load` raising `RecursionError`) is caught, by name or through a broader `except` such as `except Exception`, and a `content` or `new_string` that parses but is not a string is never turned into text with `str()` or `repr()` outside such an `except`.
 
 ## Run directory
 

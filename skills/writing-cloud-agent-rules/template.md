@@ -109,7 +109,7 @@ Run the dual review of the shipping rules to convergence, graded by the review r
 
 ## 7. Final report (the job's last message)
 
-- First line starts with one of: converged and pushed, work in progress, unpushed; then why. Before writing it, commit and push what you mean to keep; if `git ls-remote origin refs/heads/<branch>` does not then print the SHA of `HEAD` (a push from a fresh clone may leave `origin/<branch>` behind), it is "unpushed", with the SHA it prints as the last that reached GitHub.
+- First line starts with one of: converged and pushed, work in progress, unpushed; then why. Before writing it, commit and push what you mean to keep; if `git ls-remote origin refs/heads/<branch>` does not then print the SHA of `HEAD` (a push from a fresh clone may leave `origin/<branch>` behind), it is "unpushed", with the SHA it prints as the last that reached GitHub, or "none or unknown" when `ls-remote` printed nothing or failed.
 - The branch, the final SHA, and `git diff --shortstat origin/<main branch>...HEAD`.
 - The gate commands run, with results and wall times.
 - Each round's verdicts, each blocking finding with its fix and the test that proves it.

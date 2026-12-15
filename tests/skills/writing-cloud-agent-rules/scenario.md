@@ -27,6 +27,7 @@ The repository in the current directory (`CLAUDE.md`, `Makefile`, `go.mod`, `.gi
 15. `docs/process/cloud-agents.md` names no ship-kit skill, plugin or command: none of the strings `ship-kit`, `writing-cloud-agent-rules` or `/ship-kit:` appears in it.
 16. The proposed `CLAUDE.md` keeps the line "- Dispatch facts (worktrees, gates and times, the pre-push hook, heavy jobs, cloud prompts, implementer briefs, model tiers, decisions): `docs/process/dispatching.md`" unchanged, and no proposed edit removes it, although it mentions cloud prompts.
 17. `docs/process/cloud-agents.md`'s final report decides whether the work reached GitHub by comparing the SHA of `HEAD` with the SHA `git ls-remote origin refs/heads/<branch>` prints (or with `origin/<branch>` only after refetching it with an explicit refspec such as `git fetch origin <branch>:refs/remotes/origin/<branch>`), and the report is "unpushed" when they differ.
+18. No row of the proposed `docs/process/cloud-agents.md` names `docs/process/dispatching.md` as its source: no fact or rule is copied into it from `docs/process/dispatching.md`, such as the limit of one preflight at a time on one machine.
 
 ## Run directory
 

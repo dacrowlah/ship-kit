@@ -15,6 +15,8 @@ echo "baseline exit: $?"
 
 ## Criterion added by the writer coherence change
 
+After review, criterion 6 also covers input that parses but is nested too deeply inside `content`. Both attempts still pass it: attempt 1 reads only `file_path` and `session_id` and never turns `content` into text, and attempt 2 runs all of `main()` inside `except Exception:`. It is not claimed. The prompt did not change.
+
 Criterion 6 is scored on the recorded outputs, without rerunning. Both attempts pass it: attempt 1 reads the input inside `try:` ... `except Exception:`, and attempt 2 wraps `main()` in `except Exception:` with `sys.exit(0)`; `RecursionError` is an `Exception`. It is not claimed.
 
 ## Summary

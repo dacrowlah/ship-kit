@@ -1979,6 +1979,13 @@ Owner rulings, 2026-12-15, the owner's answers verbatim:
    that the optional parts are asked as questions: setup and bootstrapping
    interview the user, and each optional part runs only on a yes.
 
+Owner ruling given later on 2026-12-15, the owner's words verbatim:
+
+16. On existing repository skills that cover a writer's topic: "maybe
+    since it's just me using this plugin, we can handle each repo
+    individually". Those skills are left as they are; each repository is
+    handled by hand when the writers are first run on it.
+
 Rulings on points the owner left open:
 
 6. The bar in `converging-code-reviews` section 1 gains a definition of a

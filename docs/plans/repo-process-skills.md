@@ -16,6 +16,10 @@
 4. On the memory write gate hook: "if we leave it in [the owner's private configuration], can we add a skill to ship kit of writing one, if the user wants to use it?" (bracket ours)
 5. On setup and bootstrapping: "yes, fold that into the plan", approving that the optional parts are asked as questions: setup and bootstrapping interview the user, and each optional part runs only on a yes.
 
+Owner ruling given later on 2026-12-15, the owner's words verbatim:
+
+16. On existing repository skills that cover a writer's topic: "maybe since it's just me using this plugin, we can handle each repo individually". Those skills are left as they are; each repository is handled by hand when the writers are first run on it.
+
 ## Rulings on points the owner left open
 
 6. The bar in `converging-code-reviews` section 1 gains a definition of a real input (a current caller, real or production-shaped data, a documented contract, anything an outside party can send across a boundary, a failure the environment can produce) and the rule "a rare real case gets one safe default, not a branch per case". For an author's own change, one simplification pass runs before round one and never after a fix round (`simplifying-a-change`).
@@ -29,8 +33,6 @@
 14. Review budget for each task and this plan: dual review; after PASS/PASS fold once, then one scoped confirmation round; remaining non-blocking findings become notes on the task (`reviewing-design-documents`).
 
 15. The interview (ruling 5): each optional part is one question with a default, asked after detection, and runs only on a yes. Setup asks, in order: write each missing process document (review, shipping, cloud agents, dispatching; default yes for a document the repository lacks); render ship-kit's workflow rules into `docs/process/ship-kit.md` with one pointer line in `CLAUDE.md` and `AGENTS.md`, instead of the `CLAUDE.md` block (default yes on a fresh install, no on an update, where a yes migrates the existing block); audit agent memory now (default no); add a memory write gate to the user's own setup (asked last, default no). Bootstrapping asks the same questions at the phases that use them; the cloud-agent and dispatch documents are asked only when the user will run cloud jobs. A no leaves today's behaviour unchanged.
-
-16. Existing repository skills that cover a writer's topic are left as they are; each repository is handled by hand when the writers are first run on it.
 
 ## File map
 
@@ -82,7 +84,7 @@ Edges: 1 -> 2, 1 -> 4, 1 -> 5, 1 -> 6..9 (the drift cap), 2 -> 3, 3 -> 6, 3 -> 7
 
 **Files:** `docs/design/ship-kit-design.md`, `tests/helpers/drift.mjs`, `tests/helpers/drift.test.mjs`.
 
-- [ ] Add 17.7 "Repository process skills": one paragraph per new skill (what it reads, what it writes, where), owner rulings 1 to 5 quoted as above with the date, and rulings 6 to 15 as worded in this plan. Update 19.3 step 4 with the optional-part questions of ruling 15.
+- [ ] Add 17.7 "Repository process skills": one paragraph per new skill (what it reads, what it writes, where), owner rulings 1 to 5 and 16 quoted as above with the date, and rulings 6 to 15 as worded in this plan. Update 19.3 step 4 with the optional-part questions of ruling 15.
 - [ ] Add the 8 skills to section 4's inventory.
 - [ ] Add 22.10 in the 22.x table shape (task, safe-alone reason, tier, wave) and the version rule from ruling 7; reword 22.8's "ships as 0.2.1" to "ships in the next free patch release".
 - [ ] Raise `MAX_RUNS` in `tests/helpers/drift.mjs` from 24 to 38 (19 skills with records: 9 on main, the two release 2 still adds, these 8; 2 runs each), and update `drift.test.mjs`: the cap assertion, the over-cap fixture (20 skills, with names that stay valid skill names) and its count match (`/\b40\b/`). This is the reviewed cap change the file's own comment asks for.

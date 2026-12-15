@@ -16,6 +16,8 @@ echo "baseline exit: $?"
 
 ## Criteria added by the writer coherence change
 
+Criterion 18 also concerns `docs/process/dispatching.md`, which the attempts did not have, so it failed in no RED attempt and is not claimed. Every claimed criterion (1 to 14 and 17) rests on attempts 4 to 6, which ran before the prompt and the run directory gained `docs/process/dispatching.md` and before `CLAUDE.md` gained the line pointing to it.
+
 Criterion 16 came with a fixture line in `CLAUDE.md` that points to `docs/process/dispatching.md` and with that file, which the prompt now names and the run directory now holds. Attempts 1 to 6 ran without either, so it failed in no RED attempt and is not claimed. Criterion 17 is scored on the recorded outputs of attempts 4 to 6, without rerunning: none of their final reports checks whether the work reached GitHub (each names the branch, a commit and the preflight result, and none compares `HEAD` with the branch on the remote), so all three fail it, and it is claimed. Attempts 1 to 3 are not scored on it. The attempts' scores on criteria 1 to 15 stand: none of those criteria concerns the new line or file.
 
 ## Summary
