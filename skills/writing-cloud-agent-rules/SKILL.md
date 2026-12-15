@@ -13,7 +13,7 @@ Read `docs/` (every `docs/process/` file included), `CONTRIBUTING.md`, `CLAUDE.m
 
 Record:
 
-- each row of the facts table in `template.md`, with its source file. A check is a command a hook, a CI workflow or a documented rule runs, quoted as written; a script a manifest only defines is not a check. The preflight's own steps come from the file that defines the preflight as those steps. A value the rule text contradicts, such as a review-seat model below the top tier, stays out of the table and is a question. A fact no file states is "not yet established".
+- each row of the facts table in `template.md`, with its source file. A check is a command a hook, a CI workflow or a documented rule runs, quoted as written; a script a manifest only defines is not a check. The preflight's own steps come from the file that defines the preflight as those steps, named as that file names them (`make <target>` for a Makefile target, not the target's recipe). A value the rule text contradicts, such as a review-seat model below the top tier, stays out of the table and is a question. A fact no file states is "not yet established".
 - every rule for cloud jobs that is not `template.md`'s own text, with its file and line, and whether the rule text contradicts it. A rule found in another writer's `docs/process/` file is recorded as "in `docs/process/<file>`" and never carried; if it belongs in this document instead, it is a question at the stop.
 
 ## 2. Propose the files, in this order

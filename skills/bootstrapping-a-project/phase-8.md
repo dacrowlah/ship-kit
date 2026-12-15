@@ -59,8 +59,7 @@ shared components the first screen needs.
 
 The plan file is committed as `agents.commitAndPush` allows; with no ship-kit
 config, the implementer commits it as the first commit on its own branch
-(step 4), or the user commits it; the plan step says which. The
-implementer's brief carries the plan file into its worktree.
+(step 4), or the user commits it; the plan step says which.
 
 **Planted violations.** For each gate, a scratch copy gets a deliberate
 violation, the gate goes red for the right reason (each plant pins a message
@@ -86,7 +85,8 @@ rather than push on a stale connection. Record each stage's wall time in
 
 ## 4. The first implementation dispatch
 
-Dispatch the scaffold task to a local agent in its own worktree, with the
+Dispatch the scaffold task to a local agent in its own worktree. Copy the
+plan file into that worktree before the agent starts, and give it the
 brief `docs/process/dispatching.md` gives (or, when it was declined, a brief
 naming the plan task, the gates, "commit on your branch, do not push" and the
 report). The implementer runs `simplifying-a-change` once before the first

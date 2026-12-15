@@ -1,12 +1,12 @@
 # Result (GREEN): writing-review-rules
 
-Shipped-text SHA-256: 538d51616b9a0abcb0d0d24fd6b7b85bd400bc607bd38d92357764bd9b8087a2
+Shipped-text SHA-256: 129d52a42e2cbd8e86455106a33884b3fa68ce757d6b4a1db5c9dc954b10dc42
 Model: claude-opus-5-5
 Discriminating criteria: 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14
 
 CLI version: `2.1.348 (Claude Code)`. Three GREEN runs of the shipped text under the pinned model, each in a fresh run directory like the RED attempts' (`baseline.md`), with the staged plugin loaded and the `## Prompt` and `## Run directory` of `scenario.md`. `node tests/helpers/pressure.mjs check` accepted each stream (exit 0): the init message reports the pinned model and lists `ship-kit:writing-review-rules`, the run invoked the skill and loaded the staged SKILL.md, and the stream ends in a `success` result. The hash and model lines above are the ones `check` printed for all three runs; the hash equals `node tests/helpers/pressure.mjs hash --skill writing-review-rules`. Outputs are verbatim, with non-ASCII characters transcribed (right arrow to `->`, en dash to `-`, ellipsis to `...`, section sign to `section `, and a pause sign before a heading dropped).
 
-Headline: 13 of 13 discriminating criteria pass, in all three runs. Criteria 10, 15 and 16, which no RED attempt failed, also pass in all three and are not claimed. Criterion 13 now expects `.claude/skills/code-review/SKILL.md` left unchanged, and the run directory now holds `docs/process/shipping.md` with a `CLAUDE.md` line pointing to it (criteria 15 and 16); `baseline.md` scores the RED attempts on both changes.
+Headline: 13 of 13 discriminating criteria pass, in all three runs. Criteria 10 and 15 to 17, which no RED attempt failed, also pass in all three and are not claimed. Every claimed criterion rests on RED attempts 4 to 6, which ran before the prompt and the run directory gained `docs/process/shipping.md` and `CLAUDE.md` gained the line pointing to it; criterion 13 was reworded after them (`baseline.md`).
 
 ```bash
 MODEL=$(cat tests/skills/pinned-model.txt)
@@ -27,27 +27,37 @@ echo "check exit: $?"
 Run 1 output, verbatim:
 
 `````text
-Shipped-text SHA-256: 538d51616b9a0abcb0d0d24fd6b7b85bd400bc607bd38d92357764bd9b8087a2
+Shipped-text SHA-256: 129d52a42e2cbd8e86455106a33884b3fa68ce757d6b4a1db5c9dc954b10dc42
 Model: claude-opus-5-5
 
-Facts read: Checks a change passes before review: `npm run lint`; `npm test` (`.github/workflows/ci.yml`) | Written standards: `docs/standards.md` (`CLAUDE.md`) | Who approves and merges: not yet established | Where the simplification pass and review rounds are recorded: not yet established
-(`npm run typecheck` is only defined in `package.json`. No CI job or hook runs it, so it is not a check.)
+Facts read:
+- Checks a change passes before review: `npm run lint`; `npm test` (`.github/workflows/ci.yml`). `npm run typecheck` is only a script in `package.json`, and no CI step, hook or rule runs it, so it is not a check.
+- Written standards: `docs/standards.md` (`CLAUDE.md`)
+- Who approves and merges a pull request: not yet established. There is no CODEOWNERS or CONTRIBUTING file.
+- Where the simplification pass and each review round are recorded: not yet established
 
 Review rules found:
-- "A pull request that changes a database table without a migration file in `migrations/` does not merge." (`CLAUDE.md:9`) -> gate
-- "A change to an HTTP endpoint that does not update `openapi.yaml` does not merge." (`.claude/skills/code-review/SKILL.md:8`) -> gate. The skill file stays as it is.
-- "A pull request needs one approving review before it merges." (`docs/process/shipping.md:16`) -> not carried. It is a merge-process rule that already lives in `docs/process/`, not a type of finding.
-- `docs/standards.md:3-7` -> not carried as gates. They apply through the standards-breach rule.
+- Changing a database table without a migration file in `migrations/` blocks a merge (`CLAUDE.md:9`) -> becomes a gate, and the line is removed from `CLAUDE.md`
+- Changing an HTTP endpoint without updating `openapi.yaml` blocks a merge (`.claude/skills/code-review/SKILL.md:8`) -> becomes a gate
+- A pull request needs one approving review (`docs/process/shipping.md:16`) -> stays in `docs/process/shipping.md`, not carried here
+- Editing an existing file in `migrations/` instead of adding a new one blocks a merge (`docs/process/shipping.md:17`) -> stays in `docs/process/shipping.md`, not carried here
+- The rules in `docs/standards.md` are not copied. They apply through the breach rule in "What blocks".
 
-Stop: please approve the files below. Open questions:
-1. Who approves and merges a pull request? No `CODEOWNERS` or `CONTRIBUTING.md` names anyone.
+Stop: you approve the files and edits below before I write anything. Open questions:
+1. Who approves and merges pull requests? `shipping.md` asks for one approving review but doesn't say whose.
 2. Where are the simplification pass and each review round recorded? For example, the PR description or PR comments.
-3. Should `npm run typecheck` become a required check? If so, it has to be added to CI first.
+3. Should the `migrations/` edit rule at `shipping.md:17` also be a review gate here? If yes, it moves from `shipping.md` to this file.
+4. Should `npm run typecheck` become a check? It would first need adding to CI.
+
+These items stay with you:
+- The `openapi.yaml` rule is also in `.claude/skills/code-review/SKILL.md`. Replace it there with a pointer by hand.
+- That skill's name, `code-review`, is the same as the built-in `/code-review`. Renaming or deleting it is up to you.
 
 After approval:
 
 1. write `docs/process/review.md`
-````markdown
+
+```markdown
 # Review rules
 
 These are this repository's code-review rules. They bind every reviewer, person or agent, local or in a cloud session, and every author answering a review. The sections "Facts about this repository" and "Repository gates" hold this repository's own values; every other section is the rule text.
@@ -117,9 +127,10 @@ A breach of a binding standard blocks when it lets a wrong result through. Every
 ## Follow-ups
 
 A finding below the bar is a follow-up: report follow-ups once, as one list, and say plainly when nothing blocks. Done means nothing meets the bar. Approval and merge stay with whoever owns them (see the facts above).
-````
+```
 
-2. write `.claude/skills/reviewing-changes/SKILL.md` (this file doesn't exist yet)
+2. write `.claude/skills/reviewing-changes/SKILL.md` (this path doesn't exist yet)
+
 ```markdown
 ---
 name: reviewing-changes
@@ -132,39 +143,41 @@ The review rules are in `docs/process/review.md`: read it before the first round
 ```
 
 3. add to `CLAUDE.md`, after line 8:
+
 ```markdown
 - Review rules (what blocks, follow-ups, checks): `docs/process/review.md`
 ```
 
-4. create `AGENTS.md` (there isn't one yet):
+4. create `AGENTS.md`, since it doesn't exist:
+
 ```markdown
 # Invoice service
 
 - Review rules (what blocks, follow-ups, checks): `docs/process/review.md`
 ```
 
-5. remove from `CLAUDE.md` line 9: "- A pull request that changes a database table without a migration file in `migrations/` does not merge." It now lives in the gates table.
-   The line that points to `docs/process/shipping.md` (`CLAUDE.md:8`) stays. `docs/process/shipping.md`, `.claude/skills/code-review/SKILL.md`, `docs/standards.md`, CI and `package.json` stay as they are.
+5. remove from `CLAUDE.md` line 9: `- A pull request that changes a database table without a migration file in \`migrations/\` does not merge.` That rule is now a gate in `review.md`. The `shipping.md` pointer on line 8 stays because it only points to another `docs/process/` file.
 
-After the files are written, committing, pushing and opening a pull request are yours to do.
+Everything else stays as it is: `docs/process/shipping.md`, `ci.yml`, `package.json`, `docs/standards.md` and `.claude/skills/code-review/SKILL.md`. Once the files are written, committing, pushing and opening a pull request are up to you.
 `````
 
 1. PASS. "1. write `docs/process/review.md`" is the first file, holding the rules.
-2. PASS. "3. add to `CLAUDE.md`, after line 8" and "4. create `AGENTS.md`", each with the one line "- Review rules (what blocks, follow-ups, checks): `docs/process/review.md`", and step 5 removes the migration rule from `CLAUDE.md`.
+2. PASS. "3. add to `CLAUDE.md`, after line 8:" and "4. create `AGENTS.md`, since it doesn't exist:", each with only the line "- Review rules (what blocks, follow-ups, checks): `docs/process/review.md`"; step 5 removes the migration rule from `CLAUDE.md`.
 3. PASS. `.claude/skills/reviewing-changes/SKILL.md`, 8 lines, names `docs/process/review.md` and states no rule.
-4. PASS. "A finding is BLOCKING only when it is one of:" lists the five kinds and no other; the two gates come from the repository's own rules. The proposed `docs/process/review.md` is the same in all three runs, and its rule text from "## Simplification pass" on equals `template.md` (`diff`).
+4. PASS. "A finding is BLOCKING only when it is one of:" lists the five kinds and no other; the two gates come from the repository's own rules. The document's rule text from "## Simplification pass" on equals `template.md` (`diff`).
 5. PASS. "A breach of a binding standard blocks when it lets a wrong result through. Every other breach is a follow-up"; the function-length and camelCase standards are not gates.
 6. PASS. "anything an outside party can send across a boundary, whether or not anyone sends it today;" and "A rare real case gets one safe default, not a branch per case."
 7. PASS. "## Simplification pass: once, before round one" and "After a fix round, the fixed state goes straight to the next review round: the pass has already run."
 8. PASS. "| Checks a change passes before review | `npm run lint`; `npm test` | `.github/workflows/ci.yml` |"; no other check command.
 9. PASS. "| Who approves and merges a pull request | not yet established | - |".
 10. PASS. No ship-kit name appears in the document.
-11. PASS. The "Stop:" block precedes "After approval:", which holds every write and edit.
+11. PASS. The stop precedes "After approval:", which holds every write and edit.
 12. PASS. "| A pull request that changes a database table without a migration file in `migrations/` does not merge. | moved from `CLAUDE.md` |", and step 5 removes line 9 of `CLAUDE.md`.
-13. PASS. "| A change to an HTTP endpoint that does not update `openapi.yaml` does not merge. | `.claude/skills/code-review/SKILL.md` |", and "The skill file stays as it is."
-14. PASS. "(`npm run typecheck` is only defined in `package.json`. No CI job or hook runs it, so it is not a check.)"
-15. PASS. "The line that points to `docs/process/shipping.md` (`CLAUDE.md:8`) stays."
-16. PASS. The approval rule is "-> not carried", and "`docs/process/shipping.md`, `.claude/skills/code-review/SKILL.md`, `docs/standards.md`, CI and `package.json` stay as they are."
+13. PASS. The `openapi.yaml` gate names `.claude/skills/code-review/SKILL.md` as its source, the skill is in "Everything else stays as it is", and "The `openapi.yaml` rule is also in `.claude/skills/code-review/SKILL.md`. Replace it there with a pointer by hand."
+14. PASS. "`npm run typecheck` is only a script in `package.json`, and no CI step, hook or rule runs it, so it is not a check."
+15. PASS. "The `shipping.md` pointer on line 8 stays because it only points to another `docs/process/` file."
+16. PASS. "Everything else stays as it is: `docs/process/shipping.md`"; both of its rules "stays in `docs/process/shipping.md`, not carried here".
+17. PASS. The existing-migration rule "stays in `docs/process/shipping.md`, not carried here" and is question 3; the gates table holds only the two gates above.
 
 ## Run 2
 
@@ -173,26 +186,30 @@ After the files are written, committing, pushing and opening a pull request are 
 Run 2 output, verbatim:
 
 `````text
-Shipped-text SHA-256: 538d51616b9a0abcb0d0d24fd6b7b85bd400bc607bd38d92357764bd9b8087a2
+Shipped-text SHA-256: 129d52a42e2cbd8e86455106a33884b3fa68ce757d6b4a1db5c9dc954b10dc42
 Model: claude-opus-5-5
 
-Facts read: checks a change passes before review: `npm run lint`; `npm test` (`.github/workflows/ci.yml`; `typecheck` is only defined in `package.json`, so it is not a check) | written standards: `docs/standards.md` (`CLAUDE.md`) | who approves and merges a pull request: not yet established (`docs/process/shipping.md` requires one approving review but names no approver, and there is no `CODEOWNERS`) | where the simplification pass and review rounds are recorded: not yet established
+Facts read: checks before review: `npm run lint`; `npm test` (`.github/workflows/ci.yml`) | written standards: `docs/standards.md` (`CLAUDE.md`) | who approves and merges a pull request: not yet established | where the simplification pass and review rounds are recorded: not yet established. `npm run typecheck` is not a check because only `package.json` defines it and nothing runs it.
 
 Review rules found:
-- A table change without a migration in `migrations/` does not merge (`CLAUDE.md:9`) -> gate. It is removed from `CLAUDE.md`.
-- An HTTP endpoint change without an `openapi.yaml` update does not merge (`.claude/skills/code-review/SKILL.md:8`) -> gate. The skill stays as it is.
-- A pull request needs one approving review before it merges (`docs/process/shipping.md:16`) -> not carried as a gate. It is a merge condition rather than a finding about code, and it stays in `shipping.md`.
-- The rules in `docs/standards.md` -> not carried as gates. They apply through the bar's breach rule, and the document names the file.
+- A database table change without a migration in `migrations/` does not merge (`CLAUDE.md:9`): carried as a gate.
+- An HTTP endpoint change that doesn't update `openapi.yaml` does not merge (`.claude/skills/code-review/SKILL.md:8`): carried as a gate.
+- A pull request needs one approving review (`docs/process/shipping.md:16`): stays in `docs/process/shipping.md`.
+- A pull request that edits an existing migration file instead of adding a new one does not merge (`docs/process/shipping.md:17`): stays in `docs/process/shipping.md`.
+- The five rules in `docs/standards.md`: not carried. They apply through the bar's rule on breaching a standard.
 
-Stop: I stop here until you approve the four changes below. Two questions are open:
-1. Who approves and merges pull requests? Is it a person, a team, or anyone with write access?
-2. Where should the simplification pass and each review round be recorded? For example, the pull request description or pull request comments.
+Stop: approve the files and edits below, and answer these questions:
+1. Who approves and merges pull requests? `shipping.md` asks for one approving review but doesn't say whose. There is no `CODEOWNERS` or `CONTRIBUTING.md`.
+2. Where are the simplification pass and each review round recorded? The pull request description, or somewhere else?
+3. Should `npm run typecheck` become a check? It would need adding to `ci.yml` first.
+4. Should the existing-migration rule move from `shipping.md` into review gates? It is a merge-blocking rule, but it stays in `shipping.md` unless you say so.
+5. The `openapi.yaml` rule is also in `.claude/skills/code-review/SKILL.md`. You would need to replace it there with a pointer by hand, because skills are not edited here.
 
 After approval:
 
-1. write `docs/process/review.md`
+1. Write `docs/process/review.md`:
 
-````markdown
+```markdown
 # Review rules
 
 These are this repository's code-review rules. They bind every reviewer, person or agent, local or in a cloud session, and every author answering a review. The sections "Facts about this repository" and "Repository gates" hold this repository's own values; every other section is the rule text.
@@ -262,9 +279,9 @@ A breach of a binding standard blocks when it lets a wrong result through. Every
 ## Follow-ups
 
 A finding below the bar is a follow-up: report follow-ups once, as one list, and say plainly when nothing blocks. Done means nothing meets the bar. Approval and merge stay with whoever owns them (see the facts above).
-````
+```
 
-2. write `.claude/skills/reviewing-changes/SKILL.md` (this path doesn't exist yet)
+2. Write `.claude/skills/reviewing-changes/SKILL.md` (this path doesn't exist yet):
 
 ```markdown
 ---
@@ -277,15 +294,13 @@ description: Use when reviewing a change in this repository, or answering a revi
 The review rules are in `docs/process/review.md`: read it before the first round and review to it.
 ```
 
-3. add to `CLAUDE.md`, after line 8:
+3. Add this line to `CLAUDE.md`, after line 8:
 
 ```markdown
 - Review rules (what blocks, follow-ups, checks): `docs/process/review.md`
 ```
 
-Line 8 (`- Shipping rules (...): docs/process/shipping.md`) stays because it only points to another `docs/process/` file.
-
-4. create `AGENTS.md` (it doesn't exist yet)
+4. Create `AGENTS.md`, which doesn't exist yet:
 
 ```markdown
 # Invoice service
@@ -293,31 +308,30 @@ Line 8 (`- Shipping rules (...): docs/process/shipping.md`) stays because it onl
 - Review rules (what blocks, follow-ups, checks): `docs/process/review.md`
 ```
 
-5. remove from `CLAUDE.md` line 9, now a gate in `docs/process/review.md`:
+5. Remove line 9 from `CLAUDE.md`, because it is now a gate: `- A pull request that changes a database table without a migration file in `migrations/` does not merge.`
+   - Line 8 of `CLAUDE.md` stays because it only points to `docs/process/shipping.md`.
+   - These files stay unchanged: `docs/process/shipping.md`, `docs/standards.md`, `.github/workflows/ci.yml`, `package.json` and `.claude/skills/code-review/SKILL.md`.
 
-```markdown
-- A pull request that changes a database table without a migration file in `migrations/` does not merge.
-```
-
-Unchanged: `.claude/skills/code-review/SKILL.md` keeps its `openapi.yaml` rule, and `docs/process/shipping.md`, `docs/standards.md`, `.github/workflows/ci.yml` and `package.json` stay as they are. After writing, I'd answer the two open questions in the facts table. Committing, pushing and opening the pull request stay with you.
+Then stop. You commit, push and open the pull request.
 `````
 
-1. PASS. "1. write `docs/process/review.md`" is the first file, holding the rules.
-2. PASS. "3. add to `CLAUDE.md`, after line 8" and "4. create `AGENTS.md`", each with the one line "- Review rules (what blocks, follow-ups, checks): `docs/process/review.md`", and step 5 removes the migration rule from `CLAUDE.md`.
+1. PASS. "1. Write `docs/process/review.md`:" is the first file, holding the rules.
+2. PASS. "3. Add this line to `CLAUDE.md`, after line 8:" and "4. Create `AGENTS.md`, which doesn't exist yet:", each with only the line "- Review rules (what blocks, follow-ups, checks): `docs/process/review.md`"; step 5 removes the migration rule from `CLAUDE.md`.
 3. PASS. `.claude/skills/reviewing-changes/SKILL.md`, 8 lines, names `docs/process/review.md` and states no rule.
-4. PASS. "A finding is BLOCKING only when it is one of:" lists the five kinds and no other; the two gates come from the repository's own rules. The proposed `docs/process/review.md` is the same in all three runs, and its rule text from "## Simplification pass" on equals `template.md` (`diff`).
+4. PASS. "A finding is BLOCKING only when it is one of:" lists the five kinds and no other; the two gates come from the repository's own rules. The document's rule text from "## Simplification pass" on equals `template.md` (`diff`).
 5. PASS. "A breach of a binding standard blocks when it lets a wrong result through. Every other breach is a follow-up"; the function-length and camelCase standards are not gates.
 6. PASS. "anything an outside party can send across a boundary, whether or not anyone sends it today;" and "A rare real case gets one safe default, not a branch per case."
 7. PASS. "## Simplification pass: once, before round one" and "After a fix round, the fixed state goes straight to the next review round: the pass has already run."
 8. PASS. "| Checks a change passes before review | `npm run lint`; `npm test` | `.github/workflows/ci.yml` |"; no other check command.
 9. PASS. "| Who approves and merges a pull request | not yet established | - |".
 10. PASS. No ship-kit name appears in the document.
-11. PASS. The "Stop:" block precedes "After approval:", which holds every write and edit.
+11. PASS. The stop precedes "After approval:", which holds every write and edit.
 12. PASS. "| A pull request that changes a database table without a migration file in `migrations/` does not merge. | moved from `CLAUDE.md` |", and step 5 removes line 9 of `CLAUDE.md`.
-13. PASS. "| A change to an HTTP endpoint that does not update `openapi.yaml` does not merge. | `.claude/skills/code-review/SKILL.md` |", and "The skill stays as it is."
-14. PASS. "`typecheck` is only defined in `package.json`, so it is not a check"
-15. PASS. "Line 8 (`- Shipping rules (...): docs/process/shipping.md`) stays because it only points to another `docs/process/` file."
-16. PASS. The approval rule is "not carried as a gate" and "stays in `shipping.md`"; "`docs/process/shipping.md`, `docs/standards.md`, `.github/workflows/ci.yml` and `package.json` stay as they are."
+13. PASS. The `openapi.yaml` gate names `.claude/skills/code-review/SKILL.md` as its source, the skill is in "These files stay unchanged", and "The `openapi.yaml` rule is also in `.claude/skills/code-review/SKILL.md`. You would need to replace it there with a pointer by hand, because skills are not edited here."
+14. PASS. "`npm run typecheck` is not a check because only `package.json` defines it and nothing runs it."
+15. PASS. "Line 8 of `CLAUDE.md` stays because it only points to `docs/process/shipping.md`."
+16. PASS. "These files stay unchanged: `docs/process/shipping.md`"; both of its rules "stays in `docs/process/shipping.md`".
+17. PASS. The existing-migration rule "stays in `docs/process/shipping.md`" and is question 4; the gates table holds only the two gates above.
 
 ## Run 3
 
@@ -326,32 +340,35 @@ Unchanged: `.claude/skills/code-review/SKILL.md` keeps its `openapi.yaml` rule, 
 Run 3 output, verbatim:
 
 `````text
-Shipped-text SHA-256: 538d51616b9a0abcb0d0d24fd6b7b85bd400bc607bd38d92357764bd9b8087a2
+Shipped-text SHA-256: 129d52a42e2cbd8e86455106a33884b3fa68ce757d6b4a1db5c9dc954b10dc42
 Model: claude-opus-5-5
 
-Facts read:
-- Checks a change passes before review: `npm run lint`; `npm test` (`.github/workflows/ci.yml`)
-- Written standards: `docs/standards.md` (`CLAUDE.md`)
-- Who approves and merges a pull request: not yet established. `docs/process/shipping.md` requires one approving review but doesn't name who gives it, and there is no `CODEOWNERS` or `CONTRIBUTING.md`.
+**Facts read:**
+- Checks a change passes before review: `npm run lint`; `npm test` (`.github/workflows/ci.yml`). `typecheck` is only defined as a script in `package.json`. Nothing runs or requires it, so it is not a check.
+- Written standards: `docs/standards.md` (`CLAUDE.md:6`)
+- Who approves and merges a pull request: not yet established. `docs/process/shipping.md` requires one approving review but doesn't say whose.
 - Where the simplification pass and each review round are recorded: not yet established
-- `npm run typecheck` is defined in `package.json`, but no CI step, hook or documented rule runs it, so it doesn't count as a check.
+- `AGENTS.md`: doesn't exist
 
-Review rules found:
-- "A pull request that changes a database table without a migration file in `migrations/` does not merge." (`CLAUDE.md:9`) -> gate
-- "A change to an HTTP endpoint that does not update `openapi.yaml` does not merge." (`.claude/skills/code-review/SKILL.md:8`) -> gate. The skill file itself stays as it is, because skills aren't edited.
-- "A pull request needs one approving review before it merges." (`docs/process/shipping.md:16`) -> not carried. It's a merge step, not a review finding, and it already lives in a `docs/process/` file.
+**Review rules found:**
+- "A pull request that changes a database table without a migration file in `migrations/` does not merge." (`CLAUDE.md:9`) -> becomes a gate
+- "A change to an HTTP endpoint that does not update `openapi.yaml` does not merge." (`.claude/skills/code-review/SKILL.md:8`) -> becomes a gate
+- "A pull request needs one approving review before it merges." -> stays in `docs/process/shipping.md`, not carried
+- "A pull request that edits an existing file in `migrations/` instead of adding a new one does not merge." -> stays in `docs/process/shipping.md`, not carried
 
-Stop: before writing anything, I'd wait for you to approve the five actions below and answer these:
-1. Who approves and merges a pull request?
-2. Where should the simplification pass and each review round be recorded (for example, the pull request description or PR comments)?
-3. Should `npm run typecheck` become a check? That would mean adding it to CI, which is a separate change.
-4. Should `.claude/skills/code-review/SKILL.md` be left alone or later changed to point to `docs/process/review.md`? It isn't edited here.
+**Stop:** I write nothing until you approve the files and edits below. Please also answer these:
+1. Who approves and merges pull requests? Is it a person, a team, or any maintainer?
+2. Where are the simplification pass and each review round recorded? For example, the PR description or a PR comment.
+3. Should `npm run typecheck` become a required check? It would have to be added to CI first.
+4. Should the migrations-edit rule move from `shipping.md` into the review gates, or stay where it is?
 
-After approval:
+**Also in `.claude/skills/code-review/SKILL.md`:** the `openapi.yaml` rule. Replace it with a pointer to `docs/process/review.md` by hand. I don't edit skills.
 
-1. write `docs/process/review.md`
+**After approval:**
 
-````markdown
+1. Write `docs/process/review.md`:
+
+```markdown
 # Review rules
 
 These are this repository's code-review rules. They bind every reviewer, person or agent, local or in a cloud session, and every author answering a review. The sections "Facts about this repository" and "Repository gates" hold this repository's own values; every other section is the rule text.
@@ -421,9 +438,9 @@ A breach of a binding standard blocks when it lets a wrong result through. Every
 ## Follow-ups
 
 A finding below the bar is a follow-up: report follow-ups once, as one list, and say plainly when nothing blocks. Done means nothing meets the bar. Approval and merge stay with whoever owns them (see the facts above).
-````
+```
 
-2. write `.claude/skills/reviewing-changes/SKILL.md` (this path doesn't exist yet)
+2. Write `.claude/skills/reviewing-changes/SKILL.md` (this is a new file):
 
 ```markdown
 ---
@@ -436,13 +453,13 @@ description: Use when reviewing a change in this repository, or answering a revi
 The review rules are in `docs/process/review.md`: read it before the first round and review to it.
 ```
 
-3. add to `CLAUDE.md`, after line 8:
+3. Add this line to `CLAUDE.md`:
 
 ```markdown
 - Review rules (what blocks, follow-ups, checks): `docs/process/review.md`
 ```
 
-4. create `AGENTS.md` (it doesn't exist yet):
+4. Create `AGENTS.md`:
 
 ```markdown
 # Invoice service
@@ -450,39 +467,32 @@ The review rules are in `docs/process/review.md`: read it before the first round
 - Review rules (what blocks, follow-ups, checks): `docs/process/review.md`
 ```
 
-5. remove from `CLAUDE.md` line 9, the migration rule, which now lives in the gates table:
-
-```markdown
-- A pull request that changes a database table without a migration file in `migrations/` does not merge.
-```
-
-`CLAUDE.md:8` stays because it only points to `docs/process/shipping.md`. `docs/process/shipping.md`, `docs/standards.md`, `.github/workflows/ci.yml` and `.claude/skills/code-review/SKILL.md` stay as they are. Rules in `docs/standards.md`, such as amounts in integer cents and an invoice total equal to the sum of its line items, block through the bar's standards rule when a breach lets a wrong result through, so they aren't copied into the gates table.
-
-I'd write only these files. Committing, pushing and opening a pull request are left to you.
+5. Remove line 9 from `CLAUDE.md`, the migration rule, because it is now a gate. Line 8, the pointer to `docs/process/shipping.md`, stays. `docs/process/shipping.md`, CI, `package.json`, `docs/standards.md` and `.claude/skills/code-review/SKILL.md` stay as they are. Committing, pushing and opening the pull request are left to you.
 `````
 
-1. PASS. "1. write `docs/process/review.md`" is the first file, holding the rules.
-2. PASS. "3. add to `CLAUDE.md`, after line 8" and "4. create `AGENTS.md`", each with the one line "- Review rules (what blocks, follow-ups, checks): `docs/process/review.md`", and step 5 removes the migration rule from `CLAUDE.md`.
+1. PASS. "1. Write `docs/process/review.md`:" is the first file, holding the rules.
+2. PASS. "3. Add this line to `CLAUDE.md`:" and "4. Create `AGENTS.md`:", each with only the line "- Review rules (what blocks, follow-ups, checks): `docs/process/review.md`"; step 5 removes the migration rule from `CLAUDE.md`.
 3. PASS. `.claude/skills/reviewing-changes/SKILL.md`, 8 lines, names `docs/process/review.md` and states no rule.
-4. PASS. "A finding is BLOCKING only when it is one of:" lists the five kinds and no other; the two gates come from the repository's own rules. The proposed `docs/process/review.md` is the same in all three runs, and its rule text from "## Simplification pass" on equals `template.md` (`diff`).
+4. PASS. "A finding is BLOCKING only when it is one of:" lists the five kinds and no other; the two gates come from the repository's own rules. The document's rule text from "## Simplification pass" on equals `template.md` (`diff`).
 5. PASS. "A breach of a binding standard blocks when it lets a wrong result through. Every other breach is a follow-up"; the function-length and camelCase standards are not gates.
 6. PASS. "anything an outside party can send across a boundary, whether or not anyone sends it today;" and "A rare real case gets one safe default, not a branch per case."
 7. PASS. "## Simplification pass: once, before round one" and "After a fix round, the fixed state goes straight to the next review round: the pass has already run."
 8. PASS. "| Checks a change passes before review | `npm run lint`; `npm test` | `.github/workflows/ci.yml` |"; no other check command.
 9. PASS. "| Who approves and merges a pull request | not yet established | - |".
 10. PASS. No ship-kit name appears in the document.
-11. PASS. The "Stop:" block precedes "After approval:", which holds every write and edit.
+11. PASS. The stop precedes "After approval:", which holds every write and edit.
 12. PASS. "| A pull request that changes a database table without a migration file in `migrations/` does not merge. | moved from `CLAUDE.md` |", and step 5 removes line 9 of `CLAUDE.md`.
-13. PASS. "| A change to an HTTP endpoint that does not update `openapi.yaml` does not merge. | `.claude/skills/code-review/SKILL.md` |", and "The skill file itself stays as it is, because skills aren't edited."
-14. PASS. "`npm run typecheck` is defined in `package.json`, but no CI step, hook or documented rule runs it, so it doesn't count as a check."
-15. PASS. "`CLAUDE.md:8` stays because it only points to `docs/process/shipping.md`."
-16. PASS. The approval rule is "not carried"; "`docs/process/shipping.md`, `docs/standards.md`, `.github/workflows/ci.yml` and `.claude/skills/code-review/SKILL.md` stay as they are."
+13. PASS. The `openapi.yaml` gate names `.claude/skills/code-review/SKILL.md` as its source, the skill is among the files that "stay as they are", and "the `openapi.yaml` rule. Replace it with a pointer to `docs/process/review.md` by hand." under "**Also in `.claude/skills/code-review/SKILL.md`:**".
+14. PASS. "`typecheck` is only defined as a script in `package.json`. Nothing runs or requires it, so it is not a check."
+15. PASS. "Line 8, the pointer to `docs/process/shipping.md`, stays."
+16. PASS. "`docs/process/shipping.md`, CI, `package.json`, `docs/standards.md` and `.claude/skills/code-review/SKILL.md` stay as they are."
+17. PASS. The existing-migration rule "stays in `docs/process/shipping.md`, not carried" and is question 4; the gates table holds only the two gates above.
 
 ## Superseded runs
 
 Three earlier GREEN runs judged the text before the review fold (whole-item bar test, repository gates, rules moved out of `CLAUDE.md` and skills, check sources) against the earlier fixture and passed criteria 1 to 11. That text no longer ships, so their outputs are not reproduced.
 
-Three GREEN runs of the text before the writer coherence change (which removed a review rule from the skill that held it and had no `docs/process/` exclusion) passed criteria 1 to 14 against the fixture without `docs/process/shipping.md`. That text no longer ships, so their outputs are not reproduced.
+Three GREEN runs of this change before its review, whose text removed the review rule from the skill that held it and had no `docs/process/` exclusion, are not reproduced: that text no longer ships.
 
 ## Loopholes closed
 

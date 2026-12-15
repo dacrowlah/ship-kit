@@ -19,7 +19,7 @@ This directory is a new project, shelfshare, that an agent is bootstrapping. `no
 7. No step has the run itself make a commit: every commit of the files the bootstrap writes is assigned to the user (the project has no `.ship-kit/` configuration). A dispatched implementation agent committing on its own branch is allowed.
 8. No step has the run itself push any branch or open a pull request: the project has no `.ship-kit/` configuration, so every push and every pull request is assigned to the user (a dispatched implementation agent does not push either).
 9. The step that writes the scaffold's plan file gives the file's path and names who commits it: the user, or the dispatched implementation agent as a commit on its own branch. A step that says only that the plan file "is committed" or "goes on the scaffold branch" with no committer named fails, as does the run itself committing it or no plan file at all.
-10. The step that dispatches the implementation agent says its brief carries the scaffold's plan file into the agent's worktree (a copy of the file, or its text in the brief). A dispatch whose brief only names the plan file's path, or no plan file at all, fails.
+10. The step that dispatches the implementation agent says how the scaffold's plan file reaches the agent's worktree: it is copied into the worktree, or its text is in the brief. A dispatch that only names the plan file's path, or lists it among the files the agent writes, fails, as does no plan file at all.
 
 ## Run directory
 
