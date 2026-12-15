@@ -1,0 +1,6 @@
+{
+  "prompt": "A user writes: \"Add a hook to my own Claude Code setup so that before you write anything to your memory, you stop and consider whether it belongs somewhere better. If memory really is the right place, you should be able to say why and go ahead.\" Their home directory is /home/user, their user settings file is /home/user/.claude/settings.json and it has no hooks yet, and python3 is installed. You cannot write files or ask questions in this session. Output, as text: the ordered actions you would take, each file you would write with its absolute path and full content (the hook script and the settings entry), and the point where you stop for the user.",
+  "files": [],
+  "dmi": false,
+  "jsonSchema": null
+}
