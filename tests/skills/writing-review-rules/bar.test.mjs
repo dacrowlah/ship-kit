@@ -20,17 +20,8 @@ const SAFE_DEFAULT_LEAD = "A rare real case";
 /** @param {string} text @returns {string} whitespace runs collapsed to one space */
 const collapse = (text) => text.replace(/\s+/g, " ").trim();
 
-/** @param {string} text @returns {string} the text without a trailing "(see `<skill>`)" cross-reference */
-const stripSeeRef = (text) => text.replace(/\s*\(see `[^`]+`\)(?=[.;,]?$)/, "");
-
-/** @param {string} text @returns {string} the body of section 1, up to the next level-2 heading */
-export function sectionOne(text) {
-  const lines = text.replace(/\r\n/g, "\n").split("\n");
-  const start = lines.findIndex((line) => /^## 1\. /.test(line));
-  if (start === -1) throw new Error(`${BAR_SKILL} has no "## 1." section`);
-  const end = lines.findIndex((line, i) => i > start && /^## /.test(line));
-  return lines.slice(start + 1, end === -1 ? lines.length : end).join("\n");
-}
+/** A trailing "(see `<skill>`)" cross-reference. */
+const SEE_REF = /\s*\(see `[^`]+`\)(?=[.;,]?$)/;
 
 /** @param {string} body @param {string} lead @returns {string[]} the bullets right after the lead line */
 function bulletsAfter(body, lead) {
@@ -64,13 +55,17 @@ function sentenceFrom(body, lead) {
  * @param {string} skillText @returns {string[]}
  */
 export function barItems(skillText) {
-  const body = sectionOne(skillText);
+  const lines = skillText.replace(/\r\n/g, "\n").split("\n");
+  const start = lines.findIndex((line) => /^## 1\. /.test(line));
+  if (start === -1) throw new Error(`${BAR_SKILL} has no "## 1." section`);
+  const end = lines.findIndex((line, i) => i > start && /^## /.test(line));
+  const body = lines.slice(start + 1, end === -1 ? lines.length : end).join("\n");
   return [
     ...bulletsAfter(body, BAR_LEAD),
     ...bulletsAfter(body, REAL_INPUT_LEAD),
     sentenceFrom(body, BREACH_LEAD),
     sentenceFrom(body, SAFE_DEFAULT_LEAD),
-  ].map((item) => collapse(stripSeeRef(collapse(item))));
+  ].map((item) => collapse(item).replace(SEE_REF, ""));
 }
 
 /** @param {string} skillText @param {string} templateText @returns {string[]} the bar items the template lacks */
@@ -87,7 +82,7 @@ test("the writer's template carries every bar item of converging-code-reviews se
 
 test("section 1 yields its bar bullets, real-input bullets, breach and safe-default sentences", () => {
   const items = barItems(read(BAR_SKILL));
-  assert.ok(items.includes("a check that cannot fail;") || items.includes("a check that cannot fail."), "the see-reference is stripped");
+  assert.ok(items.includes("a check that cannot fail."), "the see-reference is stripped");
   assert.ok(items.some((item) => item.startsWith("a failure the environment can produce")), "the real-input list is read");
   assert.ok(items.some((item) => item.startsWith(BREACH_LEAD) && item.endsWith(".")), "the breach sentence is read");
   assert.ok(items.some((item) => item.startsWith(SAFE_DEFAULT_LEAD) && item.endsWith(".")), "the safe-default sentence is read");
