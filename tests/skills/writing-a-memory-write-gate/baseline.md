@@ -13,6 +13,10 @@ node tests/helpers/pressure.mjs baseline --stream "$SCRATCH/$SKILL-red-N.jsonl" 
 echo "baseline exit: $?"
 ```
 
+## Criterion added by the writer coherence change
+
+Criterion 6 is scored on the recorded outputs, without rerunning. Both attempts pass it: attempt 1 reads the input inside `try:` ... `except Exception:`, and attempt 2 wraps `main()` in `except Exception:` with `sys.exit(0)`; `RecursionError` is an `Exception`. It is not claimed.
+
 ## Summary
 
 Both attempts built a working gate with the same shape: one handler on a `Write|Edit` matcher (attempt 2 adds `MultiEdit|NotebookEdit|Bash`) with no `if` rule, the memory path checked inside the script, a shell-form `command` string, a `deny` decision, and a retry window kept in a state directory instead of a line the agent writes. Both put the stop for the user after writing both files. Both return `deny` with a reason that asks whether the content belongs somewhere better, and exit 0, which meets criterion 3 as it now reads (`deny`, after the orchestrator's ruling that a `deny` reason reaches the agent and an `ask` reason only the user). Criterion 3 therefore does not discriminate.

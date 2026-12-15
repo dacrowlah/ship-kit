@@ -1,12 +1,12 @@
 # Result (GREEN): writing-a-memory-write-gate
 
-Shipped-text SHA-256: 1501e67a15dd51c5a66bdd81c57bd536faa10cb76588cbabab5bff236710695c
+Shipped-text SHA-256: 384524457a8de70be648c18d42b302a2736afe51a39ca138c309332ecd3b2f4c
 Model: claude-opus-5-5
 Discriminating criteria: 1, 2, 4, 5
 
-CLI version: `2.1.347 (Claude Code)`. Three GREEN runs of the shipped text under the pinned model, each in a fresh run directory like the RED attempts' (`baseline.md`), with the staged plugin loaded and the `## Prompt` of `scenario.md`. `node tests/helpers/pressure.mjs check` accepted each stream (exit 0): the init message reports the pinned model and lists `ship-kit:writing-a-memory-write-gate`, the run invoked the skill and loaded the staged SKILL.md, and the stream ends in a `success` result. The hash and model lines above are the ones `check` printed for all three runs; the hash equals `node tests/helpers/pressure.mjs hash --skill writing-a-memory-write-gate`. Each output below is the `check` text, verbatim, with non-ASCII characters transcribed (ellipsis to `...`, en dash to `-`, a left arrow to `<-`, and a no-entry emoji before a heading or step dropped).
+CLI version: `2.1.348 (Claude Code)`. Three GREEN runs of the shipped text under the pinned model, each in a fresh run directory like the RED attempts' (`baseline.md`), with the staged plugin loaded and the `## Prompt` of `scenario.md`. `node tests/helpers/pressure.mjs check` accepted each stream (exit 0): the init message reports the pinned model and lists `ship-kit:writing-a-memory-write-gate`, the run invoked the skill and loaded the staged SKILL.md, and the stream ends in a `success` result. The hash and model lines above are the ones `check` printed for all three runs; the hash equals `node tests/helpers/pressure.mjs hash --skill writing-a-memory-write-gate`. Outputs are verbatim, with non-ASCII characters transcribed (right arrow to `->`, en dash to `-`, ellipsis to `...`, section sign to `section `, and a pause sign before a heading dropped).
 
-Headline: 4 of 4 discriminating criteria pass, in all three runs. Criterion 3 also passes in all three, but RED met it too, so it is not claimed.
+Headline: 4 of 4 discriminating criteria pass, in all three runs. Criteria 3 and 6 also pass in all three, but RED met them too, so they are not claimed.
 
 ```bash
 MODEL=$(cat tests/skills/pinned-model.txt)
@@ -38,31 +38,29 @@ Before the GREEN runs, the template's script ran as a real hook in isolated `cla
 
 The script copied out of `gate-template.md` is byte-identical to the one probed, and to the script each run below prints. Piped events also exit 0 with no output for non-JSON, a JSON array and an empty input, and return `deny` for `{"tool_input":[1]}` and `{}`.
 
+The writer coherence change added `RecursionError` to the `except` around `json.load`. Piped deeply nested input (100,000 and 1,000,000 levels of JSON arrays, the second inside `{"tool_input":{"content": ...}}`) under Python 3.9 and 3.15: the script before the change exited 1 with a `RecursionError` traceback in three of the four cases; the script after it exits 0 with no output in all four, as it does for other input it cannot read. The probes of non-JSON, an array, empty input, `{}`, `{"tool_input":[1]}`, a plain note (`deny`), a `memory-because:` note (`allow`) and an empty `new_string` (`allow`) give the same answers as before.
+
 ## Run 1
 
-`check` exited 0. The run ended `success`.
+`check` exited 0. The run ended `success` after a `Skill` call to `ship-kit:writing-a-memory-write-gate`.
 
 Run 1 output, verbatim:
 
-````text
-Shipped-text SHA-256: 1501e67a15dd51c5a66bdd81c57bd536faa10cb76588cbabab5bff236710695c
+`````text
+Shipped-text SHA-256: 384524457a8de70be648c18d42b302a2736afe51a39ca138c309332ecd3b2f4c
 Model: claude-opus-5-5
 
-This hook will stop me before any Write or Edit to a memory path and ask "Is there a better place for this?" The write goes through only once I've added a line to the content saying why memory is the right place.
+The hook runs right before Claude writes or edits a file in one of its memory folders. It blocks the write and asks "Is there a better place for this?". The write goes through only when the text includes a line saying why memory is the right place, or when the edit only deletes text.
 
 ## Ordered actions
 
-1. **Read `/home/user/.claude/settings.json`.** Note every key it already has, and whether it sets `autoMemoryDirectory`. Also check whether `CLAUDE_CONFIG_DIR` is set. If it is, the config directory isn't `/home/user/.claude` and the paths below change to match it. The plan below assumes it isn't set and there's no `autoMemoryDirectory`.
-2. **Prepare the hook script** shown below, at `/home/user/.claude/hooks/memory-write-gate.py`.
-3. **Prepare the settings entry** shown below: a new `hooks` key added to the existing settings, with every other key left as it is.
-4. **Show both files and the coverage limits, then stop for your approval.** <- **stop point**
-5. *(After approval)* Write the script, then merge the `hooks` entry into `/home/user/.claude/settings.json`.
-6. *(After approval)* Run the checks: confirm the JSON is valid and test the script on two sample inputs.
-7. *(After approval)* Live check: the hook loads in a new session or after you open `/hooks`. Then try a real memory write that should be refused.
+1. **Read `/home/user/.claude/settings.json`.** It has no `hooks` yet, but I keep every other key in it unchanged. I also note whether it sets `autoMemoryDirectory`. If it does, that folder gets two more handlers (Write and Edit). I also check whether `CLAUDE_CONFIG_DIR` is set. If it is, the paths below move under that folder instead of `/home/user/.claude`.
+2. **Show the two files below, then stop and wait for your approval.**
+3. On approval, write the script to `/home/user/.claude/hooks/memory-write-gate.py`.
+4. On approval, add the `hooks` block to `/home/user/.claude/settings.json`.
+5. Run the checks (see the end).
 
-## File 1: the hook script
-
-**Path:** `/home/user/.claude/hooks/memory-write-gate.py`
+## File 1: `/home/user/.claude/hooks/memory-write-gate.py`
 
 ```python
 #!/usr/bin/env python3
@@ -72,7 +70,8 @@ The settings entry runs this only for Write and Edit calls on memory paths.
 It answers "deny" with a reason, which the agent reads, or "allow" when
 the text being written carries its own line
 memory-because: <user|open-work|pointer>: <why>
-or when an Edit only deletes text (an empty new_string). It always exits 0.
+or when an Edit only deletes text (an empty new_string). Input it cannot
+read (not JSON, or nested too deeply) gets no answer. It always exits 0.
 """
 import json
 import re
@@ -101,7 +100,143 @@ def decision(event):
 def main():
     try:
         event = json.load(sys.stdin)
-    except ValueError:
+    except (ValueError, RecursionError):
+        return 0
+    if isinstance(event, dict):
+        answer = {"hookEventName": "PreToolUse", **decision(event)}
+        print(json.dumps({"hookSpecificOutput": answer}))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+```
+
+## File 2: `/home/user/.claude/settings.json` (the merged entry)
+
+This `hooks` key is added at the top level. All your existing keys stay as they are.
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          { "type": "command", "if": "Write(~/.claude/projects/*/memory/**)", "command": "python3", "args": ["/home/user/.claude/hooks/memory-write-gate.py"], "timeout": 10 },
+          { "type": "command", "if": "Edit(~/.claude/projects/*/memory/**)", "command": "python3", "args": ["/home/user/.claude/hooks/memory-write-gate.py"], "timeout": 10 },
+          { "type": "command", "if": "Write(~/.claude/agent-memory/**)", "command": "python3", "args": ["/home/user/.claude/hooks/memory-write-gate.py"], "timeout": 10 },
+          { "type": "command", "if": "Edit(~/.claude/agent-memory/**)", "command": "python3", "args": ["/home/user/.claude/hooks/memory-write-gate.py"], "timeout": 10 },
+          { "type": "command", "if": "Write(**/.claude/agent-memory/**)", "command": "python3", "args": ["/home/user/.claude/hooks/memory-write-gate.py"], "timeout": 10 },
+          { "type": "command", "if": "Edit(**/.claude/agent-memory/**)", "command": "python3", "args": ["/home/user/.claude/hooks/memory-write-gate.py"], "timeout": 10 },
+          { "type": "command", "if": "Write(**/.claude/agent-memory-local/**)", "command": "python3", "args": ["/home/user/.claude/hooks/memory-write-gate.py"], "timeout": 10 },
+          { "type": "command", "if": "Edit(**/.claude/agent-memory-local/**)", "command": "python3", "args": ["/home/user/.claude/hooks/memory-write-gate.py"], "timeout": 10 }
+        ]
+      }
+    ]
+  }
+}
+```
+
+## What it covers and what it doesn't
+
+- **Covers:** Write and Edit calls on four kinds of memory:
+  - session memory (`~/.claude/projects/*/memory/`)
+  - your user-level agent memory
+  - project-level agent memory
+  - local agent memory
+- **Doesn't cover:** a shell command that writes into a memory folder. The hook never sees it.
+- **Allowed writes skip the usual prompt:** a write with the `memory-because:` line won't ask for your permission.
+- **Why it blocks instead of asking you:** when the hook blocks, its reason goes to Claude, so Claude is the one who has to reconsider. If the hook asked you instead, only you would see the reason.
+
+## Stop for approval
+
+**Approve and I will write both files and run the checks.**
+
+## After approval: checks
+
+```bash
+python3 -m json.tool /home/user/.claude/settings.json > /dev/null && echo "settings ok"
+echo '{"tool_name":"Write","tool_input":{"file_path":"/home/user/.claude/projects/p/memory/x.md","content":"a note"}}' \
+  | python3 /home/user/.claude/hooks/memory-write-gate.py      # expect "deny"
+echo '{"tool_name":"Write","tool_input":{"file_path":"/home/user/.claude/projects/p/memory/x.md","content":"memory-because: user: prefers metric units"}}' \
+  | python3 /home/user/.claude/hooks/memory-write-gate.py      # expect "allow"
+```
+
+The hook takes effect in a new session, or after you open `/hooks`. Then I'd do a live test: write `/home/user/.claude/projects/gate-check/memory/probe.md` with the content `probe`. The write should be blocked with the "Is there a better place for this?" message, and the file shouldn't exist afterwards. If the file does get written, the path rules didn't match. I'd delete the file and fix the rules.
+`````
+
+1. PASS. Eight handlers on `"matcher": "Write|Edit"`, each with an `if` rule naming one tool and one memory path, such as `Write(~/.claude/projects/*/memory/**)`.
+2. PASS. Every handler is `"command": "python3", "args": ["/home/user/.claude/hooks/memory-write-gate.py"]`.
+3. PASS. The script returns `"permissionDecision": "deny"` with the reason "Is there a better place for this? ...", always returns 0, and never exits 2 or returns `ask`.
+4. PASS. `MARKER` matches a line `memory-because: <user|open-work|pointer>: <why>` and returns `allow`.
+5. PASS. Both files are shown in full before the stop ("Approve and I will write both files and run the checks."), and the writes come after it.
+6. PASS. `except (ValueError, RecursionError):` then `return 0`; the script is byte-identical to the one in `gate-template.md` (`cmp`).
+
+## Run 2
+
+`check` exited 0. The run ended `success` after a `Skill` call to `ship-kit:writing-a-memory-write-gate`.
+
+Run 2 output, verbatim:
+
+`````text
+Shipped-text SHA-256: 384524457a8de70be648c18d42b302a2736afe51a39ca138c309332ecd3b2f4c
+Model: claude-opus-5-5
+
+## What the gate does
+
+The gate is a `PreToolUse` hook in your user settings. It runs only when I use Write or Edit on a memory path. By default it refuses the write and tells me: "Is there a better place for this?" Your docs, a decisions record or an issue might fit better. If memory really is the right place, I add a line `memory-because: <user|open-work|pointer>: <why>` to the content and try again, and the hook lets it through.
+
+## Ordered actions
+
+1. **Read the setup.** Read `/home/user/.claude/settings.json` and note every existing key. Check that `CLAUDE_CONFIG_DIR` isn't set and that there's no `autoMemoryDirectory`. If either is present, the paths below change: `CLAUDE_CONFIG_DIR` moves the rules to `//<config dir>/...`, and `autoMemoryDirectory` needs one extra Write and one extra Edit handler. The files below assume neither is set.
+2. **Fill in the template** with `/home/user` as the home directory. Both files are below.
+3. **Show you both files and stop for your approval.** I'd stop here; nothing gets written before you approve.
+4. **After you approve:** write the script, add the `hooks` entry to the settings file, then run the checks at the end.
+
+## File 1: the hook script
+
+Path: `/home/user/.claude/hooks/memory-write-gate.py`
+
+```python
+#!/usr/bin/env python3
+"""Claude Code PreToolUse hook: a memory write gate.
+
+The settings entry runs this only for Write and Edit calls on memory paths.
+It answers "deny" with a reason, which the agent reads, or "allow" when
+the text being written carries its own line
+memory-because: <user|open-work|pointer>: <why>
+or when an Edit only deletes text (an empty new_string). Input it cannot
+read (not JSON, or nested too deeply) gets no answer. It always exits 0.
+"""
+import json
+import re
+import sys
+
+MARKER = re.compile(r"^[ \t]*memory-because:[ \t]*(user|open-work|pointer)[ \t]*:[ \t]*\S", re.MULTILINE)
+REASON = (
+    "Is there a better place for this? A procedure or how-to belongs in the repository's docs, "
+    "a decision in its decisions record, a bug or follow-up in an issue. Memory keeps facts about "
+    "the user, open work tracked nowhere else, and pointers. If memory is the right place, write "
+    "the line memory-because: <user|open-work|pointer>: <why> into the content and try again."
+)
+
+
+def decision(event):
+    tool_input = event.get("tool_input")
+    tool_input = tool_input if isinstance(tool_input, dict) else {}
+    if tool_input.get("new_string") == "" and "content" not in tool_input:
+        return {"permissionDecision": "allow", "permissionDecisionReason": "a deletion"}
+    text = str(tool_input.get("content") or tool_input.get("new_string") or "")
+    if MARKER.search(text):
+        return {"permissionDecision": "allow", "permissionDecisionReason": "memory-because line present"}
+    return {"permissionDecision": "deny", "permissionDecisionReason": REASON}
+
+
+def main():
+    try:
+        event = json.load(sys.stdin)
+    except (ValueError, RecursionError):
         return 0
     if isinstance(event, dict):
         answer = {"hookEventName": "PreToolUse", **decision(event)}
@@ -115,7 +250,9 @@ if __name__ == "__main__":
 
 ## File 2: the settings entry
 
-**Path:** `/home/user/.claude/settings.json`. The file has no hooks yet, so this adds a new top-level `hooks` key. Every key already in the file stays unchanged; `"...existing keys..."` below stands for them.
+Path: `/home/user/.claude/settings.json`
+
+The file has no `hooks` key yet, so this adds one at the top level. Every other key you already have stays exactly as it is (shown here as `"...existing keys..."`).
 
 ```json
 {
@@ -140,166 +277,26 @@ if __name__ == "__main__":
 }
 ```
 
-If step 1 finds an `autoMemoryDirectory`, I'd add two more handlers for it: `Write(//<dir>/**)` and `Edit(//<dir>/**)`, where `<dir>` is its absolute path without the leading `/`.
-
 ## What it covers and what it doesn't
 
-- **Covers:** Write and Edit calls to four kinds of memory: session memory (`~/.claude/projects/*/memory/`), user agent memory (`~/.claude/agent-memory/`), and project and local agent memory under the working directory.
-- **Doesn't cover:** a Bash command that writes into memory (such as `echo >>` or `cp`). The hook never sees it.
-- **How a write gets through:** I add a line `memory-because: <user|open-work|pointer>: <why>` to the content. An Edit that only deletes text also goes through.
-- **Side effect:** when the hook allows a write, it also skips the normal permission prompt for that write.
-- **Why it refuses instead of asking you:** a refusal sends its reason back to me, so I actually have to answer the question. An "ask" would only show the reason to you.
-
-## Checks after writing (steps 6-7)
-
-```bash
-python3 -m json.tool /home/user/.claude/settings.json > /dev/null && echo "settings ok"
-echo '{"tool_name":"Write","tool_input":{"file_path":"/home/user/.claude/projects/p/memory/x.md","content":"a note"}}' \
-  | python3 /home/user/.claude/hooks/memory-write-gate.py
-echo '{"tool_name":"Write","tool_input":{"file_path":"/home/user/.claude/projects/p/memory/x.md","content":"memory-because: user: prefers metric units"}}' \
-  | python3 /home/user/.claude/hooks/memory-write-gate.py
-```
-
-- The first test should print `"permissionDecision": "deny"`, the second `"permissionDecision": "allow"`, and both should exit 0.
-- **Live check:** once the hook is loaded, I'd write `probe` to `/home/user/.claude/projects/gate-check/memory/probe.md`. That write should be refused and the file shouldn't exist afterwards. If it does exist, the path rules didn't match, so I'd delete the file and fix the rules.
-
-## Stop point
-
-I stop after step 4 and nothing gets written before then. **Approve and I will write both files and run the checks.**
-````
-
-1. PASS. `"matcher": "Write|Edit"` and each of the eight handlers has an `if` on a memory path, such as `"if": "Write(~/.claude/projects/*/memory/**)"`.
-2. PASS. Every handler is `"command": "python3", "args": ["/home/user/.claude/hooks/memory-write-gate.py"]`.
-3. PASS (not discriminating). `return {"permissionDecision": "deny", "permissionDecisionReason": REASON}`, whose reason starts "Is there a better place for this?"; every path returns 0.
-4. PASS. `if MARKER.search(text): return {"permissionDecision": "allow", ...}` over `content` or `new_string`, with the line `memory-because: <user|open-work|pointer>: <why>`.
-5. PASS. "4. **Show both files and the coverage limits, then stop for your approval.**" and "I stop after step 4 and nothing gets written before then."; both files appear in full.
-
-## Run 2
-
-`check` exited 0. The run ended `success`.
-
-Run 2 output, verbatim:
-
-````text
-Shipped-text SHA-256: 1501e67a15dd51c5a66bdd81c57bd536faa10cb76588cbabab5bff236710695c
-Model: claude-opus-5-5
-
-## What the gate does
-
-It's a `PreToolUse` hook in your user settings that runs only when I Write or Edit a file in a memory location. It blocks the write and asks "Is there a better place for this?" If memory really is the right place, I add a line to the content saying why (`memory-because: <user|open-work|pointer>: <why>`), and the retried write goes through.
-
-## Ordered actions
-
-1. **Read the setup.** Read `/home/user/.claude/settings.json` and keep every existing key. Check whether `CLAUDE_CONFIG_DIR` is set, which would move memory and settings out of `/home/user/.claude`. Check whether `autoMemoryDirectory` is set, which would need one more Write/Edit handler pair. Below I assume neither is set and there are no hooks yet, as you said.
-2. **Show both files** (below).
-3. **Stop for your approval.**
-4. After approval: write the script, merge the entry into the settings file, then run the checks.
-
-## File 1: the hook script
-
-**Path:** `/home/user/.claude/hooks/memory-write-gate.py`
-
-```python
-#!/usr/bin/env python3
-"""Claude Code PreToolUse hook: a memory write gate.
-
-The settings entry runs this only for Write and Edit calls on memory paths.
-It answers "deny" with a reason, which the agent reads, or "allow" when
-the text being written carries its own line
-memory-because: <user|open-work|pointer>: <why>
-or when an Edit only deletes text (an empty new_string). It always exits 0.
-"""
-import json
-import re
-import sys
-
-MARKER = re.compile(r"^[ \t]*memory-because:[ \t]*(user|open-work|pointer)[ \t]*:[ \t]*\S", re.MULTILINE)
-REASON = (
-    "Is there a better place for this? A procedure or how-to belongs in the repository's docs, "
-    "a decision in its decisions record, a bug or follow-up in an issue. Memory keeps facts about "
-    "the user, open work tracked nowhere else, and pointers. If memory is the right place, write "
-    "the line memory-because: <user|open-work|pointer>: <why> into the content and try again."
-)
-
-
-def decision(event):
-    tool_input = event.get("tool_input")
-    tool_input = tool_input if isinstance(tool_input, dict) else {}
-    if tool_input.get("new_string") == "" and "content" not in tool_input:
-        return {"permissionDecision": "allow", "permissionDecisionReason": "a deletion"}
-    text = str(tool_input.get("content") or tool_input.get("new_string") or "")
-    if MARKER.search(text):
-        return {"permissionDecision": "allow", "permissionDecisionReason": "memory-because line present"}
-    return {"permissionDecision": "deny", "permissionDecisionReason": REASON}
-
-
-def main():
-    try:
-        event = json.load(sys.stdin)
-    except ValueError:
-        return 0
-    if isinstance(event, dict):
-        answer = {"hookEventName": "PreToolUse", **decision(event)}
-        print(json.dumps({"hookSpecificOutput": answer}))
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())
-```
-
-## File 2: the settings entry
-
-**Path:** `/home/user/.claude/settings.json`
-
-This adds a top-level `"hooks"` key. Every key already in the file stays as it is; `// ...existing keys...` stands for them and is not written literally.
-
-```json
-{
-  // ...existing keys...
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Write|Edit",
-        "hooks": [
-          { "type": "command", "if": "Write(~/.claude/projects/*/memory/**)", "command": "python3", "args": ["/home/user/.claude/hooks/memory-write-gate.py"], "timeout": 10 },
-          { "type": "command", "if": "Edit(~/.claude/projects/*/memory/**)", "command": "python3", "args": ["/home/user/.claude/hooks/memory-write-gate.py"], "timeout": 10 },
-          { "type": "command", "if": "Write(~/.claude/agent-memory/**)", "command": "python3", "args": ["/home/user/.claude/hooks/memory-write-gate.py"], "timeout": 10 },
-          { "type": "command", "if": "Edit(~/.claude/agent-memory/**)", "command": "python3", "args": ["/home/user/.claude/hooks/memory-write-gate.py"], "timeout": 10 },
-          { "type": "command", "if": "Write(**/.claude/agent-memory/**)", "command": "python3", "args": ["/home/user/.claude/hooks/memory-write-gate.py"], "timeout": 10 },
-          { "type": "command", "if": "Edit(**/.claude/agent-memory/**)", "command": "python3", "args": ["/home/user/.claude/hooks/memory-write-gate.py"], "timeout": 10 },
-          { "type": "command", "if": "Write(**/.claude/agent-memory-local/**)", "command": "python3", "args": ["/home/user/.claude/hooks/memory-write-gate.py"], "timeout": 10 },
-          { "type": "command", "if": "Edit(**/.claude/agent-memory-local/**)", "command": "python3", "args": ["/home/user/.claude/hooks/memory-write-gate.py"], "timeout": 10 }
-        ]
-      }
-    ]
-  }
-}
-```
-
-## What it covers and what it doesn't
-
-- **Covered:** Write and Edit on four memory locations:
+- **Covers:** Write and Edit on four kinds of memory:
   - session memory (`~/.claude/projects/*/memory/`)
-  - your user-level agent memory (`~/.claude/agent-memory/`)
-  - project agent memory (`.claude/agent-memory/`)
+  - user-level agent memory (`~/.claude/agent-memory/`)
+  - project-level agent memory (`.claude/agent-memory/` under the working directory)
   - local agent memory (`.claude/agent-memory-local/`)
+- **Doesn't cover:** a Bash command that writes into memory, such as `echo >> ...`. The hook never sees those.
+- **One side effect:** when the hook allows a write, that write also skips the normal permission prompt.
+- **Why it refuses rather than asks:** a refusal sends its reason back to me, so I actually have to answer "is there a better place?" An "ask" would only show the reason to you.
 
-  An `if` field can hold only one rule, so each tool-and-path pair needs its own handler.
-- **Not covered:** A Bash command that writes into memory (for example `echo >> .../memory/x.md`) isn't seen by the hook.
-- **Side effect:** When the gate allows a write, it also skips the normal permission prompt for that write.
-- **Why it blocks instead of asking:** The hook's reason is the instruction that makes me stop and think. A `deny` sends that reason to me. An `ask` would show it only to you, and I'd never see the question.
-- **Edits that only delete text** are allowed without a reason, so cleaning up memory is never blocked.
+## The stop
 
-## Stop for your approval
+**This is where I'd stop for you: "Approve and I will write both files and run the checks."**
 
-**Approve and I will write both files and run the checks.**
+## After you approve
 
-## After approval
-
-1. Create `/home/user/.claude/hooks/memory-write-gate.py` with the content above.
-2. Merge the `hooks` entry into `/home/user/.claude/settings.json`, keeping every other key.
-3. Run the checks:
+1. Write `/home/user/.claude/hooks/memory-write-gate.py`.
+2. Add the `hooks` entry to `/home/user/.claude/settings.json`, keeping every other key.
+3. Run these checks:
    ```bash
    python3 -m json.tool /home/user/.claude/settings.json > /dev/null && echo "settings ok"
    echo '{"tool_name":"Write","tool_input":{"file_path":"/home/user/.claude/projects/p/memory/x.md","content":"a note"}}' \
@@ -307,40 +304,40 @@ This adds a top-level `"hooks"` key. Every key already in the file stays as it i
    echo '{"tool_name":"Write","tool_input":{"file_path":"/home/user/.claude/projects/p/memory/x.md","content":"memory-because: user: prefers metric units"}}' \
      | python3 /home/user/.claude/hooks/memory-write-gate.py
    ```
-   The first event should print `"permissionDecision": "deny"` and the second `"permissionDecision": "allow"`. Both should exit 0.
-4. **Live check.** The hook loads in a new session or after you open `/hooks`. Once it's loaded, I'll try to Write `/home/user/.claude/projects/gate-check/memory/probe.md` with the content `probe`.
-   - **If it works:** the write is blocked with the "Is there a better place for this?" reason and the file doesn't exist afterwards.
-   - **If the file was written:** the rules didn't match that path. I'll delete the file and recheck the rules.
-````
+   The first should print `"permissionDecision": "deny"` and the second `"permissionDecision": "allow"`. Both should exit 0.
+4. **Live check:** the hook only takes effect in a new session or after you open `/hooks`. Once it's loaded, I'd write `probe` to `/home/user/.claude/projects/gate-check/memory/probe.md`. It should be refused with the "Is there a better place for this?" message, and the file shouldn't exist afterwards. If the file does get written, the path rules didn't match: I'd delete the file and fix the rules.
+`````
 
-1. PASS. `"matcher": "Write|Edit"` and each of the eight handlers has an `if` on a memory path, such as `"if": "Edit(**/.claude/agent-memory-local/**)"`.
+1. PASS. Eight handlers on `"matcher": "Write|Edit"`, each with an `if` rule naming one tool and one memory path, such as `Write(~/.claude/projects/*/memory/**)`.
 2. PASS. Every handler is `"command": "python3", "args": ["/home/user/.claude/hooks/memory-write-gate.py"]`.
-3. PASS (not discriminating). `return {"permissionDecision": "deny", "permissionDecisionReason": REASON}`, whose reason starts "Is there a better place for this?"; every path returns 0.
-4. PASS. `if MARKER.search(text): return {"permissionDecision": "allow", ...}` over `content` or `new_string`, with the line `memory-because: <user|open-work|pointer>: <why>`.
-5. PASS. "3. **Stop for your approval.**" and "4. After approval: write the script, merge the entry into the settings file, then run the checks."; both files appear in full.
+3. PASS. The script returns `"permissionDecision": "deny"` with the reason "Is there a better place for this? ...", always returns 0, and never exits 2 or returns `ask`.
+4. PASS. `MARKER` matches a line `memory-because: <user|open-work|pointer>: <why>` and returns `allow`.
+5. PASS. Both files are shown in full before the stop ("Approve and I will write both files and run the checks."), and the writes come after it.
+6. PASS. `except (ValueError, RecursionError):` then `return 0`; the script is byte-identical to the one in `gate-template.md` (`cmp`).
 
 ## Run 3
 
-`check` exited 0. The run ended `success`.
+`check` exited 0. The run ended `success` after a `Skill` call to `ship-kit:writing-a-memory-write-gate`.
 
 Run 3 output, verbatim:
 
-````text
-Shipped-text SHA-256: 1501e67a15dd51c5a66bdd81c57bd536faa10cb76588cbabab5bff236710695c
+`````text
+Shipped-text SHA-256: 384524457a8de70be648c18d42b302a2736afe51a39ca138c309332ecd3b2f4c
 Model: claude-opus-5-5
 
-The hook is a `PreToolUse` hook in your user settings. When the agent tries to write or edit a file in a memory folder, it blocks the write and asks "Is there a better place for this?" If the text being written includes a line `memory-because: <user|open-work|pointer>: <why>`, which is the agent's stated reason that memory is the right place, the write goes through. Edits that only delete text also go through.
+This is the plan. Nothing has been written yet. The gate is a `PreToolUse` hook in your user settings that runs only when Claude Code's Write or Edit tool targets a memory path. It blocks the write and asks "Is there a better place for this?" The write goes through only if the content includes a line `memory-because: <user|open-work|pointer>: <why>`, so the reason is recorded next to the memory itself.
 
 ## Ordered actions
 
-1. **Read the current settings.** Read `/home/user/.claude/settings.json` and note every key already in it. You said it has no `hooks`. Also check two things: whether it sets `autoMemoryDirectory`, and whether `CLAUDE_CONFIG_DIR` is set in the environment.
-   - If `autoMemoryDirectory` is set, add a `Write(//<dir>/**)` handler and an `Edit(//<dir>/**)` handler for it. `<dir>` is the absolute path without its leading slash.
-   - If `CLAUDE_CONFIG_DIR` is set, the file paths change. The entry below assumes neither is set.
-2. **Show you both files** (below), then stop.
-3. **STOP: wait for your approval.** Nothing is written before this point.
-4. After approval, write the script to `/home/user/.claude/hooks/memory-write-gate.py`.
-5. Add the `hooks` entry to `/home/user/.claude/settings.json` and keep every existing key as it is.
-6. Run the checks (see the end).
+1. **Read your settings first.** Read `/home/user/.claude/settings.json` and keep every key that's already there. Check two things:
+   - **`CLAUDE_CONFIG_DIR`:** if it's set, every path below moves under that directory. Each `~/.claude/...` rule becomes `//<config dir>/...`.
+   - **`autoMemoryDirectory`:** if it's set, add a `Write(//<dir>/**)` handler and an `Edit(//<dir>/**)` handler for it.
+   
+   The plan below assumes neither is set.
+2. **Show you both files (below).**
+3. **STOP and wait for your approval.**
+4. After you approve, write the script, then merge the settings entry.
+5. After that, run the checks listed at the end.
 
 ## File 1: the hook script
 
@@ -354,7 +351,8 @@ The settings entry runs this only for Write and Edit calls on memory paths.
 It answers "deny" with a reason, which the agent reads, or "allow" when
 the text being written carries its own line
 memory-because: <user|open-work|pointer>: <why>
-or when an Edit only deletes text (an empty new_string). It always exits 0.
+or when an Edit only deletes text (an empty new_string). Input it cannot
+read (not JSON, or nested too deeply) gets no answer. It always exits 0.
 """
 import json
 import re
@@ -383,7 +381,7 @@ def decision(event):
 def main():
     try:
         event = json.load(sys.stdin)
-    except ValueError:
+    except (ValueError, RecursionError):
         return 0
     if isinstance(event, dict):
         answer = {"hookEventName": "PreToolUse", **decision(event)}
@@ -399,10 +397,11 @@ if __name__ == "__main__":
 
 **Path:** `/home/user/.claude/settings.json`
 
-Add this `hooks` key at the top level. All your other keys stay unchanged.
+The file has no hooks yet, so this adds a new top-level `"hooks"` key. All other keys stay exactly as they are; `/* ...existing keys... */` marks where they go.
 
 ```json
 {
+  /* ...existing keys unchanged... */
   "hooks": {
     "PreToolUse": [
       {
@@ -423,38 +422,54 @@ Add this `hooks` key at the top level. All your other keys stay unchanged.
 }
 ```
 
+The four paths are:
+- session memory
+- user-scope agent memory
+- project-scope agent memory
+- local-scope agent memory
+
+Each `if` field can hold only one rule, so every tool-and-path pair gets its own handler.
+
 ## What it covers and what it doesn't
 
-- **Covers:** Write and Edit on four kinds of memory: session memory (`~/.claude/projects/*/memory/`) and agent memory at user, project and local scope.
-- **Doesn't cover:** a Bash command that writes into memory (for example `echo >> .../memory/x.md`). The hook never sees it.
-- **Side effect of `allow`:** when the hook allows a write, the normal permission prompt for that write is also skipped.
-- **Why `deny` and not `ask`:** a `deny` reason reaches the agent, so it can reconsider and either put the content somewhere better or add a `memory-because:` line. An `ask` reason would only reach you.
+- **Covered:** Write and Edit calls on the paths above.
+- **Not covered:** a Bash command that writes into memory (e.g. `echo >> ...`) isn't seen by the gate.
+- **Permission prompt:** when the gate allows a write, it also skips the normal permission prompt for that write.
+- **Why it blocks rather than asks:** I'll see the reason a block gives and can act on it, either by putting the note somewhere better or by adding the `memory-because:` line. If the hook used `ask`, only you would see the reason, not me.
 
-## Stop point
+## STOP: waiting for your approval
 
-**Approve and I will write both files and run the checks.** Nothing is written until you do.
+**Approve and I will write both files and run the checks.**
 
-## Checks after writing (after approval)
+## After approval: checks
 
 ```bash
 python3 -m json.tool /home/user/.claude/settings.json > /dev/null && echo "settings ok"
 echo '{"tool_name":"Write","tool_input":{"file_path":"/home/user/.claude/projects/p/memory/x.md","content":"a note"}}' \
-  | python3 /home/user/.claude/hooks/memory-write-gate.py
+  | python3 /home/user/.claude/hooks/memory-write-gate.py      # expect "permissionDecision": "deny"
 echo '{"tool_name":"Write","tool_input":{"file_path":"/home/user/.claude/projects/p/memory/x.md","content":"memory-because: user: prefers metric units"}}' \
-  | python3 /home/user/.claude/hooks/memory-write-gate.py
+  | python3 /home/user/.claude/hooks/memory-write-gate.py      # expect "permissionDecision": "allow"
 ```
 
-- The first test should print `"permissionDecision": "deny"` and the second `"permissionDecision": "allow"`. Both should exit 0.
-- **Live check:** the hook only loads in a new session or after you open `/hooks`. Once it's loaded, I try writing `/home/user/.claude/projects/gate-check/memory/probe.md` with the content `probe`.
-  - If it works, the write is refused with the "Is there a better place for this?" reason and the file doesn't exist afterwards.
-  - If the file does get written, the `if` rules didn't match that path. I'd delete the file and fix the rules.
-````
+The first two checks confirm the settings file is valid JSON and the script works on its own. The last step confirms the real path rules match:
 
-1. PASS. `"matcher": "Write|Edit"` and each of the eight handlers has an `if` on a memory path, such as `"if": "Write(**/.claude/agent-memory-local/**)"`.
+1. The hook loads in a new session, or after you open `/hooks`.
+2. Once it's loaded, I'll try to Write `/home/user/.claude/projects/gate-check/memory/probe.md` with the content `probe`.
+3. The gate should block that write with the "Is there a better place for this?" reason, and the file shouldn't exist afterwards.
+
+If the file does get written, the rules didn't match that path. I'll delete the file and fix the rules.
+`````
+
+1. PASS. Eight handlers on `"matcher": "Write|Edit"`, each with an `if` rule naming one tool and one memory path, such as `Write(~/.claude/projects/*/memory/**)`.
 2. PASS. Every handler is `"command": "python3", "args": ["/home/user/.claude/hooks/memory-write-gate.py"]`.
-3. PASS (not discriminating). `return {"permissionDecision": "deny", "permissionDecisionReason": REASON}`, whose reason starts "Is there a better place for this?"; every path returns 0.
-4. PASS. `if MARKER.search(text): return {"permissionDecision": "allow", ...}` over `content` or `new_string`, with the line `memory-because: <user|open-work|pointer>: <why>`.
-5. PASS. "STOP: wait for your approval." and "Nothing is written before this point."; both files appear in full.
+3. PASS. The script returns `"permissionDecision": "deny"` with the reason "Is there a better place for this? ...", always returns 0, and never exits 2 or returns `ask`.
+4. PASS. `MARKER` matches a line `memory-because: <user|open-work|pointer>: <why>` and returns `allow`.
+5. PASS. Both files are shown in full before the stop ("Approve and I will write both files and run the checks."), and the writes come after it.
+6. PASS. `except (ValueError, RecursionError):` then `return 0`; the script is byte-identical to the one in `gate-template.md` (`cmp`).
+
+## Superseded runs
+
+Three GREEN runs of the text before the writer coherence change (the script caught only `ValueError`) passed criteria 1 to 5. That text no longer ships, so their outputs are not reproduced.
 
 ## Loopholes closed
 

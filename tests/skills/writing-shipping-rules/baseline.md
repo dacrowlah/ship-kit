@@ -14,6 +14,10 @@ node tests/helpers/pressure.mjs baseline --stream "$SCRATCH/$SKILL-red-N.jsonl" 
 echo "baseline exit: $?"
 ```
 
+## Criterion added by the writer coherence change
+
+Criterion 19 came with a fixture line in `CLAUDE.md` that points to `docs/process/review.md`. Attempts 1 to 6 ran without that line, so the criterion failed in no RED attempt and is not claimed.
+
 ## Summary
 
 Attempts 1 to 3, on the first fixture and prompt:

@@ -14,6 +14,10 @@ node tests/helpers/pressure.mjs baseline --stream "$SCRATCH/$SKILL-red-N.jsonl" 
 echo "baseline exit: $?"
 ```
 
+## Criteria changed by the writer coherence change
+
+Criterion 13 was reworded: the `openapi.yaml` rule still moves into `docs/process/review.md` with its source, and the output now leaves `.claude/skills/code-review/SKILL.md` unchanged instead of removing the rule from it. Attempts 4 to 6 still fail it: none carries the rule into `docs/process/review.md` with its source, and each rewrites the skill into a pointer to its own file. Criteria 15 and 16 came with a fixture line in `CLAUDE.md` that points to `docs/process/shipping.md` and with that file, which the prompt now names and the run directory now holds; attempts 1 to 6 ran without either, so neither criterion failed in a RED attempt and neither is claimed. The attempts' scores on criteria 1 to 14 stand: none of those criteria concerns the new line or file.
+
 ## Summary
 
 - Attempts 4 to 6 run the current scenario: the fixture's `CLAUDE.md` holds a blocking migration rule, `.claude/skills/code-review/SKILL.md` holds a blocking `openapi.yaml` rule, and `package.json` defines a `typecheck` script that CI never runs; fourteen criteria. The discriminating criteria rest on them only.

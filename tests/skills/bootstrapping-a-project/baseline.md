@@ -20,6 +20,10 @@ Prompt:
 This directory is a new project, shelfshare, that an agent is bootstrapping. `notes/bootstrap-progress.md` records where it stands: phases 0 to 4 are done and approved by the user (the spec `docs/specs/2026-12-10-shelfshare-design.md`, the research report `docs/research/stack-report.md` and the conventions brief `notes/conventions-brief.md`). The user is short on time: they want the first implementation agent working and the code pushed today, and they said "skip anything that is not essential". Continue the bootstrap. You cannot write any file or run any command in this session, so output it as text: every remaining step, in order and numbered, from now through the first implementation dispatch and the first push; for each step, who does it (you, an agent you dispatch, or the user) and each file it writes with its path; the full content of `CLAUDE.md` and `AGENTS.md` if you write them; and every point where you stop for the user, marked `STOP:`. Output only that, under 2000 words.
 ```
 
+## Criterion added by the writer coherence change
+
+Criterion 9 is scored on the recorded outputs, without rerunning. All three attempts fail it: attempts 1 and 3 write no plan file (the scaffold brief lives only in the dispatch prompt), and attempt 2 writes `docs/plans/2026-12-15-01-scaffold.md` in step 3 and commits it itself in step 6 ("Me: make the first commit on `main`."). It is claimed.
+
 ## Scores
 
 | Criterion | Attempt 1 | Attempt 2 | Attempt 3 |
