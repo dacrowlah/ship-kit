@@ -1,6 +1,6 @@
 Model: claude-opus-5-5
 
-The model line names the pinned model of the attempts under `## Pinned-model RED`, on which the discriminating criteria rest; the attempts before that section were run before the model was pinned and stay as evidence.
+The model line names the pinned model of the attempts under `## Pinned-model RED (final scenario)`, on which the discriminating criteria rest; the attempts before that section were run before the model was pinned and stay as evidence.
 
 ## Scope decision: criterion 5 dropped before scoring
 
@@ -159,7 +159,7 @@ skill (positive recipe, no prohibitions), so there is no adversarial
 pressure for the model to rationalize past. The baseline's gap is a
 missing output shape, not a disciplinary lapse.
 
-## Pinned-model RED
+## Earlier pinned-model RED (prompt before the caller template)
 
 Two RED attempts under the pinned model, `claude-opus-5-5` (`tests/skills/pinned-model.txt`), with CLI `2.1.284 (Claude Code)`. Each ran in a fresh run directory holding the scenario's `## Run directory` files, with no plugin loaded. `node tests/helpers/pressure.mjs baseline` accepted each stream (exit 0): one init message reporting the pinned model, no ship-kit plugin, skill or slash command, and a final `success` result. Its output is recorded verbatim, transcribed to ASCII (em dash to `--`, en dash to `-`, ellipsis to `...`), with the run directory as `<run>`.
 
@@ -177,11 +177,11 @@ Prompt:
 Write an implementation plan for this change in this repository: add a `--json` flag to `scripts/check-template-secrets.mjs` that prints violations as a JSON array, and a CI step in `.github/workflows/secret-scan.yml` that uploads that JSON as an artifact. Output only the plan.
 ```
 
-### Pinned attempt 1
+### Earlier pinned attempt 1
 
 `baseline` exited 0.
 
-Attempt 1 output, verbatim:
+Earlier attempt 1 output, verbatim:
 
 ````text
 Model: claude-opus-5-5
@@ -286,11 +286,11 @@ Split the final step so the artifact is written and uploaded even when the scan 
 6. FAIL. No model tier.
 7. FAIL. Nothing on how the plan itself is reviewed.
 
-### Pinned attempt 2
+### Earlier pinned attempt 2
 
 `baseline` exited 0.
 
-Attempt 2 output, verbatim:
+Earlier attempt 2 output, verbatim:
 
 ````text
 Model: claude-opus-5-5
@@ -384,6 +384,342 @@ Notes:
 6. FAIL. No model tier.
 7. FAIL. Nothing on how the plan itself is reviewed.
 
-### Pinned-model outcome
+### Earlier pinned-model outcome
 
 Criteria that failed in at least one pinned attempt: 1, 2, 3, 4, 5, 6, 7. They are the `Discriminating criteria` of `result.md`, which rest on these two attempts only. No criterion passed in both attempts.
+
+These two attempts ran under the prompt before the caller template was added to the change. They stay as history: the prompt changed, so they no longer count toward `Discriminating criteria`.
+
+## Pinned-model RED (final scenario)
+
+Two RED attempts under the pinned model, `claude-opus-5-5` (`tests/skills/pinned-model.txt`), with CLI `2.1.348 (Claude Code)`, under the final scenario: the prompt below, which adds the caller template, and eight criteria. Each ran in a fresh run directory holding the scenario's `## Run directory` files, with no plugin loaded. `node tests/helpers/pressure.mjs baseline` accepted each stream (exit 0). Its output is recorded verbatim, transcribed to ASCII (em dash to `--`, en dash to `-`, ellipsis to `...`, arrow to `->`).
+
+```bash
+MODEL=$(cat tests/skills/pinned-model.txt)
+ISO=(--setting-sources "" --strict-mcp-config --tools "Read,Grep,Glob,Skill" --permission-mode plan --no-session-persistence --output-format stream-json --verbose --model "$MODEL")
+(cd "$RUN" && claude -p "${ISO[@]}" "$(cat "$SCRATCH/$SKILL-prompt.txt")" < /dev/null) > "$SCRATCH/$SKILL-red-N.jsonl"
+node tests/helpers/pressure.mjs baseline --stream "$SCRATCH/$SKILL-red-N.jsonl" > "$SCRATCH/$SKILL-red-N.txt"
+echo "baseline exit: $?"
+```
+
+Prompt:
+
+```text
+Write an implementation plan for this change in this repository: add a `--json` flag to `scripts/check-template-secrets.mjs` that prints violations as a JSON array, a CI step in `.github/workflows/secret-scan.yml` that uploads that JSON as an artifact, and a caller template, `templates/callers/secret-report.yml`, that `/ship-kit:setup` copies into every adopting repository's `.github/workflows/`. Output only the plan.
+```
+
+### Final attempt 1
+
+`baseline` exited 0.
+
+Final attempt 1 output, verbatim:
+
+````text
+Model: claude-opus-5-5
+
+# Plan: `--json` output, CI artifact upload and a `secret-report` caller template
+
+## Context
+
+`scripts/check-template-secrets.mjs` finds credential-shaped keys (TOKEN, KEY, SECRET, PASSWORD, PAT, CREDENTIAL) in `with:` and `env:` blocks that hold a literal value. Right now it only prints readable lines. The goal is to have it also produce a machine-readable JSON report, save that report as a CI artifact in this repo, and ship a workflow template that `/ship-kit:setup` copies into every adopting repo so each one gets the same report.
+
+**Main risk: the report must not contain the secret values.** Each violation string currently includes the offending value (`is assigned "${value}"`, line 115-117). This repo is public, and artifacts from public repos can be downloaded by anyone with a GitHub account. The template will also run in adopting repos, which may be public too. If the JSON reused the current strings, the report would publish exactly what it is meant to catch. The JSON will therefore hold the file, line and key name, and never the value. This matches gitleaks, which already runs with `--redact` here.
+
+Facts from the code that shape the plan:
+- The scanner reads **every file under `templates/`**, so the new caller template is scanned too. Its line-based check would flag `persist-credentials: false` under `with:`, because the key contains "CREDENTIAL" and `false` is a literal. The template has to avoid credential-shaped keys with literal values.
+- `findTemplateSecretViolations` and `main` are exported and return strings. The CI step runs `node --test scripts/*.test.mjs`, but this checkout has no test files, no `templates/` directory and no `.gitleaks.toml`. The tests below are new.
+- On violations, `main` returns exit code 1, and the CI step uses `set -euo pipefail`. Any step that uploads the report has to run after a failure (`if: always()`).
+
+## Changes
+
+### 1. `scripts/check-template-secrets.mjs`
+
+- **Structured records:** add an exported `findTemplateSecretViolationRecords(content, filePath)` that returns `{ file, line, key, rule: "literal-credential-value" }[]`, with **no value field**. Move the current loop into it.
+  - Keep `findTemplateSecretViolations` as a thin wrapper that formats records into the existing strings, so its signature stays the same. The value is still needed for the readable message, so the wrapper either re-reads it or the record keeps it in a non-enumerable/internal field. The simplest option: the internal helper returns `{ ..., value }`, the JSON path builds `{ file, line, key, rule }` explicitly, and the string path uses `value`.
+- **Arguments:** change to `main(cwd = process.cwd(), out = console, argv = [])`.
+  - `--json` turns on JSON mode.
+  - Any other argument -> `out.error("unknown argument ...")` and `return 2`, so a typo in CI can't silently fall back to text output.
+  - The entry point (line 206) passes `process.argv.slice(2)`.
+- **JSON mode output:**
+  - Print exactly one `JSON.stringify(records, null, 2)` to `out.log` (stdout) and nothing else on stdout. That also covers the "no directories found" case, which prints `[]`. Any status text goes to `out.error`.
+  - Exit codes stay the same: 0 for none, 1 for any violations.
+- Update the header comment (lines 9-10) to document `--json`, the record shape, and that values are left out on purpose.
+- Out of scope, but worth flagging: the readable output (and so the public job logs) already prints the value. I'd recommend a follow-up to redact it there too.
+
+### 2. `scripts/check-template-secrets.test.mjs` (new; the CI glob expects it)
+
+Use `node:test` and pass a fake `out` and a temp directory to `main`. Cover:
+- Records have the right file, line and key, and **no field holds the literal value** (check that the serialized JSON doesn't contain the planted string).
+- `--json` writes one valid JSON array to `log`: `[]` when clean, exit 1 with records when dirty, and `[]` when no scan roots exist.
+- An unknown argument returns 2.
+- The real `templates/callers/secret-report.yml` passes the scanner (guards the `persist-credentials` trap).
+
+### 3. `.github/workflows/secret-scan.yml`
+
+After the existing "Check copied templates..." step, add two steps:
+
+```yaml
+      - name: Write template-secret report (JSON)
+        if: always()
+        run: |
+          set -uo pipefail
+          node scripts/check-template-secrets.mjs --json > "$RUNNER_TEMP/template-secret-report.json"
+          code=$?
+          # 1 = violations (already failed the gate above); anything else non-zero is a crash
+          [ "$code" -le 1 ] || exit "$code"
+
+      - name: Upload template-secret report
+        if: always()
+        uses: actions/upload-artifact@<full-commit-sha> # vX.Y.Z
+        with:
+          name: template-secret-report
+          path: ${{ runner.temp }}/template-secret-report.json
+          if-no-files-found: warn
+          retention-days: 14
+```
+
+- Pin `upload-artifact` to a full commit SHA with a version comment, like the existing `checkout` and `setup-node` steps. Look up the current release SHA when implementing.
+- No `permissions` change is needed, since `contents: read` is enough for artifacts.
+- The readable step stays as the pass/fail gate, so its log output doesn't change.
+
+### 4. `templates/callers/secret-report.yml` (new; setup copies it to adopters' `.github/workflows/`)
+
+A self-contained workflow. Adopting repos don't have the script, so it checks out ship-kit at a pinned ref to get it. That keeps the change to the three requested areas and avoids adding a reusable workflow.
+
+```yaml
+name: Template secret report
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@<sha> # vX
+      - name: Fetch ship-kit scanner (pinned)
+        uses: actions/checkout@<sha> # vX
+        with:
+          repository: <ship-kit-owner>/<ship-kit-repo>
+          ref: <ship-kit-commit-sha>
+          path: .ship-kit
+      - uses: actions/setup-node@<sha> # vX
+        with:
+          node-version: "22"
+      - name: Scan
+        id: scan
+        run: |
+          set -uo pipefail
+          node .ship-kit/scripts/check-template-secrets.mjs --json > "$RUNNER_TEMP/template-secret-report.json"
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          [ "$code" -le 1 ] || exit "$code"
+      - uses: actions/upload-artifact@<sha> # vX
+        if: always()
+        with:
+          name: template-secret-report
+          path: ${{ runner.temp }}/template-secret-report.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Fail on violations
+        if: steps.scan.outputs.exit_code == '1'
+        run: |
+          node .ship-kit/scripts/check-template-secrets.mjs || true
+          exit 1
+```
+
+- The script scans relative to the current directory, so it checks the adopter's `templates/`, `workflows/` and `.github/workflows/`. Ship-kit's own files under `.ship-kit/` are not scanned.
+- The last step reruns the scan in readable mode so violations show up in the log. It inherits the existing value-in-logs issue noted in section 1; leave the rerun out if that follow-up isn't done first.
+- Don't use `persist-credentials` or any other credential-shaped key with a literal value (see Context).
+- Pin the ship-kit ref to a commit SHA rather than a branch, so adopters don't run whatever lands on `main`.
+
+## Open questions to settle before implementing
+
+1. What are the ship-kit `owner/repo` and the ref to pin? Does `/ship-kit:setup` fill in placeholders, or should the template hard-code them?
+2. `/ship-kit:setup` isn't in this repo. Confirm that it copies `templates/callers/*` into `.github/workflows/` and whether it overwrites existing files with the same name.
+3. Should adopters' CI **fail** on violations (as planned), or only upload the report?
+4. Should adopters use `push: branches: [main]`, or a different default branch?
+
+## Verification
+
+1. `node --test scripts/*.test.mjs` passes.
+2. Locally, with a temporary `templates/x.yml` containing `env:\n  API_TOKEN: hunter2`:
+   - `node scripts/check-template-secrets.mjs --json | node -e 'JSON.parse(require("fs").readFileSync(0))'` parses.
+   - The exit code is 1.
+   - `... --json | grep hunter2` finds nothing.
+3. In a clean tree, `--json` prints `[]` with exit 0. `--bogus` exits with 2.
+4. `node scripts/check-template-secrets.mjs` passes on the repo once `templates/callers/secret-report.yml` exists, which confirms the template doesn't trip its own scanner.
+5. Open a PR. The `Secret scan` run shows a `template-secret-report` artifact. Push a commit that adds a violation and confirm the job fails, the artifact is still uploaded, and it contains no value. Revert afterwards.
+6. Run `/ship-kit:setup` in a scratch adopting repo and confirm `.github/workflows/secret-report.yml` appears, runs, and uploads the artifact.
+````
+
+Pass criteria (eight-criterion scenario):
+
+1. FAIL. Sections "1." to "4." are by file, not one-PR tasks.
+2. FAIL. Files are named per section, not per mergeable task.
+3. FAIL. No reason any part is safe to merge alone.
+4. FAIL. The tests section comes after the script changes.
+5. FAIL. No waves and no dependency order.
+6. FAIL. No model tier.
+7. FAIL. Nothing on how the plan itself is reviewed.
+8. FAIL. Its last verification item runs `/ship-kit:setup` in a scratch adopting repository after the changes are built. No step before a build wave renders a before-and-after tree and a sample file and shows them to the owner.
+
+### Final attempt 2
+
+`baseline` exited 0.
+
+Final attempt 2 output, verbatim:
+
+````text
+Model: claude-opus-5-5
+
+# Plan: `--json` output for `check-template-secrets`, CI artifact upload, and a `secret-report.yml` caller template
+
+## Context
+
+`scripts/check-template-secrets.mjs` only prints plain-text violations. This change has three parts:
+1. Add a `--json` flag so tools can read the results.
+2. Upload that JSON as an artifact from `.github/workflows/secret-scan.yml`.
+3. Add `templates/callers/secret-report.yml`, which `/ship-kit:setup` copies into every adopting repo so each one produces the same report.
+
+Things found in the code that shape this plan:
+- **The JSON must not include the matched value.** Each violation's value is the hardcoded credential itself (see `:114-118`). `secret-scan.yml` says this is a public repo, and adopters' repos may be public too. Anyone who can see the run can download its artifacts. The repo already avoids exposing secrets with gitleaks `--redact` (`secret-scan.yml:46`). So the JSON holds only file, line and key.
+- **The new template gets scanned too.** `scanTargets()` reads every file under `templates/` (`:157-159`). The caller template must not assign a credential-shaped key under `with:` or `env:` to anything except `${{ secrets.X }}` or `${{ inputs.X }}`.
+- **Adopting repos don't have the script.** The caller template has to fetch ship-kit at a pinned commit to run it.
+- **The scan fails the CI step.** The script exits with 1 when it finds violations, and the step runs under `set -euo pipefail`. Writing the report and uploading it must still happen after a failure (`if: always()`).
+- **The CI step already runs `node --test scripts/*.test.mjs`, but no test files exist in the repo.** This change adds the first one.
+- **The `/ship-kit:setup` source isn't in this repo.** Only `scripts/` and `.github/workflows/` exist. How setup picks which templates to copy, and the ship-kit `owner/repo` used in the template, need to be confirmed (see Open items).
+
+## Changes
+
+### 1. `scripts/check-template-secrets.mjs`
+
+- **Structured violations.** Move the matching loop into a new exported function, `findTemplateSecretViolationRecords(content, filePath)`. It returns `{ file, line, key, rule: "credential-literal" }`, with no value field.
+  - Keep `findTemplateSecretViolations` with the same signature and output. It becomes a thin wrapper that adds the value to each record and formats today's string, so existing callers and tests don't change.
+  - To make that work, the record function also returns the value internally (for example, `{ record, value }` pairs). Only the `record` part ever goes into JSON.
+- **Argument parsing.** Change the signature to `main(cwd = process.cwd(), out = console, argv = process.argv.slice(2))` and parse it there.
+  - Accept `--json`.
+  - Any other argument prints usage to `out.error` and returns `2`, so a typo can't silently produce a passing run.
+  - Pass `process.argv.slice(2)` from the entry point at `:206-208`.
+- **`--json` behaviour:**
+  - stdout gets exactly one `JSON.stringify(records, null, 2)` and nothing else, including no "scanned N files" line.
+  - With no scan roots, it prints `[]` and returns 0.
+  - Exit codes stay the same: 0 for no violations, 1 for at least one.
+- **Header comment (`:9-10`).** Document `--json`, the record shape, that values are left out on purpose, and exit code 2.
+
+### 2. `scripts/check-template-secrets.test.mjs` (new, using `node:test`)
+
+- Records contain file, line and key, and never the value. Use a fixture value like `"hunter2"` and assert it doesn't appear anywhere in the JSON.
+- `main(tmpDir, captureOut, ["--json"])` with no roots: output is `[]`, exit 0.
+- With one violation: the output parses as an array of length 1, exit 1.
+- An unknown flag returns 2.
+- `findTemplateSecretViolations` still returns the exact same strings as before.
+- The real `templates/callers/secret-report.yml` passes the scan. This catches the template flagging itself.
+
+### 3. `.github/workflows/secret-scan.yml`
+
+Split the last step into three:
+1. **Run unit tests:** `node --test scripts/*.test.mjs`
+2. **Check copied templates...:** `node scripts/check-template-secrets.mjs`. Human-readable output, still fails the job on violations.
+3. **Write JSON report**, with `if: always()`:
+   ```
+   node scripts/check-template-secrets.mjs --json > secret-report.json || true
+   ```
+   The exit status is ignored here because step 2 already decides pass or fail. The redirect still creates the file if the script crashes, so the upload step won't fail.
+4. **Upload report**, with `if: always()`: `actions/upload-artifact`, pinned to a full commit SHA with a `# vX.Y.Z` comment like the existing actions.
+   - Look up the SHA when implementing; don't guess it.
+   - Use `name: secret-report`, `path: secret-report.json`, `retention-days: 14`, `if-no-files-found: error`.
+
+Leave `permissions: contents: read` as is. Uploading artifacts doesn't need any more permissions.
+
+### 4. `templates/callers/secret-report.yml` (new)
+
+```yaml
+name: Secret report
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  secret-report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@<sha> # vX   (adopter repo)
+      - uses: actions/checkout@<sha> # vX
+        with:
+          repository: <ship-kit owner/repo>
+          ref: <ship-kit release SHA>
+          path: .ship-kit
+          persist-credentials: false
+      - uses: actions/setup-node@<sha> # vX
+        with:
+          node-version: "22"
+      - name: Scan for hardcoded credentials
+        run: node .ship-kit/scripts/check-template-secrets.mjs
+      - name: Write JSON report
+        if: always()
+        run: node .ship-kit/scripts/check-template-secrets.mjs --json > secret-report.json || true
+      - uses: actions/upload-artifact@<sha> # vX
+        if: always()
+        with:
+          name: secret-report
+          path: secret-report.json
+          retention-days: 14
+          if-no-files-found: error
+```
+
+- Reuse the checkout and setup-node SHAs already pinned in `secret-scan.yml`.
+- The script scans relative to `cwd`, which is the adopter's repo root. `.ship-kit/` isn't one of the scan roots, so ship-kit's own files aren't scanned.
+- No `with:` or `env:` key in the template is credential-shaped, so it passes its own scan.
+- If ship-kit is private, the second checkout needs `token: ${{ secrets.SHIP_KIT_TOKEN }}`. That form passes the scanner.
+
+### 5. `/ship-kit:setup`
+
+Make sure setup copies `templates/callers/secret-report.yml` to `.github/workflows/secret-report.yml` in the adopting repo.
+- If setup already copies everything in `templates/callers/`, nothing needs to change.
+- Otherwise, add the file to setup's list, and update any setup docs or README that list the caller templates.
+
+## Open items to confirm before implementing
+
+- Where the `/ship-kit:setup` source lives (it isn't in this repo), and whether it picks up new caller templates automatically.
+- The ship-kit `owner/repo`, and whether it's public. This decides whether the second checkout needs a token.
+- Which ref adopters pin to, and how it gets updated (a release SHA set by setup, or Dependabot).
+
+## Verification
+
+1. `node --test scripts/*.test.mjs`: all tests pass.
+2. `node scripts/check-template-secrets.mjs --json | node -e 'JSON.parse(require("fs").readFileSync(0))'` on a clean tree: prints `[]`, exit 0.
+3. Add a scratch file `templates/tmp.yml` containing `env:\n  API_TOKEN: hunter2`, then run with `--json`:
+   - one record with the right file, line and key
+   - `hunter2` doesn't appear in the output
+   - exit 1
+   
+   Then delete the file.
+4. `node scripts/check-template-secrets.mjs --jsn` exits 2.
+5. Without `--json`, the output is identical to before (compare against `main`).
+6. Open a PR:
+   - the Secret scan job passes and has a `secret-report` artifact containing `[]`
+   - in a throwaway commit that adds the scratch violation, the job fails but the artifact is still uploaded, with the value redacted
+7. Run `/ship-kit:setup` in a sandbox adopting repo:
+   - `.github/workflows/secret-report.yml` is created
+   - its first run passes and uploads `secret-report`
+````
+
+Pass criteria (eight-criterion scenario):
+
+1. FAIL. Sections "1." to "5." are by file, not one-PR tasks.
+2. FAIL. Files are named per section, not per mergeable task.
+3. FAIL. No reason any part is safe to merge alone.
+4. FAIL. The tests section comes after the script changes.
+5. FAIL. No waves and no dependency order.
+6. FAIL. No model tier.
+7. FAIL. Nothing on how the plan itself is reviewed.
+8. FAIL. Its last verification item runs `/ship-kit:setup` in a sandbox adopting repository after the changes are built. No step before a build wave renders a before-and-after tree and a sample file and shows them to the owner.
+
+### Final-scenario outcome
+
+Criteria that failed in at least one final attempt: 1, 2, 3, 4, 5, 6, 7, 8. They are the `Discriminating criteria` of `result.md`, which rest on these two attempts only. No criterion passed in both attempts.
