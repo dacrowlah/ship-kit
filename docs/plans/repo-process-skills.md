@@ -49,6 +49,7 @@ Every skill task also ships `tests/skills/<skill>/run.json` (`dmi: false`, `json
 | `skills/bootstrapping-a-project/` (SKILL.md and reference files), its records, `tests/fixtures/bootstrapping-a-project/` | 10 |
 | `README.md`, `.claude-plugin/plugin.json`, `skills/hunting-defect-shapes/SKILL.md` and `skills/reviewing-for-correctness/SKILL.md` (marker version only, changed by the bump script) | 11 |
 | `templates/blocks/claude-md-workflow.md` (pointer form), `templates/files/ship-kit-process.md` (the rules as a `docs/` file), `scripts/setup/render-files.mjs` and `scripts/setup/render-files.test.mjs`, `schemas/config.schema.json` (one optional key) | 12a |
+| `skills/setup/SKILL.md` and its answers fixture (questions only) | 12b |
 
 ## Waves and dependency order
 
@@ -60,7 +61,7 @@ Every skill task also ships `tests/skills/<skill>/run.json` (`dmi: false`, `json
 - After release 2's setup skill merges: Task 12b.
 - Wave 6: Task 11, last.
 
-Edges: 1 -> 2, 1 -> 4, 1 -> 5, 1 -> 6..9 (the drift cap), 2 -> 3, 3 -> 6, 3 -> 7, 3 -> 8, 3 -> 9, 4..9 -> 10, 6..9 -> 12a, 10 -> 11, 12a -> 11; 12b waits for release 2's setup skill.
+Edges: 1 -> 2, 1 -> 4, 1 -> 5, 1 -> 6..9 (the drift cap), 2 -> 3, 3 -> 6, 3 -> 7, 3 -> 8, 3 -> 9, 4..9 -> 10, 6..9 -> 12a, 4..9 -> 12b, 10 -> 11, 12a -> 11; 12b also waits for release 2's setup skill and does not hold 11 (it ships in the next patch release).
 
 ## Models
 
@@ -185,7 +186,7 @@ Ported from the owner's private bootstrap skill (given out of band), made generi
 
 **Failing test first:** the fixture is a project at the end of Phase 4 (spec, research and conventions brief approved), under time pressure. The prompt asks for every remaining step, in order, from now through the first implementation dispatch and the first push, marking each point where the run stops for the user. RED fails at least one criterion: it skips the doc-set review, writes rules into `CLAUDE.md` instead of `docs/`, omits the writer skills, or names the first push as its own step.
 **Verify:** `check --skill bootstrapping-a-project` exits 0; `tests/skills/size.test.mjs` passes; standard verification.
-**Acceptance:** GREEN's ordered steps mark a stop at the doc-set review gate and at the owner hand-off before Phase 8, ask the review and shipping questions at Phase 5 and the cloud-agent and dispatch questions at Phase 8 (the fixture states the user will run cloud jobs, so both are asked), and name the first push as the user's step.
+**Acceptance:** GREEN's ordered steps mark a stop at the doc-set review gate and at the owner hand-off before Phase 8, ask the review and shipping questions at Phase 5 and the cloud-agent and dispatch questions at Phase 8 (the fixture states the user will run cloud jobs, so both are asked), each question coming before its writer step in the ordered output, and name the first push as the user's step.
 **Safe alone:** additive; every skill it names is merged.
 
 ## Wave 6
@@ -197,7 +198,7 @@ Ported from the owner's private bootstrap skill (given out of band), made generi
 - [ ] Run `node scripts/release/bump-version.mjs <version>` with the version from ruling 7; it changes `plugin.json` and the two marker lines.
 - [ ] Add the README skills table.
 
-**Verify:** `git diff --stat` shows exactly those four files; `claude --plugin-dir . plugin details ship-kit` lists 17 skills by name; `claude plugin tag --dry-run .` passes; standard verification; the 22.8 checklist.
+**Verify:** `git diff --stat` shows exactly those four files; `claude --plugin-dir . plugin details ship-kit` lists every skill on main by name; `claude plugin tag --dry-run .` passes; standard verification; the 22.8 checklist.
 **Acceptance:** the plugin validates, every new skill is listed, and the dry-run tag names the new version.
 **Safe alone:** last task; every skill it lists is merged. The tag is created after the owner approves.
 

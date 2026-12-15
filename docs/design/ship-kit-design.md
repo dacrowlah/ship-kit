@@ -2808,7 +2808,7 @@ rc tag, so this release takes whichever patch is free (17.7 ruling 7).
 | 11 | README skills table; version bump with `scripts/release/bump-version.mjs` under the version rule above | last task; every skill it lists is merged; the tag is created after the owner approves | S | 6 |
 
 Order: 1 before 2, 4, 5 and 6 to 9 (the drift cap); 2 before 3; 3 before
-6 to 9; 4 to 9 before 10; 6 to 9 before 12; 10 and 12 before 11.
+6 to 9; 4 to 9 before 10; 6 to 9 before 12a; 4 to 9 and release 2's setup skill before 12b; 10 and 12a before 11. 12b does not hold 11: it ships in the next patch release after release 2's setup skill merges.
 
 ---
 
