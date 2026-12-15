@@ -1981,12 +1981,12 @@ Rulings on points the owner left open:
    real case gets one safe default, not a branch per case". For an
    author's own change, one simplification pass runs before round one and
    never after a fix round (`simplifying-a-change`).
-7. Version: Task 11 sets the next patch version above the highest final
-   `ship-kit--v*` tag on the remote (`git ls-remote --tags`), skipping any
-   patch that already has an rc tag (design 22.8 reserves 0.2.1 for a
-   post-release fix, so this track takes whichever patch is free). Task 1
-   records that rule in 22.10 rather than a fixed number. Task 12 is
-   additive: the new behaviour runs only on a yes to its setup question.
+7. Version: the release of this track takes the next patch version above
+   the highest final `ship-kit--v*` tag on the remote (`git ls-remote
+   --tags`), skipping any patch that already has an rc tag; a post-release
+   fix (22.8) takes the next free patch the same way. The setup option of
+   this track is additive: the new behaviour runs only on a yes to its
+   setup question.
 8. Generated process documents live at `docs/process/review.md`,
    `docs/process/shipping.md`, `docs/process/cloud-agents.md` and
    `docs/process/dispatching.md` in the target repository. Each writer
