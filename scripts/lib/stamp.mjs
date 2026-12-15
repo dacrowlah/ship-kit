@@ -1,7 +1,9 @@
 // Managed-file stamps and managed-block delimiters. A managed file carries
 // `ship-kit-managed: <stamp JSON>` as its first line (second after a
-// shebang), in the file's comment syntax; the stamp's `body` is the SHA-256
-// of the whole file (including the shebang, if any, and the stamp line's own
+// shebang, or after the opening `---` of a file that starts with YAML
+// frontmatter, such as a SKILL.md, where the hash syntax makes it a YAML
+// comment), in the file's comment syntax; the stamp's `body` is the SHA-256
+// of the whole file (including the head line, if any, and the stamp line's own
 // position), with the stamp line's `body` value itself swapped for a fixed
 // placeholder before hashing, so the stamp does not need to hash itself.
 // Hashing the whole file this way, rather than only "everything after the
@@ -120,7 +122,8 @@ export function parseStamp(json) {
  * @param {string} body the file content that follows the stamp line
  * @param {{template:string,version:string,sha:string}} meta
  * @param {"hash"|"slash"|"html"} syntax
- * @param {string} [shebang] a `#!` line to keep above the stamp
+ * @param {string} [shebang] a line to keep above the stamp: a `#!` line, or
+ *   the `---` that opens a file's frontmatter
  * @returns {string}
  */
 export function stampFile(body, meta, syntax, shebang) {
@@ -133,18 +136,27 @@ export function stampFile(body, meta, syntax, shebang) {
 }
 
 /**
+ * Where the stamp line starts: after a shebang or an opening `---` line, else
+ * at the top.
+ * @param {string} content
+ * @returns {number} the index, or -1 when the head line is the whole file
+ */
+function stampLineOffset(content) {
+  const firstNewline = content.indexOf("\n");
+  const first = stripCr(firstNewline === -1 ? content : content.slice(0, firstNewline));
+  if (!first.startsWith("#!") && first !== "---") return 0;
+  return firstNewline === -1 ? -1 : firstNewline + 1;
+}
+
+/**
  * @param {string} content
  * @returns {null | {stamp: object, body: string, bodyMatches: boolean}}
  *   null when the file carries no stamp line; throws when it carries a
  *   stamp line whose JSON is invalid.
  */
 export function readManagedFile(content) {
-  let offset = 0;
-  if (content.startsWith("#!")) {
-    const shebangNewline = content.indexOf("\n");
-    if (shebangNewline === -1) return null;
-    offset = shebangNewline + 1;
-  }
+  const offset = stampLineOffset(content);
+  if (offset === -1) return null;
   const newline = content.indexOf("\n", offset);
   const lineEnd = newline === -1 ? content.length : newline;
   const line = stripCr(content.slice(offset, lineEnd));

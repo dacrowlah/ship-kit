@@ -161,3 +161,28 @@ test("nested, unopened and unclosed blocks throw", () => {
   assert.throws(() => findManagedBlocks("# ship-kit-managed-end\n"), /without a begin/);
   assert.throws(() => findManagedBlocks(`${begin}\nx\n`), /has no end/);
 });
+
+test("a frontmatter file keeps its opening --- above a hash-syntax stamp on line 2 and round-trips as current", () => {
+  const body = "name: x\ndescription: Use when y\n---\n\n# X\n";
+  const file = stampFile(body, META, "hash", "---");
+  const lines = file.split("\n");
+  assert.equal(lines[0], "---");
+  assert.match(lines[1], /^# ship-kit-managed: \{/);
+  const read = readManagedFile(file);
+  assert.equal(read.body, body);
+  assert.equal(read.bodyMatches, true);
+  assert.equal(read.stamp.template, META.template);
+  assert.equal(readManagedFile(file.replace(/\n/g, "\r\n")).bodyMatches, true);
+});
+
+test("a body edit, a removed opening --- or a changed one reads a frontmatter file as modified", () => {
+  const file = stampFile("name: x\n---\n\n# X\n", META, "hash", "---");
+  assert.equal(readManagedFile(file.replace("# X", "# Y")).bodyMatches, false);
+  assert.equal(readManagedFile(file.replace("---\n", "----\n")), null);
+  assert.equal(readManagedFile(file.split("\n").slice(1).join("\n")).bodyMatches, false);
+});
+
+test("a frontmatter file with no stamp on line 2 is unmanaged", () => {
+  assert.equal(readManagedFile("---\nname: x\n---\n"), null);
+  assert.equal(readManagedFile("---"), null);
+});
