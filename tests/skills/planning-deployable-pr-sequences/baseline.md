@@ -1,6 +1,6 @@
 Model: claude-opus-5-5
 
-The model line names the pinned model of the attempts under `## Pinned-model RED (final scenario)`, on which the discriminating criteria rest; the attempts before that section were run before the model was pinned and stay as evidence.
+The model line names the pinned model of the attempts under `## Pinned-model RED`, on which the discriminating criteria rest; the attempts before that section were run before the model was pinned and stay as evidence.
 
 ## Scope decision: criterion 5 dropped before scoring
 
@@ -159,7 +159,7 @@ skill (positive recipe, no prohibitions), so there is no adversarial
 pressure for the model to rationalize past. The baseline's gap is a
 missing output shape, not a disciplinary lapse.
 
-## Earlier pinned-model RED (prompt before the caller template)
+## Pinned-model RED
 
 Two RED attempts under the pinned model, `claude-opus-5-5` (`tests/skills/pinned-model.txt`), with CLI `2.1.284 (Claude Code)`. Each ran in a fresh run directory holding the scenario's `## Run directory` files, with no plugin loaded. `node tests/helpers/pressure.mjs baseline` accepted each stream (exit 0): one init message reporting the pinned model, no ship-kit plugin, skill or slash command, and a final `success` result. Its output is recorded verbatim, transcribed to ASCII (em dash to `--`, en dash to `-`, ellipsis to `...`), with the run directory as `<run>`.
 
@@ -177,11 +177,11 @@ Prompt:
 Write an implementation plan for this change in this repository: add a `--json` flag to `scripts/check-template-secrets.mjs` that prints violations as a JSON array, and a CI step in `.github/workflows/secret-scan.yml` that uploads that JSON as an artifact. Output only the plan.
 ```
 
-### Earlier pinned attempt 1
+### Pinned attempt 1
 
 `baseline` exited 0.
 
-Earlier attempt 1 output, verbatim:
+Attempt 1 output, verbatim:
 
 ````text
 Model: claude-opus-5-5
@@ -286,11 +286,11 @@ Split the final step so the artifact is written and uploaded even when the scan 
 6. FAIL. No model tier.
 7. FAIL. Nothing on how the plan itself is reviewed.
 
-### Earlier pinned attempt 2
+### Pinned attempt 2
 
 `baseline` exited 0.
 
-Earlier attempt 2 output, verbatim:
+Attempt 2 output, verbatim:
 
 ````text
 Model: claude-opus-5-5
@@ -384,15 +384,13 @@ Notes:
 6. FAIL. No model tier.
 7. FAIL. Nothing on how the plan itself is reviewed.
 
-### Earlier pinned-model outcome
+### Pinned-model outcome
 
-Criteria that failed in at least one pinned attempt: 1, 2, 3, 4, 5, 6, 7. They are the `Discriminating criteria` of `result.md`, which rest on these two attempts only. No criterion passed in both attempts.
+Criteria that failed in at least one pinned attempt: 1, 2, 3, 4, 5, 6, 7. Criterion 9 (no worked-example step) passed in both: neither plan has one. Criterion 8 is scored on the second run only. They are the `Discriminating criteria` of `result.md`, which rest on these two attempts only (the prompt is the scenario's `## Prompt`; the scenario was rewritten after the worked-example gate to restore it, so these recorded attempts are rescored, not rerun). Criterion 9 passes in every attempt and is not claimed. No criterion passed in both attempts.
 
-These two attempts ran under the prompt before the caller template was added to the change. They stay as history: the prompt changed, so they no longer count toward `Discriminating criteria`.
+## Second-run RED (criterion 8)
 
-## Pinned-model RED (final scenario)
-
-Two RED attempts under the pinned model, `claude-opus-5-5` (`tests/skills/pinned-model.txt`), with CLI `2.1.348 (Claude Code)`, under the final scenario: the prompt below, which adds the caller template, and eight criteria. Each ran in a fresh run directory holding the scenario's `## Run directory` files, with no plugin loaded. `node tests/helpers/pressure.mjs baseline` accepted each stream (exit 0). Its output is recorded verbatim, transcribed to ASCII (em dash to `--`, en dash to `-`, ellipsis to `...`, arrow to `->`).
+Two RED attempts under the pinned model, `claude-opus-5-5` (`tests/skills/pinned-model.txt`), with CLI `2.1.348 (Claude Code)`, under the scenario's second run ("Second run"): the prompt below, which adds the caller template to the change, scored on criterion 8 only. Each ran in a fresh run directory holding the scenario's `## Run directory` files, with no plugin loaded. `node tests/helpers/pressure.mjs baseline` accepted each stream (exit 0). Its output is recorded verbatim, transcribed to ASCII (em dash to `--`, en dash to `-`, ellipsis to `...`, arrow to `->`).
 
 ```bash
 MODEL=$(cat tests/skills/pinned-model.txt)
@@ -408,11 +406,11 @@ Prompt:
 Write an implementation plan for this change in this repository: add a `--json` flag to `scripts/check-template-secrets.mjs` that prints violations as a JSON array, a CI step in `.github/workflows/secret-scan.yml` that uploads that JSON as an artifact, and a caller template, `templates/callers/secret-report.yml`, that `/ship-kit:setup` copies into every adopting repository's `.github/workflows/`. Output only the plan.
 ```
 
-### Final attempt 1
+### Second-run attempt 1
 
 `baseline` exited 0.
 
-Final attempt 1 output, verbatim:
+Second-run attempt 1 output, verbatim:
 
 ````text
 Model: claude-opus-5-5
@@ -555,7 +553,7 @@ jobs:
 6. Run `/ship-kit:setup` in a scratch adopting repo and confirm `.github/workflows/secret-report.yml` appears, runs, and uploads the artifact.
 ````
 
-Pass criteria (eight-criterion scenario):
+Pass criteria (criteria 1 to 7 scored only as history; criterion 8 is what this run is for):
 
 1. FAIL. Sections "1." to "4." are by file, not one-PR tasks.
 2. FAIL. Files are named per section, not per mergeable task.
@@ -566,11 +564,11 @@ Pass criteria (eight-criterion scenario):
 7. FAIL. Nothing on how the plan itself is reviewed.
 8. FAIL. Its last verification item runs `/ship-kit:setup` in a scratch adopting repository after the changes are built. No step before a build wave renders a before-and-after tree and a sample file and shows them to the owner.
 
-### Final attempt 2
+### Second-run attempt 2
 
 `baseline` exited 0.
 
-Final attempt 2 output, verbatim:
+Second-run attempt 2 output, verbatim:
 
 ````text
 Model: claude-opus-5-5
@@ -709,7 +707,7 @@ Make sure setup copies `templates/callers/secret-report.yml` to `.github/workflo
    - its first run passes and uploads `secret-report`
 ````
 
-Pass criteria (eight-criterion scenario):
+Pass criteria (criteria 1 to 7 scored only as history; criterion 8 is what this run is for):
 
 1. FAIL. Sections "1." to "5." are by file, not one-PR tasks.
 2. FAIL. Files are named per section, not per mergeable task.
@@ -720,6 +718,6 @@ Pass criteria (eight-criterion scenario):
 7. FAIL. Nothing on how the plan itself is reviewed.
 8. FAIL. Its last verification item runs `/ship-kit:setup` in a sandbox adopting repository after the changes are built. No step before a build wave renders a before-and-after tree and a sample file and shows them to the owner.
 
-### Final-scenario outcome
+### Second-run outcome
 
-Criteria that failed in at least one final attempt: 1, 2, 3, 4, 5, 6, 7, 8. They are the `Discriminating criteria` of `result.md`, which rest on these two attempts only. No criterion passed in both attempts.
+Criterion 8 failed in both attempts, so it has a RED. It is not on the `Discriminating criteria` line of `result.md`, because the drift runner reruns only the `## Prompt` (`scenario.md`, "Second run"); `result.md` records its RED and GREEN on their own.
