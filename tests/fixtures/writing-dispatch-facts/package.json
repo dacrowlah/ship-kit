@@ -1,0 +1,19 @@
+{
+  "name": "library-catalog",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "preflight": "npm run lint && npm test && npm run test:e2e",
+    "typecheck": "tsc --noEmit",
+    "bench": "node bench/run.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "eslint": "^9.17.0",
+    "typescript": "^5.7.0",
+    "vitest": "^2.1.0"
+  }
+}

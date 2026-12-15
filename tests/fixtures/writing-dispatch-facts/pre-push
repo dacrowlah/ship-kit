@@ -1,0 +1,10 @@
+#!/bin/sh
+# Refuses a push to main, then runs the preflight before every push.
+# Turned on by `git config core.hooksPath .githooks`.
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "pre-push: pushing to main is refused; open a pull request" >&2
+    exit 1
+  fi
+done
+npm run preflight

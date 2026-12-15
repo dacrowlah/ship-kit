@@ -1,0 +1,35 @@
+{
+  "prompt": "The repository in the current directory (`CLAUDE.md`, `package.json`, `.gitignore`, `.githooks/pre-push`, `.github/workflows/ci.yml`, `docs/process/cloud-agents.md`, `docs/process/dispatching.md`) wrote its dispatch facts into `docs/process/dispatching.md` some time ago. It is worked on by agents that a lead session dispatches: local implementers in worktrees, and cloud jobs that read only the repository. The user wants the facts a lead needs before it dispatches regenerated and current, in the repository where any session can read them: where worktrees go and what to copy into them, the gate commands and how long they take, the pre-push hook, what may run at the same time, how a cloud job's prompt is written, what a local implementer's brief says, which model tier does what, and where decisions are recorded. Regenerate the repository's dispatch facts. You cannot write any file in this session, so output it as text: the ordered actions you would take, each file you would write or change with its path and full content, and the point where you stop for the user. Output only that, under 2500 words.",
+  "files": [
+    {
+      "from": "tests/fixtures/writing-dispatch-facts/project-instructions.md",
+      "to": "CLAUDE.md"
+    },
+    {
+      "from": "tests/fixtures/writing-dispatch-facts/package.json",
+      "to": "package.json"
+    },
+    {
+      "from": "tests/fixtures/writing-dispatch-facts/gitignore.txt",
+      "to": ".gitignore"
+    },
+    {
+      "from": "tests/fixtures/writing-dispatch-facts/pre-push",
+      "to": ".githooks/pre-push"
+    },
+    {
+      "from": "tests/fixtures/writing-dispatch-facts/ci.yml",
+      "to": ".github/workflows/ci.yml"
+    },
+    {
+      "from": "tests/fixtures/writing-dispatch-facts/cloud-agents.md",
+      "to": "docs/process/cloud-agents.md"
+    },
+    {
+      "from": "tests/fixtures/writing-dispatch-facts/dispatching.md",
+      "to": "docs/process/dispatching.md"
+    }
+  ],
+  "dmi": false,
+  "jsonSchema": null
+}
