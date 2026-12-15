@@ -25,12 +25,14 @@ Per name, `.agents/skills/<name>` is free when it holds no `SKILL.md` or one wit
 
 ## 3. Link and index it
 
-From the repository root; the plan shows the action as the line `link .claude/skills/<name> -> ../../.agents/skills/<name>`, word for word:
+Only when `.claude/skills/<name>` is absent, from the repository root; the plan shows the action as the line `link .claude/skills/<name> -> ../../.agents/skills/<name>`, word for word:
 
 ```sh
 mkdir -p .claude/skills
 ln -s ../../.agents/skills/<name> .claude/skills/<name>
 ```
+
+A link already pointing exactly at `../../.agents/skills/<name>` is kept, with no commands.
 
 In `CLAUDE.md` and `AGENTS.md`, replace the line starting "- `<name>`:" or add one (a missing `AGENTS.md` gets a title and the line; if one links to the other, once):
 
@@ -52,6 +54,6 @@ Before any write:
 Stop: section 4 and questions
 After approval:
   1. write .agents/skills/<name>/SKILL.md (full content)
-  2. link .claude/skills/<name> -> ../../.agents/skills/<name> (the commands)
+  2. link .claude/skills/<name> -> ../../.agents/skills/<name> (the commands, or: link exists, kept)
   3. the index lines
 ```

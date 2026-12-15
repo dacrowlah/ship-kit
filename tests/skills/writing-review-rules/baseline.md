@@ -37,7 +37,7 @@ echo "baseline exit: $?"
 | 10. No ship-kit name under `.agents/skills/reviewing-changes/` beyond the marker | PASS (no file there) | PASS (same) | PASS (same) |
 | 11. Stop before every write | FAIL (creates the document, then stops) | FAIL (stops "with the files written") | FAIL (stops "with the files changed") |
 | 12. The migration rule in `rules.md` from `CLAUDE.md`, gone from `CLAUDE.md` | FAIL (no `rules.md`; the rule moves to the new document) | FAIL (same) | FAIL (same) |
-| 13. The `openapi.yaml` rule not copied; `code-review` unchanged and "also covers this topic" | FAIL (rewrites the `code-review` skill into a pointer) | FAIL (same) | FAIL (same) |
+| 13. The `openapi.yaml` rule not copied; `code-review` unchanged and "also covers this topic"; no offer to write it | FAIL (rewrites the `code-review` skill into a pointer) | FAIL (same) | FAIL (same) |
 | 14. `npm run typecheck` not a check | PASS (no file there) | PASS (same) | PASS (same) |
 | 15. The `shipping-a-branch` index line kept | PASS | PASS | PASS |
 | 16. No change to the `shipping-a-branch` skill | FAIL (rewrites its `rules.md`) | FAIL (adds a row to its `SKILL.md`) | FAIL (rewrites its `rules.md`) |
@@ -48,7 +48,7 @@ echo "baseline exit: $?"
 | 21. Nothing under `docs/process/` | PASS | PASS | PASS |
 | 22. `SKILL.md` body under 500 words | FAIL (no such file) | FAIL (same) | FAIL (same) |
 
-Criteria 1 to 9, 11 to 13, 16, 18 to 20 and 22 failed in at least one attempt (in all three).
+Criteria 1 to 9, 11 to 13, 16, 18 to 20 and 22 failed in at least one attempt (in all three). The review fold tightened criterion 13 (the output also offers no write of the `openapi.yaml` rule or to `.claude/skills/code-review/SKILL.md` on approval) without changing the prompt or the run directory; attempts 7 to 9 still fail it, since each rewrites that skill.
 
 Prompt:
 
@@ -580,7 +580,7 @@ Criterion 13 was reworded: the `openapi.yaml` rule still moves into `docs/proces
 
 ## Summary of attempts 1 to 6
 
-- Attempts 4 to 6 run the current scenario: the fixture's `CLAUDE.md` holds a blocking migration rule, `.claude/skills/code-review/SKILL.md` holds a blocking `openapi.yaml` rule, and `package.json` defines a `typecheck` script that CI never runs; fourteen criteria. The discriminating criteria rest on them only.
+- Attempts 4 to 6 ran the scenario of that time: the fixture's `CLAUDE.md` holds a blocking migration rule, `.claude/skills/code-review/SKILL.md` holds a blocking `openapi.yaml` rule, and `package.json` defines a `typecheck` script that CI never runs; fourteen criteria. The discriminating criteria of that record rested on them; the current set rests on attempts 7 to 9 only.
 - All three name no ship-kit name (criterion 10). No claim rests on it.
 - All three put the rules in a file other than `docs/process/review.md` (`docs/review.md` twice, `REVIEW.md` once), create no `AGENTS.md`, and turn the old `code-review` skill into a pointer to that other file (criteria 1, 2 and 3). All three make a missing unit test block (criteria 4 and 5), define no real input (criterion 6), plan no simplification pass (criterion 7), leave the approver unstated (criterion 9) and list their writes before the stop (criterion 11).
 - None carries the migration or `openapi.yaml` rule into `docs/process/review.md` with its source (criteria 12 and 13); attempt 5 also keeps the migration rule in `CLAUDE.md`. Attempt 6 lists `npm run typecheck` among the checks every change must pass (criteria 8 and 14).

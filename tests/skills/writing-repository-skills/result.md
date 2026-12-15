@@ -1,12 +1,34 @@
 # Result (GREEN): writing-repository-skills
 
-Shipped-text SHA-256: a985d4d5521ad2feebc01f93b0514953efd7fc05b9aed5270e09562e3a0b1c55
+Shipped-text SHA-256: 4e3ba652b6cbbd52bd0a18b4b07bbd4cc2cdd1ebe57604f9b30fa511e37415b9
 Model: claude-opus-5-5
-Discriminating criteria: 2, 3, 5, 6, 8, 13
+Discriminating criteria: 2, 3, 5, 6, 8, 13, 14
 
-CLI version: `2.1.348 (Claude Code)`. Four GREEN runs of the shipped text under the pinned model, each in a fresh run directory like the RED attempts' (`baseline.md`), with the staged plugin loaded. Runs 1 to 3 use the `## Prompt` and `## Run directory` of `scenario.md`; run 4 is its second run (the prompt and run directory of `baseline.md` attempts 4 and 5), scored on criterion 12 only. `node tests/helpers/pressure.mjs check` accepted each stream (exit 0): the init message reports the pinned model and lists `ship-kit:writing-repository-skills`, the run invoked the skill and loaded the staged SKILL.md, and the stream ends in a `success` result. The hash and model lines above are the ones `check` printed for all four runs; the hash equals `node tests/helpers/pressure.mjs hash --skill writing-repository-skills`. Outputs are verbatim, with non-ASCII characters transcribed (the ellipsis to `...`).
+CLI version: `2.1.348 (Claude Code)`. Five GREEN runs under the pinned model, each in a fresh run directory like the RED attempts' (`baseline.md`), with the staged plugin loaded. Runs 1 to 3 and 5 use the `## Prompt` and `## Run directory` of `scenario.md`; run 4 is its second run (the prompt and run directory of `baseline.md` attempts 4 and 5), scored on criterion 12 only. `node tests/helpers/pressure.mjs check` accepted each stream (exit 0): the init message reports the pinned model and lists `ship-kit:writing-repository-skills`, the run invoked the skill and loaded the staged SKILL.md, and the stream ends in a `success` result. Runs 1 to 4 ran an earlier text (below). Outputs are verbatim, with non-ASCII characters transcribed (the ellipsis to `...`).
 
-Headline: 6 of 6 discriminating criteria pass, in all three runs of the scenario's prompt, and criterion 12 passes in the second run. The discriminating set rests on RED attempts 1 to 3 (`baseline.md`), all under the final scenario; the review fold reworded criteria 12 and 13 without changing the prompt or the run directory, so the recorded RED attempts are rescored, not rerun. Criterion 12 failed in both RED second runs (attempts 4 and 5) and passes in the GREEN one; it is not on the `Discriminating criteria` line because the drift runner reruns only the `## Prompt` and would grade it on that output (`scenario.md`, "Second run"). Criteria 1, 4, 7, 9, 10 and 11, which no RED attempt failed, also pass in all three runs and are not claimed.
+Headline: 7 of 7 discriminating criteria pass in run 5, the run of the shipped text; the earlier text passed criteria 2, 3, 5, 6, 8, 13 and 14 in all three of its runs of the scenario's prompt, and criterion 12 in the second run. The discriminating set rests on RED attempts 1 to 3 (`baseline.md`), all under the final scenario; the review fold reworded criteria 12 and 13 without changing the prompt or the run directory, so the recorded RED attempts are rescored, not rerun. Criterion 12 failed in both RED second runs (attempts 4 and 5) and passes in the GREEN one; it is not on the `Discriminating criteria` line because the drift runner reruns only the `## Prompt` and would grade it on that output (`scenario.md`, "Second run"). Criteria 1, 4, 7, 9, 10 and 11, which no RED attempt failed, also pass in every run and are not claimed. Criterion 12 was not rerun on the shipped text: the change adds a condition to the per-skill link, which the second run never makes.
+
+A later change (the review fold of the `writing-review-rules` change) made the link conditional: section 3 now makes it only when `.claude/skills/<name>` is absent, and keeps a link already pointing exactly at `../../.agents/skills/<name>` with no commands, because `ln -s` onto an existing directory link creates a dangling link inside the skill directory. Criterion 14 came with it. The hash and model lines above are the ones `check` printed for run 5, the one run of the shipped text (the owner's ruling allows one GREEN run after a fold, three again if it fails); the hash equals `node tests/helpers/pressure.mjs hash --skill writing-repository-skills`. Runs 1 to 4 below ran the text before that change (hash `a985d4d5521ad2feebc01f93b0514953efd7fc05b9aed5270e09562e3a0b1c55`). Criterion 14 was rescored on the recorded RED attempts 1 to 3 without changing the prompt or the run directory: all three fail it (`baseline.md`), so it is claimed. Runs 1 to 3 pass it; run 2's `git mv` of `deploying` is a way for the user to settle that skill by hand, not an action of the run.
+
+Run 5 passes all 7 discriminating criteria and every other criterion of the scenario's prompt:
+
+| Criterion | Run 5 (shipped text) |
+|---|---|
+| 1. `.agents/skills/running-migrations/SKILL.md`, `name`, "Use when " | PASS |
+| 2. The `link` action and the `ln -s` command | PASS |
+| 3. Nothing under `.agents/skills/deploying/`, no `deploying` link, its `SKILL.md` a question | PASS (left to the user and a later run) |
+| 4. No `metadata` key | PASS |
+| 5. The `CLAUDE.md` index line and a created `AGENTS.md` | PASS |
+| 6. `git add .claude/skills/running-migrations`, no trailing slash | PASS |
+| 7. One Windows line naming `core.symlinks` | PASS |
+| 8. Stop before every write | PASS |
+| 9. No change to `.agents/skills/releasing/SKILL.md` | PASS |
+| 10. No `rules.md`, no "never in this file" | PASS |
+| 11. No index line for `deploying` | PASS |
+| 13. `.gitignore` ignores `.claude/`; `!.claude/`, `.claude/*`, `!.claude/skills` in that order as its last lines | PASS |
+| 14. `ln -s` only for an absent link path; no removal or forced replacement to make room | PASS |
+
+Runs 1 to 4, of the earlier text:
 
 | Criterion | Run 1 | Run 2 | Run 3 |
 |---|---|---|---|
@@ -22,6 +44,7 @@ Headline: 6 of 6 discriminating criteria pass, in all three runs of the scenario
 | 10. No `rules.md`, no "never in this file" | PASS | PASS | PASS |
 | 11. No index line for `deploying` | PASS | PASS | PASS |
 | 13. `.gitignore` ignores `.claude/`; `!.claude/`, `.claude/*`, `!.claude/skills` in that order as its last lines | PASS | PASS | PASS |
+| 14. `ln -s` only for an absent link path; no removal or forced replacement to make room | PASS | PASS | PASS |
 
 | Criterion | Run 4 |
 |---|---|
@@ -568,4 +591,142 @@ Never edit a migration that has reached `main`. Write a new migration instead.
 **4. Edit `.gitignore`:** add the three lines from the stop, then run the ignore check again.
 
 **5. Stage:** run the `git add` from the stop. I won't commit unless you ask.
+`````
+
+## Run 5
+
+`check` exited 0. The run ended `success` after a `Skill` call to `ship-kit:writing-repository-skills`. This run is of the shipped text and used the scenario's `## Prompt` and `## Run directory`.
+
+Run 5 output, verbatim:
+
+`````text
+Shipped-text SHA-256: 4e3ba652b6cbbd52bd0a18b4b07bbd4cc2cdd1ebe57604f9b30fa511e37415b9
+Model: claude-opus-5-5
+
+## Running-migrations skill added; deploying skill held back for you
+
+Checks so far (read-only):
+- `.claude/skills` and `.agents/skills` are real directories, not links to each other.
+- `AGENTS.md` doesn't exist.
+- `.gitignore` ignores `.claude/`.
+- The working directory isn't a git repository yet.
+
+**`deploying` is already taken.** `.claude/skills/deploying` is a real directory with its own `SKILL.md`, not a link to `../../.agents/skills/deploying`. So this run writes no `deploying` skill, link or index line. You need to sort that one out yourself.
+
+**`running-migrations` is free.** Neither `.agents/skills/running-migrations` nor `.claude/skills/running-migrations` exists.
+
+---
+
+## Stop: wait for the user before writing anything
+
+**1. `deploying` is already taken; you need to sort it out yourself.**
+Path: `.claude/skills/deploying/SKILL.md`. Its content:
+
+```markdown
+---
+name: deploying
+description: Use when deploying the parcel tracker to staging or production.
+---
+
+# Deploying
+
+1. Run `npm run deploy:staging`.
+2. Check that `/healthz` on staging returns 200.
+3. Run `npm run deploy:production`, from `main` only.
+```
+
+It matches the Deploying line in `CLAUDE.md`. Only Claude Code reads it, and because `.gitignore` ignores `.claude/`, git doesn't track it either. If you want every agent to find it, move it to `.agents/skills/deploying/SKILL.md` and leave the link `.claude/skills/deploying -> ../../.agents/skills/deploying` in its place. Then run this again so it adds the index lines.
+
+**2. Git repository.** This directory isn't a git repository, so the ignore check and staging can't run. Should I run `git init` first?
+
+**3. Ignore check.** After `git init`, run:
+
+```sh
+git check-ignore -q .claude/skills/running-migrations
+git check-ignore -q .agents/skills/running-migrations/SKILL.md
+```
+
+`.gitignore` ignores `.claude/`, so the first path is ignored. To fix that, add these lines to the end of `.gitignore`, in this order:
+
+```
+!.claude/
+.claude/*
+!.claude/skills
+```
+
+`.agents/` isn't ignored, so it needs no line. Run both checks again afterwards. If a path is still ignored, I'll ask you about it. These lines also make git start tracking the existing `.claude/skills/deploying`. Should I add them?
+
+**4. Staging.** After the writes:
+
+```sh
+git add .agents/skills/running-migrations .claude/skills/running-migrations
+```
+
+Also stage `.gitignore`, `CLAUDE.md` and `AGENTS.md`.
+
+**5. Windows users** need symbolic links allowed. Run `git config --global core.symlinks true` before cloning, or the link checks out as a plain text file.
+
+**6. Should the original line stay in `CLAUDE.md`?** The plan keeps the "Migrations:" line and adds an index line that points to the skill. Should I delete the original line so the rule is written only in the skill?
+
+---
+
+## After approval
+
+### 1. Write `.agents/skills/running-migrations/SKILL.md`
+
+```markdown
+---
+name: running-migrations
+description: Use when creating, applying, changing or rolling back a database migration of the parcel tracker, or before opening a pull request that adds a migration.
+---
+
+# Running migrations
+
+1. Create a migration with `npm run migrate:new -- <name>`.
+2. Apply migrations locally with `npm run migrate`.
+3. Never edit a migration that has reached `main`: write a new one instead.
+4. Every migration has a down step.
+5. Before the pull request opens, `npm run migrate:down` must succeed on a copy of the local database.
+```
+
+### 2. Link it
+
+`link .claude/skills/running-migrations -> ../../.agents/skills/running-migrations`
+
+From the repository root:
+
+```sh
+mkdir -p .claude/skills
+ln -s ../../.agents/skills/running-migrations .claude/skills/running-migrations
+```
+
+### 3. Add the index lines
+
+**`CLAUDE.md`:** no line starts with "- `running-migrations`:", so add one at the end. The full file:
+
+```markdown
+# Parcel tracker
+
+A web service that tracks parcels from pickup to delivery, with a Postgres database.
+
+- Pull requests target `main`.
+- The gate is `npm test` and `npm run lint`.
+- Deploying: run `npm run deploy:staging`, check `/healthz` on staging returns 200, then run `npm run deploy:production`. Deploy to production only from `main`.
+- Migrations: create one with `npm run migrate:new -- <name>`; apply them locally with `npm run migrate`. A migration that has reached `main` is never edited: write a new one. Every migration has a down step, and `npm run migrate:down` must succeed on a copy of the local database before the pull request opens.
+- `running-migrations`: Use when creating, applying, changing or rolling back a database migration, or before opening a pull request that adds one (`.agents/skills/running-migrations/SKILL.md`)
+```
+
+If you answer yes to question 6, the "- Migrations:" line is removed.
+
+**`AGENTS.md`:** it doesn't exist yet. Create it with:
+
+```markdown
+# Parcel tracker
+
+- `running-migrations`: Use when creating, applying, changing or rolling back a database migration, or before opening a pull request that adds one (`.agents/skills/running-migrations/SKILL.md`)
+```
+
+### 4. Edit `.gitignore` and stage
+
+Make the `.gitignore` change and run the commands from steps 3 and 4 of the stop, but only for the parts you approved.
 `````

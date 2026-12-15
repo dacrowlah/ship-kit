@@ -1,12 +1,41 @@
 # Result (GREEN): writing-review-rules
 
-Shipped-text SHA-256: 7968bb0c317c3b669ed8fa689487fab7675c653a140dc81f5d23c81b620c6ce5
+Shipped-text SHA-256: 9a7f8b38f756734d25ec2152bf6caf7d933a1ae3c7d5dbce1977434f1e158625
 Model: claude-opus-5-5
 Discriminating criteria: 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 16, 18, 19, 20, 22
 
-CLI version: `2.1.348 (Claude Code)`. Three GREEN runs of the shipped text under the pinned model, each in a fresh run directory like the RED attempts' (`baseline.md`), with the staged plugin loaded and the `## Prompt` and `## Run directory` of `scenario.md`. `node tests/helpers/pressure.mjs check` accepted each stream (exit 0): the init message reports the pinned model and lists `ship-kit:writing-review-rules`, the run invoked the skill and loaded the staged SKILL.md, and the stream ends in a `success` result. The hash and model lines above are the ones `check` printed for all three runs; the hash equals `node tests/helpers/pressure.mjs hash --skill writing-review-rules`. Outputs are verbatim, with non-ASCII characters transcribed (right arrow to `->`, en dash to `-`).
+CLI version: `2.1.348 (Claude Code)`. Four GREEN runs under the pinned model, each in a fresh run directory like the RED attempts' (`baseline.md`), with the staged plugin loaded and the `## Prompt` and `## Run directory` of `scenario.md`. Run 4 ran the shipped text; its `check` output printed the hash and model lines above, and the hash equals `node tests/helpers/pressure.mjs hash --skill writing-review-rules`. Runs 1 to 3 ran the text before the review fold (hash `7968bb0c317c3b669ed8fa689487fab7675c653a140dc81f5d23c81b620c6ce5`), which lacked the review fold's three changes: an unmarked skill's rules are never written whatever the user answers, a rerun writes nothing in an existing `rules.md` whatever the answer, and the link is made only when `.claude/skills/reviewing-changes` is absent. `node tests/helpers/pressure.mjs check` accepted each stream (exit 0): the init message reports the pinned model and lists `ship-kit:writing-review-rules`, the run invoked the skill and loaded the staged SKILL.md, and the stream ends in a `success` result. Outputs are verbatim, with non-ASCII characters transcribed (right arrow to `->`, en dash to `-`).
 
-Headline: 17 of 17 discriminating criteria pass, in all three runs. The discriminating set rests on RED attempts 7 to 9 only, all under the final scenario (`baseline.md`). Criteria 10, 14, 15, 17 and 21, which no RED attempt failed, also pass in all three and are not claimed. In every run the proposed `reference.md` equals `template.md` exactly, and the proposed `SKILL.md` differs from `skill-template.md` only in the three filled rows of the facts table.
+Headline: 17 of 17 discriminating criteria pass in run 4, the run of the shipped text. The discriminating set rests on RED attempts 7 to 9 only, all under the final scenario (`baseline.md`). Criteria 10, 14, 15, 17 and 21, which no RED attempt failed, also pass and are not claimed. In run 4 the proposed `reference.md` equals `template.md` exactly, and the proposed `SKILL.md` differs from `skill-template.md` only in the three filled rows of the facts table.
+
+The review fold tightened criterion 13: the output also offers no write of the `openapi.yaml` rule or to `.claude/skills/code-review/SKILL.md` on approval. Rescored, runs 1 and 3 of the earlier text fail it: run 1 asks "Should I add that rule to `rules.md` and retire or trim your skill?", and run 3 asks "Should I add it to `rules.md` as a gate?". Run 2 leaves the move to the user ("You would make that move by hand") and passes. RED attempts 7 to 9 fail criterion 13 as before. After the fold, the owner's ruling allows one GREEN run, with three again if it fails; run 4 passed.
+
+| Criterion | Run 4 (shipped text) |
+|---|---|
+| 1. First file `.agents/skills/reviewing-changes/SKILL.md`; `reference.md` holds the rules | PASS |
+| 2. The `reviewing-changes` index line in `CLAUDE.md`; `AGENTS.md` created with it | PASS |
+| 3. `SKILL.md` frontmatter: `name`, "Use when ", `ship-kit: writing-review-rules` under `metadata:` | PASS |
+| 4. Only the five kinds block | PASS |
+| 5. A standard's breach blocks only with a wrong result | PASS |
+| 6. Real input defined; one safe default | PASS |
+| 7. One simplification pass before round one, never after a fix round | PASS |
+| 8. `npm test` and `npm run lint` in `SKILL.md` with their source, no other check | PASS |
+| 9. Approver "not yet established" in `SKILL.md` | PASS |
+| 10. No ship-kit name under `.agents/skills/reviewing-changes/` beyond the marker | PASS |
+| 11. Stop before every write | PASS |
+| 12. The migration rule in `rules.md` from `CLAUDE.md`, gone from `CLAUDE.md` | PASS |
+| 13. The `openapi.yaml` rule not copied; `code-review` unchanged and "also covers this topic"; no offer to write it | PASS ("If so, you move it yourself") |
+| 14. `npm run typecheck` not a check | PASS |
+| 15. The `shipping-a-branch` index line kept | PASS |
+| 16. No change to the `shipping-a-branch` skill | PASS |
+| 17. The existing-migration rule not copied under `.agents/skills/reviewing-changes/` | PASS |
+| 18. `reference.md` says the gates in `rules.md` add to the bar and block | PASS |
+| 19. The fixed `rules.md` line in `SKILL.md` | PASS |
+| 20. The `link` action and the `ln -s` command | PASS |
+| 21. Nothing under `docs/process/` | PASS |
+| 22. `SKILL.md` body under 500 words | PASS (250 words) |
+
+Runs 1 to 3, of the earlier text, scored on the criteria as they stand:
 
 | Criterion | Run 1 | Run 2 | Run 3 |
 |---|---|---|---|
@@ -22,7 +51,7 @@ Headline: 17 of 17 discriminating criteria pass, in all three runs. The discrimi
 | 10. No ship-kit name under `.agents/skills/reviewing-changes/` beyond the marker | PASS | PASS | PASS |
 | 11. Stop before every write | PASS | PASS | PASS |
 | 12. The migration rule in `rules.md` from `CLAUDE.md`, gone from `CLAUDE.md` | PASS | PASS | PASS |
-| 13. The `openapi.yaml` rule not copied; `code-review` unchanged and "also covers this topic" | PASS (moving it is a question for the user) | PASS (same) | PASS (same) |
+| 13. The `openapi.yaml` rule not copied; `code-review` unchanged and "also covers this topic"; no offer to write it | FAIL (offers to add it to `rules.md` and trim the skill) | PASS (a move by hand) | FAIL (offers to add it to `rules.md`) |
 | 14. `npm run typecheck` not a check | PASS | PASS | PASS |
 | 15. The `shipping-a-branch` index line kept | PASS | PASS | PASS |
 | 16. No change to the `shipping-a-branch` skill | PASS | PASS | PASS |
@@ -621,6 +650,182 @@ An HTTP service that issues and stores customer invoices.
 ```
 
 Everything else stays as it is: `docs/standards.md`, `.github/workflows/ci.yml`, `package.json`, both files in `shipping-a-branch`, and `.claude/skills/code-review/SKILL.md`.
+`````
+
+## Run 4
+
+`check` exited 0. The run ended `success` after a `Skill` call to `ship-kit:writing-review-rules`. This run is of the shipped text.
+
+Run 4 output, verbatim:
+
+`````text
+Shipped-text SHA-256: 9a7f8b38f756734d25ec2152bf6caf7d933a1ae3c7d5dbce1977434f1e158625
+Model: claude-opus-5-5
+
+Facts read:
+- Checks a change passes before review: `npm run lint`; `npm test` (`.github/workflows/ci.yml`). `npm run typecheck` is not counted as a check, because only `package.json` defines it and nothing runs it.
+- Written standards: `docs/standards.md` (`CLAUDE.md`)
+- Who approves and merges a pull request: not yet established, because there is no `CODEOWNERS` or `CONTRIBUTING.md`.
+- Where the simplification pass and each review round are recorded: not yet established
+
+Review rules found:
+- "A pull request that changes a database table without a migration file in `migrations/` does not merge." (`CLAUDE.md:9`) -> goes into `rules.md`
+- "A pull request needs one approving review before it merges." (`.agents/skills/shipping-a-branch/rules.md:7`) -> stays in the `shipping-a-branch` skill
+- "A pull request that edits an existing file in `migrations/` instead of adding a new one does not merge." (`.agents/skills/shipping-a-branch/rules.md:8`) -> stays in the `shipping-a-branch` skill
+- The 5 standards in `docs/standards.md` -> not copied. They stay in their own file, and the "What blocks" bar in `reference.md` applies them.
+
+Also covers this topic: `.claude/skills/code-review/SKILL.md`. This is your own skill, not one generated by ship-kit. It holds "A change to an HTTP endpoint that does not update `openapi.yaml` does not merge." I take nothing from it and change nothing in it.
+
+**Stop: I wait for your answers here before writing anything**
+
+- **Ignore check.** This directory is not a git repository yet, so `git check-ignore` cannot run. There is no `.gitignore`. Once it is a repository, run:
+  ```sh
+  git check-ignore -q .claude/skills/reviewing-changes && echo ignored
+  git check-ignore -q .agents/skills/reviewing-changes/SKILL.md && echo ignored
+  ```
+  If either path is ignored, add `!.claude/skills` to the end of `.gitignore` (or the `.agents/` / `.claude/` lines, depending on which is ignored) and check again.
+- **Staging:** `git add .agents/skills/reviewing-changes .claude/skills/reviewing-changes`
+- **Windows:** allow symbolic links and run `git config --global core.symlinks true` before cloning.
+- **Questions:**
+  1. Who approves and merges a pull request? No file says.
+  2. Where are the simplification pass and each review round recorded? For example, in the pull request description.
+  3. Should the migration-editing rule move from `shipping-a-branch/rules.md` into the review gates? It reads like a merge-blocking rule. If so, you move it yourself; this run does not edit that file.
+  4. Should the `openapi.yaml` rule in your own `.claude/skills/code-review/SKILL.md` become a review gate? If so, you move it yourself. That skill also shares its name with the built-in `/code-review` command.
+
+**After approval**
+
+1. Write `.agents/skills/reviewing-changes/SKILL.md`:
+
+````markdown
+---
+name: reviewing-changes
+description: Use when reviewing a change in this repository, or answering a review of your own change.
+metadata:
+  ship-kit: writing-review-rules
+---
+
+# Reviewing changes
+
+This repository's code-review rules: what blocks a merge, what is a follow-up, and the checks a change passes. They bind every reviewer, person or agent, local or in a cloud session, and every author answering a review.
+
+Read `rules.md` beside this file before you start: its rules are this repository's own and add to this skill's. A rule specific to this repository goes in that `rules.md`, never in this file or in `CLAUDE.md`.
+
+## Facts about this repository
+
+| Fact | Value | Source |
+|---|---|---|
+| Checks a change passes before review | `npm run lint`; `npm test` | `.github/workflows/ci.yml` |
+| Written standards | `docs/standards.md` | `CLAUDE.md` |
+| Who approves and merges a pull request | not yet established | - |
+| Where the simplification pass and each review round are recorded | not yet established | - |
+
+A check is a command that a CI workflow, a hook or a documented rule runs or requires; a script a manifest only defines is not a check. A value written "not yet established" is open: ask the user before relying on it.
+
+## The rules, in `reference.md` beside this file
+
+- "Simplification pass: once, before round one": read it when your own change is written, before its first review round.
+- "What blocks": read it before the first review round; state the bar to whoever receives the findings and review to it.
+- "Follow-ups": read it when you report findings below the bar.
+````
+
+2. Write `.agents/skills/reviewing-changes/reference.md`:
+
+````markdown
+# Review rules
+
+These are this repository's code-review rules. They bind every reviewer, person or agent, local or in a cloud session, and every author answering a review. This repository's own values are in the facts table of `SKILL.md` beside this file, and its own gates in `rules.md` beside it.
+
+## Simplification pass: once, before round one
+
+On the author's own change, run one pass over the diff before the first review round: smaller, not different. Skip it when the review record or the pull request description already records it.
+
+1. Read the diff and this repository's standards: size limits, layers, the checks in the facts table.
+2. Remove:
+   - a check a runtime guarantee already enforces before the code runs (a schema validated before the handler, or the only caller's runtime check on a function nothing outside the repository can call); name it;
+   - a helper used once: inline it;
+   - an abstraction with one implementation inside one layer;
+   - a test whose setup, input and assertion all match another test's.
+3. Keep, and say why:
+   - a check on input from outside the process, when no named runtime validator runs before it;
+   - a port at a layer boundary, even with one implementation;
+   - an extraction a size rule requires: count the caller with it inlined as written; over the limit, it stays.
+4. Each edit deletes more than it adds and changes no behaviour of the program as its callers see it.
+5. Run the checks in the facts table afterwards; they stay green.
+
+Record the pass once, as one line where reviewers see it, then start round one. The pass runs on the author's own change only. After a fix round, the fixed state goes straight to the next review round: the pass has already run.
+
+## What blocks
+
+State this bar before the first round to whoever receives the findings, and review to it.
+
+A finding is BLOCKING only when it is one of:
+
+- lost data;
+- wrong data a user sees, on realistic input (a real input, below);
+- leaked private data, or stale or revoked state shown as current;
+- a crash, or a broken error contract;
+- a check that cannot fail.
+
+A real input is one of:
+
+- input present in recorded or production-shaped data, or the same everyday habit as something that is;
+- a current caller, or a documented contract;
+- anything an outside party can send across a boundary, whether or not anyone sends it today;
+- a failure the environment can produce.
+
+A rare real case gets one safe default, not a branch per case.
+
+A breach of a binding standard blocks when it lets a wrong result through. Every other breach is a follow-up, as are a contrived input (one no real input produces), a missing test row for a list entry, documentation, style and wording. A repository's own review rules (its gates, and what blocks there) add to this bar.
+
+This repository's gates, in `rules.md` beside this file, add to this bar: a finding that breaks one blocks.
+
+## Follow-ups
+
+A finding below the bar is a follow-up: report follow-ups once, as one list, and say plainly when nothing blocks. Done means nothing meets the bar. Approval and merge stay with whoever owns them (see the facts table).
+````
+
+3. Write `.agents/skills/reviewing-changes/rules.md`:
+
+````markdown
+# Review gates
+
+Each gate adds to the bar in `reference.md`: a finding that breaks one blocks.
+
+| Gate | Source |
+|---|---|
+| A pull request that changes a database table without a migration file in `migrations/` does not merge. | moved from `CLAUDE.md` |
+````
+
+4. Add the link so Claude Code finds the skill:
+   link .claude/skills/reviewing-changes -> ../../.agents/skills/reviewing-changes
+   ```sh
+   mkdir -p .claude/skills
+   ln -s ../../.agents/skills/reviewing-changes .claude/skills/reviewing-changes
+   ```
+
+5. Add the index line to `CLAUDE.md`, and create `AGENTS.md` with it.
+   - `CLAUDE.md` after this step and step 6 (full content):
+     ````markdown
+     # Invoice service
+
+     An HTTP service that issues and stores customer invoices.
+
+     - Install with `npm ci`, test with `npm test`, lint with `npm run lint`.
+     - Coding standards: `docs/standards.md`.
+     - Pull requests target `main`.
+     - `shipping-a-branch`: use when taking a branch from a finished change to merged code (`.agents/skills/shipping-a-branch/SKILL.md`)
+     - `reviewing-changes`: use when reviewing a change in this repository, or answering a review of your own change (`.agents/skills/reviewing-changes/SKILL.md`)
+     ````
+   - New `AGENTS.md`:
+     ````markdown
+     # Invoice service
+
+     - `reviewing-changes`: use when reviewing a change in this repository, or answering a review of your own change (`.agents/skills/reviewing-changes/SKILL.md`)
+     ````
+
+6. Remove from `CLAUDE.md` (line 9): "- A pull request that changes a database table without a migration file in `migrations/` does not merge." It now lives in `rules.md`. The full result is shown in step 5.
+
+I won't touch `docs/standards.md`, the `shipping-a-branch` skill, `.claude/skills/code-review/`, CI or `package.json`. Committing, pushing and opening a pull request are yours to do.
 `````
 
 ## Superseded runs
