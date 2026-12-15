@@ -2,11 +2,11 @@
 
 Shipped-text SHA-256: a90e58f9521d38673045acd630f334f5448a8618c806d91e7144b25104e4991c
 Model: claude-opus-5-5
-Discriminating criteria: 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 14, 15
+Discriminating criteria: 1, 2, 3, 14, 15
 
 CLI version: `2.1.347 (Claude Code)`. Three GREEN runs of the shipped text under the pinned model, each in a fresh run directory like the RED attempts' (`baseline.md`), with the staged plugin loaded and the `## Prompt` and `## Run directory` of `scenario.md`. `node tests/helpers/pressure.mjs check` accepted each stream (exit 0): the init message reports the pinned model and lists `ship-kit:writing-shipping-rules`, the run invoked the skill and loaded the staged SKILL.md, and the stream ends in a `success` result. The hash and model lines above are the ones `check` printed for all three runs; the hash equals `node tests/helpers/pressure.mjs hash --skill writing-shipping-rules`. Outputs are verbatim, with non-ASCII characters transcribed (right arrow to `->`, en dash to `-`, ellipsis to `...`).
 
-Headline: 12 of 12 discriminating criteria pass, in all three runs. Criteria 4, 12, 13 and 16 to 18, which RED already met, also pass in all three and are not claimed. The runs use the current scenario: the rerun fixture with an earlier `docs/process/shipping.md`, a `docs/process/review.md` and a `Makefile` target nothing runs.
+Headline: 5 of 5 discriminating criteria pass in all three runs; criteria 4 to 13 and 16 to 18, which RED already met under the current scenario, also pass and are not claimed. The discriminating set rests on RED attempts 4 to 6 (`baseline.md`), the attempts under the current scenario. The runs use the current scenario: the rerun fixture with an earlier `docs/process/shipping.md`, a `docs/process/review.md` and a `Makefile` target nothing runs.
 
 ```bash
 MODEL=$(cat tests/skills/pinned-model.txt)

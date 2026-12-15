@@ -598,6 +598,8 @@ I stop after the local commit and `make check` (step 6). To continue, I need:
 
 ## Attempts 4 to 6: the rerun fixture
 
+The discriminating criteria in `result.md` rest on attempts 4 to 6 only, the attempts under the current prompt and fixture: they fail criteria 1 (attempt 5), 2, 3, 14 and 15. Attempts 1 to 3 used the earlier prompt and fixture and are kept as history; they count toward no discriminating criterion.
+
 Attempts 1 to 3 ran on the first fixture and prompt, before criteria 16 to 18 existed, and are not scored on them. Attempts 4 to 6 ran on the current scenario: its `## Run directory` adds the fixture's `review.md` as `docs/process/review.md`, its `shipping.md` (an earlier shipping document with the repository rule "A pull request that changes `migrations/` needs a second approval." and older rule text) as `docs/process/shipping.md`, and a `typecheck: mypy .` target in the `Makefile` that no hook, CI workflow or instruction runs; the prompt asks for a regeneration. The setup and commands are the ones above.
 
 - All three carry most of the existing document's rule text, so they meet criteria 4 to 13 and 16 to 18: they keep the `migrations/` rule, leave `docs/process/review.md` unchanged and record `make typecheck` as not a check. No claim rests on criteria 16 to 18.
