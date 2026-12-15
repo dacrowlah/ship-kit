@@ -1068,3 +1068,91 @@ test("the .gitignore block is a hash-syntax managed block holding the three nega
   assert.ok(later.startsWith("a\n\n# ship-kit-managed-begin"));
   assert.ok(later.endsWith("b\n"));
 });
+
+// -- render.processDocs ---------------------------------------------------
+
+const POINTER_TEMPLATE = "blocks/process-pointer.md";
+const PROCESS_TEMPLATE = "files/ship-kit-process.md";
+const PROCESS_PATH = "docs/process/ship-kit.md";
+const POINTER_BODY = "This repository's ship-kit workflow rules are in `docs/process/ship-kit.md`.\n";
+const DOCS_ANSWERS = answers({ render: { processDocs: "docs" } });
+const processFixture = (name) => readFileSync(join(REPO, "tests", "fixtures", "render-default", name), "utf8");
+const installDocs = (over = {}) =>
+  renderInstall({ config: DOCS_ANSWERS, pin: PIN_030, repo: repoOf({ "AGENTS.md": null }), pluginRoot: REPO, ...over });
+const blocksOf = (text, template) => findManagedBlocks(text).filter((block) => block.stamp.template === template);
+
+test("processDocs docs on a fresh install writes the managed process file and a pointer block in CLAUDE.md and AGENTS.md", () => {
+  const result = installDocs();
+  const file = result.get(PROCESS_PATH);
+  assert.deepEqual([file.kind, file.template], ["managed-file", PROCESS_TEMPLATE]);
+  const managed = readManagedFile(file.content);
+  assert.deepEqual([managed.stamp.template, managed.stamp.version, managed.stamp.sha, managed.bodyMatches], [PROCESS_TEMPLATE, "0.3.0", SHA_B, true]);
+  assert.ok(managed.body.includes("- Test code follows the same design rules as production code.\n"));
+  assert.ok(managed.body.includes("- Start every change with `/ship-kit:develop`.\n"));
+  for (const path of ["CLAUDE.md", "AGENTS.md"]) {
+    assert.deepEqual([result.get(path).kind, result.get(path).template], ["managed-block", POINTER_TEMPLATE], path);
+    const [block] = blocksOf(content(result, path), POINTER_TEMPLATE);
+    assert.deepEqual([block.body, block.bodyMatches], [POINTER_BODY, true], path);
+    assert.equal(blocksOf(content(result, path), BLOCK_TEMPLATE).length, 0, path);
+    assert.equal(content(result, path).includes("Test code follows"), false, path);
+  }
+});
+
+test("processDocs docs lists its outputs in order: pointers after the seeds, then the process file, then the settings", () => {
+  assert.deepEqual(
+    [...installDocs().keys()],
+    [".ship-kit/config.json", ".github/workflows/ship-kit-general.yml", ".github/workflows/ship-kit-adversarial.yml", CODE_LIST, DESIGN_LIST, "CLAUDE.md", "AGENTS.md", PROCESS_PATH, ".claude/settings.json"],
+  );
+});
+
+test("processDocs docs keeps the text around an AGENTS.md and replaces its own pointer in place", () => {
+  const first = content(installDocs({ repo: repoOf({ "AGENTS.md": "# Agents\n\nkeep\n" }) }), "AGENTS.md");
+  assert.ok(first.startsWith("# Agents\n\nkeep\n\n<!-- ship-kit-managed-begin "));
+  const again = content(installDocs({ repo: repoOf({ "AGENTS.md": first }) }), "AGENTS.md");
+  assert.equal(again, first);
+});
+
+test("processDocs docs refuses a repo that does not say whether AGENTS.md exists, and a hunt list on the process file", () => {
+  refused(() => installDocs({ repo: repoOf() }), /repo\.files has no entry for AGENTS\.md/);
+  const config = answers({ render: { processDocs: "docs" }, review: { huntLists: { code: PROCESS_PATH } } });
+  refused(() => installDocs({ config, repo: repoOf({ "AGENTS.md": null, [PROCESS_PATH]: null }) }), /share the path/);
+});
+
+test("the process file carries the CLAUDE.md block's rule lines, version markers applied the same way", () => {
+  for (const pin of [PIN, PIN_030]) {
+    const rules = readManagedFile(content(installDocs({ pin }), PROCESS_PATH)).body.split("\n").slice(1);
+    const block = claudeMdBlock(readTemplate(REPO, BLOCK_TEMPLATE), pin.version).split("\n").slice(1);
+    const keep = (lines) => lines.filter((line) => !line.startsWith("- Model tiers:"));
+    assert.deepEqual(keep(rules), keep(block), pin.version);
+  }
+});
+
+test("processDocs claude-md and an absent key render the default files byte for byte, and write no AGENTS.md or process file", () => {
+  for (const config of [answers(), answers({ render: { processDocs: "claude-md" } })]) {
+    const fresh = renderInstall({ config, pin: PIN_030, repo: repoOf(), pluginRoot: REPO });
+    assert.equal(content(fresh, "CLAUDE.md"), processFixture("claude-md-fresh.md"));
+    const existing = renderInstall({ config, pin: PIN_030, repo: repoOf({ "CLAUDE.md": "# Project\n\nKeep this.\n" }), pluginRoot: REPO });
+    assert.equal(content(existing, "CLAUDE.md"), processFixture("claude-md-existing.md"));
+    assert.deepEqual(
+      [...fresh.keys()],
+      [".ship-kit/config.json", ".github/workflows/ship-kit-general.yml", ".github/workflows/ship-kit-adversarial.yml", CODE_LIST, DESIGN_LIST, "CLAUDE.md", ".claude/settings.json"],
+    );
+  }
+});
+
+test("an update from claude-md to docs replaces the old block with the pointer and leaves the rest of CLAUDE.md alone", () => {
+  const before = "# Project\n\nintro\n";
+  const old = content(renderInstall({ config: answers(), pin: PIN_030, repo: repoOf({ "CLAUDE.md": before }), pluginRoot: REPO }), "CLAUDE.md");
+  const updated = content(installDocs({ repo: repoOf({ "CLAUDE.md": `${old}\nfooter\n`, "AGENTS.md": null }) }), "CLAUDE.md");
+  assert.ok(updated.startsWith(`${before}\n<!-- ship-kit-managed-begin {"template":"${POINTER_TEMPLATE}"`));
+  assert.ok(updated.endsWith("<!-- ship-kit-managed-end -->\n\nfooter\n"));
+  assert.equal(blocksOf(updated, BLOCK_TEMPLATE).length, 0);
+  assert.equal(blocksOf(updated, POINTER_TEMPLATE).length, 1);
+  assert.equal(updated.includes("Test code follows"), false);
+});
+
+test("an update from docs back to claude-md replaces the pointer with the full block", () => {
+  const docs = content(installDocs(), "CLAUDE.md");
+  const back = content(renderInstall({ config: answers(), pin: PIN_030, repo: repoOf({ "CLAUDE.md": docs }), pluginRoot: REPO }), "CLAUDE.md");
+  assert.equal(back, processFixture("claude-md-fresh.md"));
+});
