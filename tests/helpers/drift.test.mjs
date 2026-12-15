@@ -199,11 +199,11 @@ const graderReply = (structured, over = {}) =>
 // --- plan -----------------------------------------------------------------
 
 test("the plan refuses more runs than the cap", () => {
-  assert.equal(MAX_RUNS, 34);
-  const names = Array.from({ length: 18 }, (_, i) => `drifting-${String.fromCharCode(114 - i)}`);
+  assert.equal(MAX_RUNS, 38);
+  const names = Array.from({ length: 20 }, (_, i) => `drifting-${String.fromCharCode(116 - i)}`);
   const over = drift(["plan"], { root: repo({ skills: names }) });
   assert.equal(over.code, 2);
-  assert.match(over.err, /\b36\b/);
+  assert.match(over.err, /\b40\b/);
   assert.match(over.err, /MAX_RUNS/);
   assert.equal(over.out, "");
   const at = drift(["plan"], { root: repo({ skills: names.slice(1) }) });

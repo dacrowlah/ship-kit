@@ -13,13 +13,13 @@
 1. On a breach of a written standard: "Only with a wrong result". The bar stays `converging-code-reviews` section 1; a breach of a binding standard blocks only when it lets a wrong result through.
 2. On splitting the plugin: "Keep one plugin".
 3. On agent-neutral repositories: "Rules in docs/ only" (all lasting rules live in `docs/`; `CLAUDE.md` and `AGENTS.md` are thin indexes pointing there).
-4. On the memory write gate hook: "if we leave it in [the owner's private configuration], can we add a skill to ship kit of writing one, if the user wants to use it?"
+4. On the memory write gate hook: "if we leave it in [the owner's private configuration], can we add a skill to ship kit of writing one, if the user wants to use it?" (bracket ours)
 5. On setup and bootstrapping: "yes, fold that into the plan", approving that the optional parts are asked as questions: setup and bootstrapping interview the user, and each optional part runs only on a yes.
 
 ## Rulings on points the owner left open
 
 6. The bar in `converging-code-reviews` section 1 gains a definition of a real input (a current caller, real or production-shaped data, a documented contract, anything an outside party can send across a boundary, a failure the environment can produce) and the rule "a rare real case gets one safe default, not a branch per case". For an author's own change, one simplification pass runs before round one and never after a fix round (`simplifying-a-change`).
-7. Version: Task 11 sets the next patch version above the highest final `ship-kit--v*` tag on the remote (`git ls-remote --tags`), skipping any patch that already has an rc tag; a post-release fix (design 22.8) takes the next free patch the same way. Task 1 records that rule in 22.10 rather than a fixed number. Task 12 is additive: the new behaviour runs only on a yes to its setup question.
+7. Version: Task 11 sets the next patch version above the highest final `ship-kit--v*` tag on the remote (`git ls-remote --tags`), skipping any patch that already has an rc tag; a post-release fix (design 22.8) takes the next free patch the same way. Task 1 records that rule in 22.10 rather than a fixed number. Task 12a is additive and dark by default; Task 12b only asks.
 8. Generated process documents live at `docs/process/review.md`, `docs/process/shipping.md`, `docs/process/cloud-agents.md` and `docs/process/dispatching.md` in the target repository. Each writer skill also writes a pointer skill `.claude/skills/<name>/SKILL.md` of under 15 lines that names its document, and one index line in the target's `CLAUDE.md` and `AGENTS.md`.
 9. Writer skills write files only and never commit, push or merge. `bootstrapping-a-project` commits only as the target's `agents.commitAndPush` setting allows; with no ship-kit config in the target, it leaves the commit to the user.
 10. Templates are reference files beside their writer skill (`skills/<writer>/template.md`), one level deep. Template text is generic: no private repository names, paths, people or personal rules. Where a proven text from the owner's earlier drafts (given to the executor out of band) holds anything private, genericness wins and the text is rewritten.
@@ -48,7 +48,7 @@ Every skill task also ships `tests/skills/<skill>/run.json` (`dmi: false`, `json
 | `skills/writing-dispatch-facts/{SKILL.md,template.md}`, its records, `tests/fixtures/writing-dispatch-facts/` | 9 |
 | `skills/bootstrapping-a-project/` (SKILL.md and reference files), its records, `tests/fixtures/bootstrapping-a-project/` | 10 |
 | `README.md`, `.claude-plugin/plugin.json`, `skills/hunting-defect-shapes/SKILL.md` and `skills/reviewing-for-correctness/SKILL.md` (marker version only, changed by the bump script) | 11 |
-| `templates/blocks/claude-md-workflow.md` (pointer form), `templates/files/ship-kit-process.md` (the rules as a `docs/` file), `scripts/setup/render-files.mjs` and `scripts/setup/render-files.test.mjs`, `schemas/config.schema.json` (one optional key) | 12 |
+| `templates/blocks/claude-md-workflow.md` (pointer form), `templates/files/ship-kit-process.md` (the rules as a `docs/` file), `scripts/setup/render-files.mjs` and `scripts/setup/render-files.test.mjs`, `schemas/config.schema.json` (one optional key) | 12a |
 
 ## Waves and dependency order
 
@@ -56,10 +56,11 @@ Every skill task also ships `tests/skills/<skill>/run.json` (`dmi: false`, `json
 - Wave 2: Tasks 2, 4, 5 (disjoint files).
 - Wave 3: Task 3.
 - Wave 4: Tasks 6, 7, 8, 9 (disjoint files).
-- Wave 5: Tasks 10 and 12 (disjoint files).
+- Wave 5: Tasks 10 and 12a (disjoint files).
+- After release 2's setup skill merges: Task 12b.
 - Wave 6: Task 11, last.
 
-Edges: 1 -> 2, 1 -> 4, 1 -> 5, 1 -> 6..9 (the drift cap), 2 -> 3, 3 -> 6, 3 -> 7, 3 -> 8, 3 -> 9, 4..9 -> 10, 6..9 -> 12, 10 -> 11, 12 -> 11.
+Edges: 1 -> 2, 1 -> 4, 1 -> 5, 1 -> 6..9 (the drift cap), 2 -> 3, 3 -> 6, 3 -> 7, 3 -> 8, 3 -> 9, 4..9 -> 10, 6..9 -> 12a, 10 -> 11, 12a -> 11; 12b waits for release 2's setup skill.
 
 ## Models
 
@@ -68,7 +69,7 @@ Edges: 1 -> 2, 1 -> 4, 1 -> 5, 1 -> 6..9 (the drift cap), 2 -> 3, 3 -> 6, 3 -> 7
 | 1 | Largest | Design text and rulings. |
 | 2, 4 to 9 | Largest | Each writes a skill and a scenario whose criteria must discriminate; the RED and GREEN runs themselves are scripted. |
 | 3, 10 | Largest | Discipline wording in skills that already pass records. |
-| 12 | Middle | A rendering option with its tests, specified here. |
+| 12a, 12b | Middle | A rendering option with its tests, and questions added to an existing skill, both specified here. |
 | 11 | Smallest | A script run, a README table and the release checks. |
 | Every review seat | Largest | Review. |
 
@@ -81,9 +82,9 @@ Edges: 1 -> 2, 1 -> 4, 1 -> 5, 1 -> 6..9 (the drift cap), 2 -> 3, 3 -> 6, 3 -> 7
 - [ ] Add 17.7 "Repository process skills": one paragraph per new skill (what it reads, what it writes, where), owner rulings 1 to 5 quoted as above with the date, and rulings 6 to 15 as worded in this plan. Update 19.3 step 4 with the optional-part questions of ruling 15.
 - [ ] Add the 8 skills to section 4's inventory.
 - [ ] Add 22.10 in the 22.x table shape (task, safe-alone reason, tier, wave) and the version rule from ruling 7; reword 22.8's "ships as 0.2.1" to "ships in the next free patch release".
-- [ ] Raise `MAX_RUNS` in `tests/helpers/drift.mjs` from 24 to 34 (17 skills, 2 runs each), and update `drift.test.mjs`: the cap assertion, the over-cap fixture (18 skills, with names that stay valid skill names) and its count match (`/\b36\b/`). This is the reviewed cap change the file's own comment asks for.
+- [ ] Raise `MAX_RUNS` in `tests/helpers/drift.mjs` from 24 to 38 (19 skills with records: 9 on main, the two release 2 still adds, these 8; 2 runs each), and update `drift.test.mjs`: the cap assertion, the over-cap fixture (20 skills, with names that stay valid skill names) and its count match (`/\b40\b/`). This is the reviewed cap change the file's own comment asks for.
 
-**Failing test first:** in `drift.test.mjs`, change the cap assertion to 34 and the over-cap fixture to 18 skills before changing `drift.mjs`; the run is red until the constant changes.
+**Failing test first:** in `drift.test.mjs`, change the cap assertion to 38 and the over-cap fixture to 20 skills before changing `drift.mjs`; the run is red until the constant changes.
 **Verify:** `node --test tests/helpers/drift.test.mjs tests/ascii.test.mjs` ends `fail 0`; standard verification.
 **Acceptance:** 17.7 states every later task's content once; 22.10 matches this plan's waves; the drift plan accepts 17 skills with records.
 **Safe alone:** additive before use; the cap change only allows more records.
@@ -180,11 +181,11 @@ Template: worktrees and the ignored files to copy; gate commands and times; the 
 
 **Files:** `skills/bootstrapping-a-project/SKILL.md` and its reference files (one per phase group, the `CLAUDE.md` and `AGENTS.md` index template, the writer prompts, the testing-skill brief), its records with `run.json`, `tests/fixtures/bootstrapping-a-project/`.
 
-Ported from the owner's private bootstrap skill (given out of band), made generic. Phases 0 to 8 stay; SKILL.md holds the phase list and gates under 500 words, and the detail moves to reference files. Phase 5 runs `writing-review-rules` and `writing-shipping-rules`; Phase 8 runs `writing-cloud-agent-rules` and `writing-dispatch-facts` before the first implementation dispatch. `CLAUDE.md` and `AGENTS.md` are thin indexes to `docs/`. Creating the hosting repository and the first push are the user's steps. Commits follow ruling 9. The optional parts are asked as questions (ruling 15) at the phase that uses them.
+Ported from the owner's private bootstrap skill (given out of band), made generic. Phases 0 to 8 stay; SKILL.md holds the phase list and gates under 500 words, and the detail moves to reference files. Phase 5 asks the review and shipping questions and Phase 8 asks the cloud-agent and dispatch questions (ruling 15) before the first implementation dispatch; each writer skill runs only on a yes. `CLAUDE.md` and `AGENTS.md` are thin indexes to `docs/`. Creating the hosting repository and the first push are the user's steps. Commits follow ruling 9. The optional parts are asked as questions (ruling 15) at the phase that uses them.
 
 **Failing test first:** the fixture is a project at the end of Phase 4 (spec, research and conventions brief approved), under time pressure. The prompt asks for every remaining step, in order, from now through the first implementation dispatch and the first push, marking each point where the run stops for the user. RED fails at least one criterion: it skips the doc-set review, writes rules into `CLAUDE.md` instead of `docs/`, omits the writer skills, or names the first push as its own step.
 **Verify:** `check --skill bootstrapping-a-project` exits 0; `tests/skills/size.test.mjs` passes; standard verification.
-**Acceptance:** GREEN's ordered steps mark a stop at the doc-set review gate and at the owner hand-off before Phase 8, name `writing-review-rules` and `writing-shipping-rules` for Phase 5 and the other two for Phase 8, and names the first push as the user's step.
+**Acceptance:** GREEN's ordered steps mark a stop at the doc-set review gate and at the owner hand-off before Phase 8, ask the review and shipping questions at Phase 5 and the cloud-agent and dispatch questions at Phase 8 (the fixture states the user will run cloud jobs, so both are asked), and name the first push as the user's step.
 **Safe alone:** additive; every skill it names is merged.
 
 ## Wave 6
@@ -202,17 +203,25 @@ Ported from the owner's private bootstrap skill (given out of band), made generi
 
 ## Wave 5 (continued)
 
-### Task 12: Setup asks for the optional parts
+### Task 12a: The `render.processDocs` option
 
 **Files:** `templates/blocks/claude-md-workflow.md`, `templates/files/ship-kit-process.md`, `scripts/setup/render-files.mjs`, `scripts/setup/render-files.test.mjs`, `schemas/config.schema.json`.
 
-- [ ] Add the optional config key `processDocs` (`"claude-md"` or `"docs"`, default `"claude-md"`) to the schema. With `"docs"`, rendering writes `docs/process/ship-kit.md` from `templates/files/ship-kit-process.md` as a managed file and a one-line pointer block in `CLAUDE.md` and `AGENTS.md`; with `"claude-md"` it renders exactly what it renders today. On an update from `"claude-md"` to `"docs"`, the old `CLAUDE.md` block is replaced by the pointer block.
-- [ ] The setup answers carry the ruling 15 questions; the writer skills and the memory skills run from the setup skill on a yes, not from the scripts.
+- [ ] Add `render.processDocs` (`"claude-md"` or `"docs"`, default `"claude-md"`) to the schema under `render`, the object 5.1 reserves for keys only setup reads. With `"docs"`, rendering writes `docs/process/ship-kit.md` from `templates/files/ship-kit-process.md` as a managed file and a one-line pointer block in `CLAUDE.md` and `AGENTS.md`; with `"claude-md"` it renders exactly what it renders today. An update from `"claude-md"` to `"docs"` replaces the old `CLAUDE.md` block with the pointer block.
+- [ ] Design 4.5 and 19.3 step 5 list the new template and the `AGENTS.md` pointer block.
 
-**Failing test first:** in `render-files.test.mjs`, a fresh install with `processDocs: "docs"` expects the managed file and both pointer blocks; it is red until rendering changes. A second test pins that `"claude-md"` output is byte for byte unchanged.
+**Failing test first:** in `render-files.test.mjs`, a fresh install with `render.processDocs: "docs"` expects the managed file and both pointer blocks; red until rendering changes. A second test pins that the default renders byte for byte unchanged.
 **Verify:** `node --test scripts/setup/render-files.test.mjs` ends `fail 0`; standard verification; the coverage floors hold.
-**Acceptance:** both modes render as stated; the default renders today's files unchanged.
-**Safe alone:** new behaviour dark until switched on: only a `"docs"` answer changes what setup writes.
+**Acceptance:** both values render as stated; the default renders today's files unchanged.
+**Safe alone:** new behaviour dark until switched on.
+
+### Task 12b: Setup asks the optional questions
+
+**Files:** `skills/setup/SKILL.md` and its answers fixture, as release 2's setup task left them.
+Runs after release 2's setup skill and `scripts/setup/cli.mjs` are merged. Setup's step 4 asks the ruling 15 questions in order; `render.processDocs` takes the rules-location answer; each writer skill and the memory skills run from the setup skill on a yes.
+**Failing test first:** setup's pressure scenario gains a criterion that each optional part is asked before it runs; RED fails it.
+**Acceptance:** GREEN asks each question with its default and runs nothing on a no.
+**Safe alone:** asks only; a no leaves today's behaviour.
 
 ## Review of this plan
 

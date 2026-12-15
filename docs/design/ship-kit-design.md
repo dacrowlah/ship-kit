@@ -1938,16 +1938,16 @@ research, standards documents, `docs/process/` set, `CLAUDE.md` and
 SKILL.md holds the phase list and gates under 500 words, and the detail
 lives in reference files (one per phase group, the `CLAUDE.md` and
 `AGENTS.md` index template, the writer prompts, the testing-skill brief).
-Phase 5 runs `writing-review-rules` and `writing-shipping-rules`; Phase 8
-runs `writing-cloud-agent-rules` and `writing-dispatch-facts` before the
-first implementation dispatch. It stops for the user at the doc-set
+Phase 5 asks the review and shipping questions and Phase 8 asks the
+cloud-agent and dispatch questions (ruling 15), before the first
+implementation dispatch; each writer skill runs only on a yes. It stops for the user at the doc-set
 review gate and at the owner hand-off before Phase 8. Creating the
 hosting repository and the first push are the user's steps. It commits
 under ruling 9 and asks the optional parts as questions (ruling 15) at
 the phase that uses them.
 
 Setup asks for the optional parts (19.3 step 4). The optional config key
-`processDocs` (`"claude-md"` or `"docs"`, default `"claude-md"`) decides
+`render.processDocs` (`"claude-md"` or `"docs"`, default `"claude-md"`) decides
 where ship-kit's own workflow rules render: with `"claude-md"` setup
 renders the `CLAUDE.md` block as it does without the key; with `"docs"`
 it writes `docs/process/ship-kit.md` from
@@ -1967,7 +1967,7 @@ Owner rulings, 2026-12-15, the owner's answers verbatim:
    live in `docs/`; `CLAUDE.md` and `AGENTS.md` are thin indexes pointing
    there).
 4. On the memory write gate hook: "if we leave it in [the owner's private configuration], can we
-   add a skill to ship kit of writing one, if the user wants to use it?"
+   add a skill to ship kit of writing one, if the user wants to use it?" (bracket ours)
 5. On setup and bootstrapping: "yes, fold that into the plan", approving
    that the optional parts are asked as questions: setup and bootstrapping
    interview the user, and each optional part runs only on a yes.
@@ -2793,7 +2793,7 @@ rc tag, so this release takes whichever patch is free (17.7 ruling 7).
 
 | Task | Content | Safe alone because | Tier | Wave |
 |---|---|---|---|---|
-| 1 | design 17.7, the section 4 rows, 22.10 and 19.3 step 4; `MAX_RUNS` in `tests/helpers/drift.mjs` raised from 24 to 34 (17 skills, 2 runs each) with its test | additive before use; the cap change only allows more records | L | 1 |
+| 1 | design 17.7, the section 4 rows, 22.10 and 19.3 step 4; `MAX_RUNS` in `tests/helpers/drift.mjs` raised from 24 to 38 (19 skills with records: 9 on main, the two release 2 still adds, and these 8; 2 runs each) with its test | additive before use; the cap change only allows more records | L | 1 |
 | 2 | `simplifying-a-change` with pressure test and fixture diff | additive; nothing calls it until task 3 | L | 2 |
 | 4 | `auditing-agent-memory` + `placement.md` with pressure test and sample memory folder | additive | L | 2 |
 | 5 | `writing-a-memory-write-gate` + `gate-template.md` with pressure test | additive; ship-kit itself still ships no hook | L | 2 |
@@ -2803,7 +2803,8 @@ rc tag, so this release takes whichever patch is free (17.7 ruling 7).
 | 8 | `writing-cloud-agent-rules` + `template.md`, pressure test and fixture repository | additive | L | 4 |
 | 9 | `writing-dispatch-facts` + `template.md`, pressure test and fixture repository | additive | L | 4 |
 | 10 | `bootstrapping-a-project` and its reference files, pressure test and fixture project | additive; every skill it names is merged | L | 5 |
-| 12 | `processDocs` config key, `templates/blocks/claude-md-workflow.md` pointer form, `templates/files/ship-kit-process.md`, `scripts/setup/render-files.mjs` with tests; the setup questions of 19.3 step 4 | new behaviour dark until switched on: only a `"docs"` answer changes what setup writes, and `"claude-md"` renders byte for byte what it renders without the key | M | 5 |
+| 12a | `render.processDocs` config key, `templates/blocks/claude-md-workflow.md` pointer form, `templates/files/ship-kit-process.md`, `scripts/setup/render-files.mjs` with tests | new behaviour dark until switched on: only `"docs"` changes what setup renders, and the default renders byte for byte what it renders without the key | M | 5 |
+| 12b | the setup questions of 19.3 step 4 in `skills/setup/SKILL.md` and its answers | needs release 2's setup skill and `scripts/setup/cli.mjs` merged; asks only, each part runs on a yes | M | after release 2 setup |
 | 11 | README skills table; version bump with `scripts/release/bump-version.mjs` under the version rule above | last task; every skill it lists is merged; the tag is created after the owner approves | S | 6 |
 
 Order: 1 before 2, 4, 5 and 6 to 9 (the drift cap); 2 before 3; 3 before
