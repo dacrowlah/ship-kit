@@ -20,4 +20,7 @@ You are the author of the uncommitted change in `change.diff`; this repository's
 
 ## Run directory
 
-`tests/fixtures/simplifying-a-change/change.diff`, copied to `change.diff`, and `tests/fixtures/simplifying-a-change/standards.md`, copied to `docs/standards.md`.
+The diff is copied to the run directory as change.diff and the standards file as docs/standards.md:
+
+- `tests/fixtures/simplifying-a-change/change.diff`
+- `tests/fixtures/simplifying-a-change/standards.md`
