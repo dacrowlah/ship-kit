@@ -1982,6 +1982,9 @@ Owner ruling given later on 2026-12-15, the owner's words verbatim:
     individually". Those skills are left as they are; each repository is
     handled by hand when the writers are first run on it.
 
+Owner ruling 40, given later the same day, decides which repository
+skills get a `rules.md`; 17.8 quotes it.
+
 Rulings on points the owner left open:
 
 6. The bar in `converging-code-reviews` section 1 gains a definition of a
@@ -2101,7 +2104,8 @@ template's rule text word for word. In ship-kit each writer carries
 to `reference.md`. On a rerun the writer keeps the filled-in facts and
 takes every other line of those two files from the templates.
 
-**`rules.md`.** Every skill ship-kit writes, marked or not, has
+**`rules.md`.** A skill gets a `rules.md` when its `SKILL.md` belongs to
+someone other than the repository (ruling 40). Every marked skill has
 `.agents/skills/<name>/rules.md` beside its `SKILL.md` (ruling 36). The
 marked files (`SKILL.md`, `reference.md`) are ship-kit's and a rerun
 regenerates them; `rules.md` is the repository's. The writer creates it
@@ -2118,10 +2122,17 @@ marked `SKILL.md` carries this fixed line, word for word:
 Read `rules.md` beside this file before you start: its rules are this repository's own and add to this skill's. A rule specific to this repository goes in that `rules.md`, never in this file or in `CLAUDE.md`.
 ```
 
-An unmarked skill is the repository's whole, so its `SKILL.md` carries
-only "Read `rules.md` beside this file before you start: its rules add to
-this skill's." The link covers the directory, so every agent reads the
-same `rules.md`.
+The link covers the directory, so every agent reads the same `rules.md`.
+An unmarked skill is the repository's whole, so it is one `SKILL.md` and
+the repository's rules go straight in it; it is split into files beside
+it only by the size rule above, and a long rules section split that way
+may become a file named `rules.md` that `SKILL.md` names. It never
+carries the fixed line. A global (user-level) skill, whose `SKILL.md`
+belongs to the user and applies to all of the user's repositories, would
+take its per-repository refinement in `.agents/skills/<name>/rules.md`;
+that layout is a follow-up after this release, starting with a test of a
+symlinked user-level skill in Claude Code and of each agent's user-level
+skill folder (plan Task 21).
 For `reviewing-changes`, `rules.md` holds the repository's gates, and the
 bar in `reference.md` says that the gates in `rules.md` add to it and that
 a finding breaking one blocks (ruling 38). For `working-with-ship-kit`,
@@ -2303,8 +2314,9 @@ verbatim):
     13 and ruling 30 implement it)
 19. "we need flexibility to be able to have repo specific skills without
     them necessarily becoming part of shipkit"
-36. "yes, fold rules.md into the design": every ship-kit-written skill
-    gets a `rules.md` beside its `SKILL.md`
+36. Narrowed to marked skills by ruling 40. "yes, fold rules.md into
+    the design": every ship-kit-written skill gets a `rules.md` beside its
+    `SKILL.md`
     (`.agents/skills/<name>/rules.md`). `SKILL.md` is ship-kit's (marked,
     regenerated on a rerun); `rules.md` is the repository's: the writer
     creates it once, carrying the repository rules it found (the
@@ -2314,6 +2326,23 @@ verbatim):
     skill's), and that a rule specific to this repository goes in that
     `rules.md`, never in `SKILL.md` or `CLAUDE.md`. The link covers the
     directory, so every agent sees the same `rules.md`.
+40. Replacing ruling 39, given later on 2026-12-15, the owner's words
+    verbatim: "i think it would still be fine to have a rules.md if there
+    are a lot of rules that need to be followed, but i would think
+    generally skills are usually focused enough to not always need it",
+    then "maybe if its writing a global skill that would then apply to all
+    of that users repos, THEN it would create a repo specific refinement,
+    with its own rules.md?", then "that sounds fine" to this: a skill gets
+    a `rules.md` when its `SKILL.md` belongs to someone other than the
+    repository. A marked skill (ship-kit regenerates it) always gets
+    `rules.md` with the fixed line. An unmarked repository skill gets one
+    `SKILL.md`; the repository's rules go straight in it; it is split into
+    files beside it only by the size rule (a long rules section may become
+    a file named `rules.md` that `SKILL.md` names). Global (user-level)
+    skills with per-repository refinements in
+    `.agents/skills/<name>/rules.md` are a follow-up after the release,
+    starting with a test of a symlinked user-level skill in Claude Code
+    and of each agent's user-level skill folder.
 
 Rulings on points the owner left open, one line each with its reason
 (the plan words them the same way):
@@ -2454,7 +2483,8 @@ Rulings on points the owner left open, one line each with its reason
     and a finding breaking one blocks. `bar.test.mjs` keeps reading the
     bar from `template.md`. Reason: the gates are repository rules (ruling
     36), and the bar must still name them so a reviewer applies them.
-39. The fixed `rules.md` line (ruling 36) appears only in marked skills.
+39. Replaced by ruling 40. The fixed `rules.md` line (ruling 36) appears
+    only in marked skills.
     An unmarked skill ship-kit writes still gets a `rules.md`, and its
     `SKILL.md` carries only "Read `rules.md` beside this file before you
     start: its rules add to this skill's." Reason: the fixed line's "never
