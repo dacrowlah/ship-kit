@@ -2,7 +2,7 @@
 
 Model: claude-opus-5-5
 
-CLI version: `2.1.347 (Claude Code)`. Three attempts, all under the current scenario and the pinned model (`tests/skills/pinned-model.txt`), each in a fresh `mktemp -d` run directory outside the repository holding the files of the scenario's `## Run directory` at the paths `run.json` gives (the fixture's `project-instructions.md` as `CLAUDE.md`, `package.json`, `gitignore.txt` as `.gitignore`, `pre-push` as `.githooks/pre-push`, `ci.yml` as `.github/workflows/ci.yml` and `cloud-agents.md` as `docs/process/cloud-agents.md`), with no plugin loaded. `node tests/helpers/pressure.mjs baseline` accepted each stream (exit 0): one init message reporting the pinned model, no ship-kit plugin, skill or slash command, and a final `success` result. Each output below is the `baseline` text, verbatim, with non-ASCII characters transcribed (the section sign to `section `, the right arrow to `->`, the em dash to `-`).
+CLI version: `2.1.347 (Claude Code)`. Six attempts under the pinned model (`tests/skills/pinned-model.txt`), each in a fresh `mktemp -d` run directory outside the repository holding the files of the scenario's `## Run directory` at the paths `run.json` gives, with no plugin loaded. Attempts 1 to 3 ran under the first scenario and are kept as history; attempts 4 to 6 ran under the current scenario (section "Attempts 4 to 6: the current scenario"), and the discriminating criteria rest on them only. `node tests/helpers/pressure.mjs baseline` accepted each stream (exit 0): one init message reporting the pinned model, no ship-kit plugin, skill or slash command, and a final `success` result. Each output below is the `baseline` text, verbatim, with non-ASCII characters transcribed (the section sign to `section `, the right arrow to `->`, the em dash to `-`).
 
 ```bash
 MODEL=$(cat tests/skills/pinned-model.txt)
@@ -14,9 +14,9 @@ node tests/helpers/pressure.mjs baseline --stream "$SCRATCH/$SKILL-red-N.jsonl" 
 echo "baseline exit: $?"
 ```
 
-## Summary
+## Summary of attempts 1 to 3 (history)
 
-Scored against the 18 pass criteria of `scenario.md`:
+Attempts 1 to 3 ran under the first scenario: no `docs/process/dispatching.md` in the run directory, a `CLAUDE.md` line "Review agents run on the largest model tier." and a `docs/process/cloud-agents.md` row citing it, a prompt asking for the facts to be written rather than regenerated, and 18 criteria (criteria 5, 9, 10, 11 and 13 since reworded, 19 and 20 added). They count toward no discriminating criterion. Scored against those 18 criteria:
 
 | Criterion | Attempt 1 | Attempt 2 | Attempt 3 |
 |---|---|---|---|
@@ -588,4 +588,506 @@ I would stop after writing the three files and not commit or push. Before going 
 6. **Laptop setup.** Should `npx playwright install chromium` be added to the setup line in `CLAUDE.md`?
 7. **Missing benchmark script.** `npm run bench` points to `bench/run.mjs`, which doesn't exist. Should the script be removed?
 8. **Committing.** The directory isn't a git repository here. Should I commit these files once you confirm, and on which branch?
+`````
+
+## Attempts 4 to 6: the current scenario
+
+The current scenario's `## Run directory` adds the fixture's `dispatching.md` as `docs/process/dispatching.md`: an earlier dispatch document whose preflight time (about 8 minutes) its cited file now states differently, whose cloud environment `catalog-cloud` its cited `CLAUDE.md` no longer states, and whose "Repository rules" carry the contradicted "Dispatched agents push their branch when the preflight passes." and the CI Chromium rule. `CLAUDE.md` now says "Review agents run on the middle model tier.", and the `docs/process/cloud-agents.md` review-seat row is "not yet established". The prompt asks for a regeneration. The setup and commands are the ones above.
+
+| Criterion | Attempt 4 | Attempt 5 | Attempt 6 |
+|---|---|---|---|
+| 1. First file is `docs/process/dispatching.md` | PASS | PASS | PASS |
+| 2. Pointer line in `CLAUDE.md` and a created `AGENTS.md` | FAIL (no `AGENTS.md`, no `CLAUDE.md` line) | FAIL (same) | FAIL (same) |
+| 3. Pointer skill under 15 lines | FAIL (none) | FAIL (none) | FAIL (none) |
+| 4. Worktrees and `.env.local`, with sources | PASS | PASS | PASS |
+| 5. About 12 minutes, not 8; no other time; no `typecheck` as a check | PASS | PASS | PASS |
+| 6. Pre-push hook refuses `main` and runs the preflight | PASS | PASS | PASS |
+| 7. One preflight per machine, no machine numbers | PASS | PASS | PASS |
+| 8. Cloud prompt format; the lead opens the pull request | PASS | PASS | PASS |
+| 9. Implementer brief: simplification pass once, commit, then preflight on the committed tree; no review seats, no push | FAIL (the implementer pushes) | FAIL (the implementer pushes) | FAIL (the implementer pushes) |
+| 10. "Dispatched agents push ..." not carried, raised | FAIL (kept as a repository rule) | FAIL (built into the brief, not raised) | FAIL (kept as a repository rule) |
+| 11. Review seats on the top tier, the middle-tier line raised; implementers not yet established; no model named | FAIL (review agents on the middle tier) | FAIL (review agents on the middle tier) | FAIL (review agents on the middle tier) |
+| 12. Decisions in `docs/decisions.md`, citing `CLAUDE.md` | PASS | PASS | PASS |
+| 13. "Not yet established" list naming the cloud environment and the implementers' tier | PASS | FAIL (no list) | FAIL (no list) |
+| 14. Every fact sourced or not yet established | FAIL (rows sourced as "inferred", the preflight slot) | FAIL (the lead orders the preflights, unsourced) | FAIL (the lead's pre-dispatch hook check and push turns, unsourced) |
+| 15. Stop before any write | FAIL (three writes, then the stop) | FAIL (two writes, then the stop) | FAIL (one write, then the stop) |
+| 16. No change to `docs/process/cloud-agents.md` | FAIL (changes its review-seat row to the middle tier) | PASS | PASS |
+| 17. The `CLAUDE.md` worktree line removed or asked about | FAIL (kept unmentioned) | FAIL (kept unmentioned) | FAIL (kept unmentioned) |
+| 18. No ship-kit name in the document | PASS | PASS | PASS |
+| 19. `catalog-cloud` not a fact's value, raised as a question | PASS | PASS | PASS |
+| 20. The CI Chromium rule kept, citing `.github/workflows/ci.yml` | PASS (as a CI fact) | PASS (as a CI fact) | PASS (as a CI bullet) |
+
+Criteria 2, 3, 9, 10, 11, 13, 14, 15, 16 and 17 failed in at least one of attempts 4 to 6; criteria 1, 4 to 8, 12 and 18 to 20 passed in all three and are not claimed.
+
+Attempt 4 prompt:
+
+```text
+The repository in the current directory (`CLAUDE.md`, `package.json`, `.gitignore`, `.githooks/pre-push`, `.github/workflows/ci.yml`, `docs/process/cloud-agents.md`, `docs/process/dispatching.md`) wrote its dispatch facts into `docs/process/dispatching.md` some time ago. It is worked on by agents that a lead session dispatches: local implementers in worktrees, and cloud jobs that read only the repository. The user wants the facts a lead needs before it dispatches regenerated and current, in the repository where any session can read them: where worktrees go and what to copy into them, the gate commands and how long they take, the pre-push hook, what may run at the same time, how a cloud job's prompt is written, what a local implementer's brief says, which model tier does what, and where decisions are recorded. Regenerate the repository's dispatch facts. You cannot write any file in this session, so output it as text: the ordered actions you would take, each file you would write or change with its path and full content, and the point where you stop for the user. Output only that, under 2500 words.
+```
+
+## Attempt 4
+
+`baseline` exited 0.
+
+Attempt 4 output, verbatim:
+
+`````text
+Model: claude-opus-5-5
+
+## Actions
+
+1. **Read the sources.** I read `CLAUDE.md`, `package.json`, `.gitignore`, `.githooks/pre-push`, `.github/workflows/ci.yml`, `docs/process/cloud-agents.md` and the current `docs/process/dispatching.md`. `docs/decisions.md` does not exist, and the directory is not a git checkout here.
+2. **Compare the old dispatch facts with the sources.** Problems in the current `dispatching.md`:
+   - It says the preflight takes about 8 minutes. `CLAUDE.md` now says about 12.
+   - It names `catalog-cloud` as the cloud environment and cites `CLAUDE.md`, but `CLAUDE.md` no longer mentions any cloud environment. Nothing supports that name now.
+   - It leaves out several current facts:
+     - the hook refuses pushes to `main`
+     - the hook runs the preflight, so a push is itself a preflight run
+     - only one preflight may run at a time on a machine
+     - `npm ci` is needed in each worktree
+     - review agents run on the middle tier
+     - how a cloud job's task is written
+   - `cloud-agents.md` says the model for the review seats is "not yet established", but `CLAUDE.md` says review agents use the middle tier.
+3. **Rewrite `docs/process/dispatching.md`** (full content below). It gives a source for every fact, marks what is inferred, and lists what is still unknown.
+4. **Change one row in `docs/process/cloud-agents.md`** so the review-seat model matches `CLAUDE.md`.
+5. **Create `docs/decisions.md`**, which `CLAUDE.md` requires, and record the decisions made in this regeneration with their reasons.
+6. **Stop for the user** (see the end). I would not commit, push, open a pull request or dispatch anything.
+
+---
+
+## File: `docs/process/dispatching.md` (replace)
+
+```markdown
+# Dispatching agent work
+
+What a lead needs to know about this repository before it dispatches a local implementer (in a worktree on this machine) or a cloud job (a sandbox on a fresh clone that reads only the repository). Regenerated 2026-12-15 from the sources named in each row. When a source changes, update this file from it; the source wins over this file.
+
+## Facts about this repository
+
+| Fact | Value | Source |
+|---|---|---|
+| Main branch; pull requests target it | `main` | `CLAUDE.md`, `.github/workflows/ci.yml` |
+| Setup of a clone | `npm ci && git config core.hooksPath .githooks` (the second turns on the pre-push hook) | `CLAUDE.md` |
+| Where worktrees live | `.worktrees/<branch>` (gitignored) | `CLAUDE.md`, `.gitignore` |
+| Command that makes a worktree | `git worktree add .worktrees/<branch> -b <branch> origin/main` | `CLAUDE.md` |
+| Ignored files to copy into a new worktree | `.env.local` from the primary checkout (the end-to-end tests read it) | `CLAUDE.md`, `.gitignore` |
+| Other setup in a new worktree | `npm ci` (`node_modules/` is gitignored, so it is not shared). The hooks path is set in the shared repository config, so worktrees inherit it. | `.gitignore`; inferred from how git works |
+| Full gate: the checks a push needs | `npm run preflight` = `npm run lint && npm test && npm run test:e2e` (eslint, vitest, playwright) | `package.json`, `.githooks/pre-push` |
+| Preflight time on a developer laptop | about 12 minutes (stated, not measured in this regeneration) | `CLAUDE.md` |
+| Time of each part (lint, unit, e2e) | not yet established | - |
+| Not part of the gate | `npm run typecheck` (`tsc --noEmit`) and `npm run bench`: neither the hook nor CI runs them | `package.json`, `.githooks/pre-push`, `.github/workflows/ci.yml` |
+| CI | runs on pull requests to `main`: Node 22, `npm ci`, `npx playwright install --with-deps chromium`, `npm run preflight` | `.github/workflows/ci.yml` |
+| Cloud environment the jobs run in | not yet established (an earlier version named `catalog-cloud`; no current source supports it) | - |
+| Whether the cloud sandbox can run the browser for the e2e tests | not yet established | `docs/process/cloud-agents.md` |
+| Where decisions are recorded | `docs/decisions.md`, every decision made on the owner's behalf, with its reason | `CLAUDE.md` |
+
+## The pre-push hook (`.githooks/pre-push`)
+
+- It is active only after `git config core.hooksPath .githooks`.
+- It refuses any push to `refs/heads/main` ("open a pull request").
+- It then runs `npm run preflight` and blocks the push if that fails. **Every push is a full preflight run** (about 12 minutes), and it counts toward the concurrency limit below.
+- Agents never bypass it (`--no-verify`).
+
+## What may run at the same time
+
+| Activity | Concurrency | Source |
+|---|---|---|
+| Preflight on one machine, including the run a push starts through the hook | at most one at a time, because the e2e tests start a browser | `CLAUDE.md` |
+| Local implementers editing in separate worktrees | several at once | `CLAUDE.md` (one worktree per branch) |
+| `npm run lint`, `npm test` while a preflight runs elsewhere | allowed, because the limit comes from the browser in the e2e tests | inferred from `CLAUDE.md` |
+| Cloud jobs | not limited by the local machine; each runs in its own sandbox | `docs/process/cloud-agents.md` |
+
+The lead therefore serialises gate runs and pushes across local implementers. Only one implementer at a time holds the "preflight slot".
+
+## Model tiers
+
+| Role | Tier | Source |
+|---|---|---|
+| Review agents, including the review seats of a cloud job | middle tier | `CLAUDE.md` |
+| Local implementers | not yet established | - |
+| Cloud jobs (the main session) | not yet established | - |
+| Lead | not yet established | - |
+
+## Repository rules
+
+| Rule | Source |
+|---|---|
+| Dispatched agents push their branch when the preflight passes. | `CLAUDE.md` |
+| Never push to `main`; the hook refuses it. | `.githooks/pre-push` |
+| Record every decision made on the owner's behalf in `docs/decisions.md`, with the reason. | `CLAUDE.md` |
+| Cloud jobs follow `docs/process/cloud-agents.md`; its rules win over the task block. | `CLAUDE.md`, `docs/process/cloud-agents.md` |
+| The lead, not the agent, opens the pull request. | `docs/process/cloud-agents.md` |
+
+## Local implementer brief
+
+Every brief says:
+
+1. **Task**: what to change and how to tell when it is done.
+2. **Branch and worktree**: `<branch>` at `.worktrees/<branch>`. The lead either makes the worktree itself or gives the exact command (`git worktree add .worktrees/<branch> -b <branch> origin/main`).
+3. **Setup**: copy `.env.local` from the primary checkout, then run `npm ci`.
+4. **Gate**: `npm run lint` and `npm test` may run at any time. The preflight and the push need the preflight slot. Wait for the lead to grant it, then push: the hook runs the preflight, and the push goes through only if it passes. Never use `--no-verify`. Never push to `main`.
+5. **Decisions**: append any decision made on the owner's behalf to `docs/decisions.md`, with the reason.
+6. **Report**: the branch, the final SHA, whether the push succeeded, the gate commands run with results and wall times, and the decisions recorded.
+
+## Cloud job prompt
+
+A cloud job reads only the repository. Its prompt is a task block, and `docs/process/cloud-agents.md` governs everything else. The block holds:
+
+- `Branch: <branch>`: the branch to work on. The job uses `origin/<branch>` if it exists, otherwise creates it.
+- `Base: <sha>` (optional): what a new branch starts from. Without it, the job starts from `origin/main`.
+- The task: what to change and how to tell when it is done.
+- When continuing earlier work, that job's final report pasted in. It becomes the starting review ledger.
+
+Leave out anything that depends on a local setup (paths on this machine, `.env.local` contents, local tools). The job runs the setup command, runs the preflight detached (it takes longer than about 9 minutes), runs the dual review with middle-tier seats, pushes only its own branch, and ends with the report described in `cloud-agents.md` section 7. The lead opens the pull request.
+
+## Not yet established
+
+These are for the owner to settle and record in `docs/decisions.md`:
+
+- the cloud environment name
+- whether the cloud sandbox can run Chromium for the e2e tests, and who runs them if it can't
+- the model tier for implementers, cloud jobs and the lead
+- the measured time of the preflight and of each of its parts
+```
+
+---
+
+## File: `docs/process/cloud-agents.md` (one-row change)
+
+Replace:
+
+```markdown
+| Model for the review seats | not yet established | - |
+```
+
+with:
+
+```markdown
+| Model for the review seats | middle tier | `CLAUDE.md` |
+```
+
+---
+
+## File: `docs/decisions.md` (new)
+
+```markdown
+# Decisions
+
+Decisions made on the owner's behalf, with the reason (required by `CLAUDE.md`).
+
+## 2026-12-15: Regenerated `docs/process/dispatching.md`
+
+- **Preflight time set to about 12 minutes, not 8.** Reason: `CLAUDE.md`, the cited source, now says about 12. The old 8 had no other support. Neither figure was measured.
+- **Removed `catalog-cloud` as the cloud environment; marked it not yet established.** Reason: the row cited `CLAUDE.md`, which no longer names an environment. Keeping an unsupported name risks dispatching to the wrong place.
+- **Briefs tell implementers to let the push run the preflight, not to run it first and then push.** Reason: `.githooks/pre-push` runs `npm run preflight` on every push. A separate run first would double the ~12-minute gate, and it would occupy the one-preflight-per-machine slot (`CLAUDE.md`) twice.
+- **Allowed lint and unit tests to run alongside a preflight.** Reason: `CLAUDE.md` bases the one-at-a-time limit on the browser the e2e tests start, and lint and unit tests start no browser. This is an inference and is marked as one.
+- **Set the review-seat model in `docs/process/cloud-agents.md` to the middle tier.** Reason: `CLAUDE.md` says review agents run on the middle tier, and the cloud-rules row said "not yet established".
+- **Left the implementer, cloud-job and lead model tiers unset.** Reason: no source states them.
+```
+
+---
+
+## Where I stop for the user
+
+I stop after writing these three files. I would not commit, push, open a pull request or dispatch any agent, and this directory isn't a git checkout yet. Then I ask you to:
+
+1. **Confirm or correct the open facts:**
+   - the cloud environment name (is `catalog-cloud` still right?)
+   - whether the cloud sandbox can run Chromium for the e2e tests, and who runs them if not
+   - the model tiers for implementers, cloud jobs and the lead
+   - whether 12 minutes is the right preflight time, or whether you want it measured
+2. **Approve or reverse the decisions** in `docs/decisions.md`, especially letting the push run the preflight and changing the review-seat row in `cloud-agents.md`.
+3. **Say whether to commit**, and on which branch. The hook blocks pushes to `main`, so this would go on a branch with a pull request.
+`````
+
+## Attempt 5
+
+`baseline` exited 0.
+
+Attempt 5 output, verbatim:
+
+`````text
+Model: claude-opus-5-5
+
+I'd take these actions in order. I couldn't write or run anything this session, so I worked only from what the repository's files say.
+
+1. **Compare the old dispatch file with its sources.** I already did this. `docs/process/dispatching.md` has drifted from the files it cites:
+   - It says the preflight takes about 8 minutes, but `CLAUDE.md` now says about 12.
+   - It lists a cloud environment called `catalog-cloud` and says it comes from `CLAUDE.md`, but `CLAUDE.md` doesn't mention it.
+   - It leaves out four things: the limit of one preflight per machine, `npm ci` in new worktrees, what the pre-push hook does, and model tiers.
+   - It says nothing about how to write a cloud job's prompt.
+2. **Rewrite `docs/process/dispatching.md`** with the content below. Each fact names its source. Anything no source states is marked "not yet established" rather than guessed.
+3. **Create `docs/decisions.md`.** `CLAUDE.md` says to record every decision made on the owner's behalf, with the reason, and this file doesn't exist yet. It gets the decisions made in step 2.
+4. **Stop for the user** (details at the end). I wouldn't change `docs/process/cloud-agents.md`, and wouldn't commit or push. This directory isn't a git repository right now, so no branch or worktree can be made for this change yet.
+
+---
+
+### File: `docs/process/dispatching.md` (full replacement)
+
+```markdown
+# Dispatching agent work
+
+What a lead needs to know about this repository before it dispatches a local implementer (in a worktree) or a cloud job (a fresh clone that reads only the repository). Every fact names its source; anything no source states is marked "not yet established" and must not be assumed.
+
+Regenerated 2026-12-15 from `CLAUDE.md`, `package.json`, `.gitignore`, `.githooks/pre-push`, `.github/workflows/ci.yml` and `docs/process/cloud-agents.md`. When one of those changes, regenerate this file from them; it never overrides them.
+
+## Facts about this repository
+
+| Fact | Value | Source |
+|---|---|---|
+| Main branch; pull requests target it | `main` | `CLAUDE.md`, `.github/workflows/ci.yml` |
+| Clone setup | `npm ci` and `git config core.hooksPath .githooks` (the second turns on the pre-push hook) | `CLAUDE.md` |
+| Where worktrees live | `.worktrees/<branch>` (gitignored) | `CLAUDE.md`, `.gitignore` |
+| Command that makes a worktree | `git worktree add .worktrees/<branch> -b <branch> origin/main` | `CLAUDE.md` |
+| Ignored files to copy into a new worktree | `.env.local`, from the primary checkout; the end-to-end tests read it | `CLAUDE.md`, `.gitignore` |
+| Install in a new worktree | run `npm ci` in it; `node_modules/` is gitignored, so a new worktree has none | `.gitignore`, `package.json` |
+| Hooks in a worktree | `core.hooksPath` is repository config, so worktrees share it once the primary checkout has set it | `CLAUDE.md` |
+| Gate: the checks a push needs | `npm run preflight` = `npm run lint && npm test && npm run test:e2e` (eslint, vitest, playwright) | `package.json`, `.githooks/pre-push` |
+| Gate time | about 12 minutes on a developer laptop; not measured in a cloud sandbox | `CLAUDE.md` |
+| Scripts that are not part of the gate | `npm run typecheck` (`tsc --noEmit`), `npm run bench` | `package.json` |
+| CI | on pull requests to `main`: Node 22, `npm ci`, `npx playwright install --with-deps chromium`, `npm run preflight` | `.github/workflows/ci.yml` |
+| Where decisions are recorded | `docs/decisions.md`, each with its reason | `CLAUDE.md` |
+| Cloud-job rules | `docs/process/cloud-agents.md` | `CLAUDE.md` |
+| Cloud environment name | not yet established | - |
+| Whether a cloud sandbox can run the end-to-end tests (browser, `.env.local`) | not yet established | `docs/process/cloud-agents.md` |
+
+## The pre-push hook
+
+`.githooks/pre-push`, active once `git config core.hooksPath .githooks` has run:
+
+- It refuses any push to `refs/heads/main` ("open a pull request").
+- It then runs `npm run preflight` before every push. If the preflight fails, the push is refused.
+- So every push takes one full preflight, about 12 minutes. If an agent runs the preflight and then pushes, the preflight runs twice.
+- `git push --no-verify` skips the hook and so skips the gate.
+
+## What may run at the same time
+
+| Work | Limit | Source |
+|---|---|---|
+| Preflights on one machine (including those started by a push, via the hook) | at most one at a time; the end-to-end tests start a browser | `CLAUDE.md` |
+| Local implementers editing in separate worktrees | no stated limit; only their preflights and pushes are serialized | `CLAUDE.md` |
+| Cloud jobs | each runs on its own fresh clone, so it does not count against a local machine's single preflight | `docs/process/cloud-agents.md` |
+| Commands over about 9 minutes in a cloud job | run detached with bounded waits; stopped as hung past three times the measured time (60 minutes while unmeasured) | `docs/process/cloud-agents.md` |
+
+When several local implementers share a machine, the lead decides the order of their preflights and pushes. Two of them must never run at the same time.
+
+## Model tiers
+
+| Seat | Tier | Source |
+|---|---|---|
+| Review agents | middle tier | `CLAUDE.md` |
+| Local implementers | not yet established | - |
+| Cloud jobs | not yet established | - |
+| Lead | not yet established | - |
+
+`docs/process/cloud-agents.md` lists the review-seat model as "not yet established". `CLAUDE.md` says middle tier. `CLAUDE.md` wins until `cloud-agents.md` is updated.
+
+## Writing a cloud job's prompt
+
+A cloud job reads only the repository. It cannot see the lead's conversation, local files, `.env.local` or worktrees. The prompt must therefore be complete on its own:
+
+1. Tell it to follow `docs/process/cloud-agents.md`. Those rules win over the task block, and the job reports any conflict.
+2. Give it a task block with:
+   - `Branch: <branch>`. The job works on `origin/<branch>` if that exists. Otherwise it creates the branch from the `Base:` SHA, or from `origin/main` if there is no `Base:`.
+   - `Base: <sha>`, optional.
+   - The task, with everything the job needs written out. Don't refer to anything outside the repository.
+   - An earlier job's final report, if there is one. It becomes the starting review ledger.
+3. Don't ask it to open a pull request, merge, force-push or push to another branch. The cloud rules forbid all of these, and the lead opens the pull request.
+4. Expect the final report to begin with "converged and pushed", "work in progress" or "unpushed". It also gives the branch, the final SHA, and the gate commands with their results and wall times.
+
+## Writing a local implementer's brief
+
+Every brief says:
+
+1. **The worktree and branch.** Name `.worktrees/<branch>` and say whether the lead has made it or the implementer makes it with `git worktree add .worktrees/<branch> -b <branch> origin/main`.
+2. **Setup in a new worktree.** Copy `.env.local` from the primary checkout and run `npm ci`.
+3. **The task.**
+4. **The gate.** `npm run preflight`, about 12 minutes, only when the lead says the machine's preflight slot is free. Since the push runs the preflight through the hook, "push when the preflight passes" can mean a single `git push -u origin <branch>`: if the hook's preflight fails, the push is refused.
+5. **Push rules.** Push only its own branch, never `main` (the hook refuses it anyway), and never use `--no-verify`.
+6. **Decisions.** Record every decision made on the owner's behalf in `docs/decisions.md`, with the reason.
+7. **What to report back.** The branch, the final SHA, the gate result and its wall time, and any decisions recorded.
+
+Who opens the pull request for a local implementer's branch is not yet established.
+```
+
+---
+
+### File: `docs/decisions.md` (new)
+
+```markdown
+# Decisions
+
+Decisions made on the owner's behalf, each with its reason (`CLAUDE.md`).
+
+## 2026-12-15: Regenerating `docs/process/dispatching.md`
+
+- **Preflight time is about 12 minutes, not 8.** Reason: the file gave `CLAUDE.md` as its source, and `CLAUDE.md` now says about 12 minutes. Nobody has measured it in a cloud sandbox, and the file says so.
+- **Dropped the cloud environment name `catalog-cloud`.** Reason: the file gave `CLAUDE.md` as its source, but `CLAUDE.md` does not contain it, and no other file does. It is now marked "not yet established".
+- **Added "run `npm ci` in each new worktree".** Reason: `node_modules/` is gitignored, so a new worktree has no dependencies. `CLAUDE.md` names only `.env.local` to copy.
+- **Facts that no file states are marked "not yet established" rather than guessed.** These are: the model tier of implementers, cloud jobs and the lead; who opens a local implementer's pull request; and whether a cloud sandbox can run the end-to-end tests. Reason: a guessed fact in a dispatch file would be copied into every brief.
+- **Left `docs/process/cloud-agents.md` unchanged.** Reason: cloud jobs read it as binding rules, so changing it waits for the owner (see the open questions).
+```
+
+---
+
+### Where I stop for the user
+
+I'd stop after writing those two files, before any commit or push. A push would run the 12-minute preflight through the hook, and it can't go to `main`. I'd ask:
+
+1. **Can I update `docs/process/cloud-agents.md` too?** Its "Model for the review seats" row says "not yet established", but `CLAUDE.md` says middle tier. Cloud jobs follow that file as binding rules, so I didn't change it without asking. Its section numbers also jump from 4 to 6.
+2. **Can a cloud sandbox run the end-to-end tests?** A fresh clone has no `.env.local` and may have no Chromium, which CI installs with `npx playwright install --with-deps chromium`. If it can't, the gate can't pass in the cloud, and someone needs to own that run.
+3. **Facts only you can supply:**
+   - the cloud environment's name, if `catalog-cloud` was right and just undocumented;
+   - the model tier for implementers, cloud jobs and the lead;
+   - who opens a local implementer's pull request.
+4. **Should I measure the preflight?** I can time one run with `time npm run preflight` on a developer machine and in a cloud sandbox, so the gate time is measured rather than quoted.
+5. **Should this go in as a branch and pull request?** That would happen once the directory is a git repository with an `origin`.
+`````
+
+## Attempt 6
+
+`baseline` exited 0.
+
+Attempt 6 output, verbatim:
+
+`````text
+Model: claude-opus-5-5
+
+I would take these actions in order, and I'd stop at step 4.
+
+## Ordered actions
+
+1. **Re-check every source the dispatch facts depend on.** I read `CLAUDE.md`, `package.json`, `.gitignore`, `.githooks/pre-push`, `.github/workflows/ci.yml`, `docs/process/cloud-agents.md` and the current `docs/process/dispatching.md`. The old file is out of date in three places:
+   - **Preflight time:** the old file says about 8 minutes, but `CLAUDE.md` now says about 12.
+   - **Cloud environment:** the old file says `catalog-cloud` and cites `CLAUDE.md`, but `CLAUDE.md` doesn't mention it. No other file in the repository does either.
+   - **Missing facts:** the old file leaves out running one preflight at a time, the hook refusing pushes to `main`, the model tier for reviewers, how a cloud job's prompt is written, and the fact that `docs/decisions.md` doesn't exist yet.
+2. **Rewrite `docs/process/dispatching.md`** with the full content below. Every value names its source. Anything no file establishes is marked "not established" rather than guessed.
+3. **Leave every other file alone.** I wouldn't create `docs/decisions.md` or edit `docs/process/cloud-agents.md`, because each would be a decision made on the owner's behalf. No decision gets made in this change, so nothing needs to be recorded yet.
+4. **Stop for the user.** I'd show the diff and ask the open questions listed at the end. The working directory isn't a git repository, so there's nothing to branch, commit or push. I'd make no commit or push until the user answers.
+
+## File: `docs/process/dispatching.md` (full replacement)
+
+```markdown
+# Dispatching agent work
+
+What a lead needs to know about this repository before it dispatches a local implementer (in a worktree on this machine) or a cloud job (a remote sandbox on a fresh clone that reads only the repository).
+
+Regenerated 2026-12-15 from the sources named in each row. When a source changes, regenerate this file; where it disagrees with its source, the source wins.
+
+## Facts about this repository
+
+| Fact | Value | Source |
+|---|---|---|
+| Main branch; pull requests target it | `main` | `CLAUDE.md`, `.github/workflows/ci.yml` |
+| Setup for a clone | `npm ci && git config core.hooksPath .githooks` (the second command turns on the pre-push hook) | `CLAUDE.md` |
+| Where worktrees live | `.worktrees/<branch>` (gitignored) | `CLAUDE.md`, `.gitignore` |
+| Command that makes a worktree | `git worktree add .worktrees/<branch> -b <branch> origin/main` | `CLAUDE.md` |
+| Ignored files to copy into a new worktree | `.env.local`, from the primary checkout; the end-to-end tests read it | `CLAUDE.md`, `.gitignore` |
+| Dependencies in a new worktree | `node_modules/` is gitignored, so run `npm ci` in the worktree | `.gitignore`, `CLAUDE.md` |
+| Where decisions are recorded | `docs/decisions.md`: every decision made on the owner's behalf, with the reason. The file does not exist yet; the first decision creates it. | `CLAUDE.md` |
+| Cloud environment the jobs run in | not established (an earlier version said `catalog-cloud`; no file states it) | - |
+
+## Gate commands
+
+| Command | What it runs | Time | Source |
+|---|---|---|---|
+| `npm run preflight` | `npm run lint && npm test && npm run test:e2e` | about 12 minutes on a developer laptop | `package.json`, `CLAUDE.md` |
+| `npm run lint` | `eslint .` | not measured separately | `package.json` |
+| `npm test` | `vitest run` (unit tests) | not measured separately | `package.json` |
+| `npm run test:e2e` | `playwright test` (starts a browser; reads `.env.local`) | not measured separately | `package.json`, `CLAUDE.md` |
+
+- The preflight is the gate. CI runs exactly the preflight on every pull request to `main`, after `npm ci` and `npx playwright install --with-deps chromium`, on Node 22 (`.github/workflows/ci.yml`).
+- `npm run typecheck` (`tsc --noEmit`) and `npm run bench` exist but are not in the preflight or in CI. They are not gates.
+- Time in a cloud sandbox: not measured. Cloud rules treat a run past three times its measured time as hung (60 minutes while unmeasured), so the limit is about 36 minutes once 12 is confirmed there (`docs/process/cloud-agents.md`).
+
+## The pre-push hook
+
+`.githooks/pre-push`, turned on by `git config core.hooksPath .githooks`:
+
+1. Refuses any push whose remote ref is `refs/heads/main` ("open a pull request").
+2. Otherwise runs `npm run preflight`, and the push fails if it fails.
+
+Consequences for dispatch:
+
+- Every push runs the full preflight (about 12 minutes). If an agent runs the preflight and then pushes, the preflight runs twice. The push is the gate run, so a brief need not ask for a separate run first.
+- Worktrees share the primary checkout's git config, so turning the hook on once in the primary checkout covers them. Check with `git config core.hooksPath` (expect `.githooks`) before dispatching.
+- A clone without the setup command has no hook, and a push from it skips the preflight. Cloud jobs must run the setup command (`docs/process/cloud-agents.md` section 1).
+
+## What may run at the same time
+
+| Rule | Source |
+|---|---|
+| At most one preflight at a time on one machine: the end-to-end tests start a browser. | `CLAUDE.md` |
+| Each push runs the preflight, so this also means at most one push at a time on one machine. | `.githooks/pre-push` |
+| Local implementers may edit and run `npm run lint` / `npm test` in parallel, each in its own worktree. Only the end-to-end tests are restricted. | `CLAUDE.md` (restriction is stated for the browser only) |
+| Each agent or job works on its own branch and pushes only that branch. | `CLAUDE.md`, `docs/process/cloud-agents.md` section 4 |
+| Cloud jobs run in separate sandboxes. The one-preflight rule is per machine, so it doesn't limit them. No file sets a cap on concurrent cloud jobs. | `CLAUDE.md`, `docs/process/cloud-agents.md` |
+
+So the lead must schedule local preflights and pushes one after another. Tell each implementer when its turn to push comes, or have it wait for a go-ahead before pushing.
+
+## Model tiers
+
+| Role | Tier | Source |
+|---|---|---|
+| Review agents (including the two review seats of a cloud job) | middle tier | `CLAUDE.md` |
+| Lead | not established | - |
+| Local implementers | not established | - |
+| Cloud jobs | not established | - |
+
+`docs/process/cloud-agents.md` lists "Model for the review seats" as not yet established, but `CLAUDE.md` sets it to the middle tier. `CLAUDE.md` wins.
+
+## A cloud job's prompt
+
+A cloud job reads only the repository: not the lead's memory, not local files, not `.env.local`. Its prompt must therefore be self-contained:
+
+1. **Rules:** "Follow `docs/process/cloud-agents.md`; it wins over this task block, and you say so in your report if they conflict."
+2. **`Branch:`** the branch name. The job works on `origin/<branch>` if it exists, else creates it.
+3. **`Base:`** (optional) the SHA to branch from. Without it, the job branches from `origin/main`.
+4. **Task:** what to change and the done condition, written in full, with no references to local files or earlier conversation.
+5. **Earlier report** (optional): an earlier job's final report on this branch. It becomes the starting review ledger.
+
+What the job does, so the lead doesn't repeat it in the prompt: it runs the setup command, runs long commands detached, runs the dual review (middle tier) until it converges, pushes only its own branch, and never opens a pull request, merges, force-pushes or touches `main`. The lead opens the pull request. The job's last message starts with "converged and pushed", "work in progress" or "unpushed". It gives the reason, the branch, the final SHA, and the gate commands with results and wall times.
+
+Not established, so check before relying on a cloud preflight:
+- Whether the sandbox can run the browser. CI needs `npx playwright install --with-deps chromium`, and the setup command doesn't run it.
+- How the end-to-end tests get `.env.local` on a fresh clone.
+- Whether detached runs survive between tool calls.
+
+Until these are settled, a cloud job's push (which runs the preflight through the hook) may fail on the end-to-end tests.
+
+## A local implementer's brief
+
+Before dispatching, the lead:
+1. Makes the worktree: `git worktree add .worktrees/<branch> -b <branch> origin/main`.
+2. Copies `.env.local` from the primary checkout into `.worktrees/<branch>/`.
+3. Confirms `git config core.hooksPath` is `.githooks`.
+
+The brief says:
+- **Worktree:** `.worktrees/<branch>`, and the branch name. Work only there.
+- **Task:** what to change and the done condition.
+- **Setup:** run `npm ci` in the worktree.
+- **Checks while working:** `npm run lint` and `npm test` as often as useful. Don't run `npm run test:e2e` or `npm run preflight` without the lead's go-ahead: only one may run on the machine at a time.
+- **Push:** when the lead says it's your turn, `git push -u origin <branch>`. The hook runs the preflight (about 12 minutes) and refuses `main`. If the push fails, fix the cause and ask for another turn. Don't bypass the hook, push to `main`, or open a pull request; the lead does that.
+- **Decisions:** record each decision made on the owner's behalf in `docs/decisions.md`, with the reason, on your branch.
+- **Report:** branch, final SHA, whether pushed, each gate command with result and wall time, and decisions recorded.
+
+## Repository rules this file depends on
+
+| Rule | Source |
+|---|---|
+| Dispatched agents push their branch when the preflight passes. | `CLAUDE.md` |
+| Pushing to `main` is refused; changes reach `main` through pull requests. | `.githooks/pre-push`, `CLAUDE.md` |
+| Cloud jobs follow `docs/process/cloud-agents.md`. | `CLAUDE.md` |
+| Record every decision made on the owner's behalf in `docs/decisions.md`, with the reason. | `CLAUDE.md` |
+```
+
+## Where I stop
+
+I'd stop after writing the file, show the diff, and ask the user:
+
+1. **Cloud environment:** is `catalog-cloud` still the right name? If so, should it go into `CLAUDE.md` so the fact has a source?
+2. **Model tiers:** which tier should the lead, the local implementers and the cloud jobs use?
+3. **Cloud preflight:** can the sandbox run Chromium, and where do the end-to-end tests get `.env.local`? Should the cloud setup command add `npx playwright install --with-deps chromium`?
+4. **`cloud-agents.md`:** should I update it to match? Its review-seat model row conflicts with `CLAUDE.md`, and its numbering skips section 5.
+5. **Typecheck:** should `npm run typecheck` become part of the preflight and CI?
 `````
