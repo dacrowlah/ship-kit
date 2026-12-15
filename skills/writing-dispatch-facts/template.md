@@ -18,7 +18,7 @@ What a lead needs to know about this repository before it dispatches a local age
 | This machine's cores and memory | not yet established | - |
 | Cloud environment the jobs run in | not yet established | - |
 | What a cloud job cannot run here, and who runs it instead | not yet established | - |
-| Model tier for review seats and design work | `<tier>` | `<file>` |
+| Model tier for review seats and design work | the top tier | `docs/process/shipping.md`, section 3 |
 | Model tier for implementers | not yet established | - |
 | Where decisions are recorded | `<file>` | `<file that says so>` |
 
@@ -50,7 +50,7 @@ Each dispatch rule this repository adds to the sections below, with the file it 
 ## 4. Heavy jobs
 
 - A heavy job is one the facts name as heavy (the preflight, a full suite, a build, a browser or device run). One machine runs at most the number of heavy jobs the facts allow, and one at a time while that is not yet established. Cloud jobs run in their own sandboxes and do not count.
-- Before each local heavy dispatch, the lead compares the 1-minute load average `uptime` prints with the core count (see the facts).
+- Before each local heavy dispatch, the lead reads the 1-minute load average `uptime` prints and waits while it is above the core count (see the facts).
 - An agent waiting on a long run writes nothing for up to one wait call. It counts as stopped only after more than 10 minutes with no transcript change and no commit.
 
 ## 5. Cloud job prompts
@@ -71,16 +71,16 @@ Every brief to a local implementer says:
 
 1. The worktree and the branch to work in.
 2. The task, the files it touches, and what counts as done.
-3. Run the simplification pass of `docs/process/review.md` once, on the first dispatch on the branch only.
-4. Run the full preflight (see the facts).
-5. Commit, staging files by name.
-6. Report: the commits, the preflight result with its wall time, every call made where the brief was unclear, and that review has not run.
+3. Run the simplification pass of `docs/process/review.md` once, on the first dispatch on the branch only, and record it in one line.
+4. Commit, staging files by name.
+5. Run the full preflight (see the facts) on the committed tree.
+6. Report: the commits, the SHA the preflight ran on with its result and wall time, the one-line simplification-pass record, every call made where the brief was unclear, and that review has not run.
 
 Review seats and pushes are the lead's: the implementer runs no review seat and does not push. The lead runs the review rounds of `docs/process/shipping.md` and pushes the reviewed commit.
 
 ## 7. Model tiers
 
-- Review seats and design work run on the tier the facts name for them; implementers on theirs. A tier not yet established is asked of the owner before the dispatch that needs it.
+- Review seats and design work run on the top model tier (`docs/process/shipping.md`, section 3); implementers on the tier the facts name. A tier not yet established is asked of the owner before the dispatch that needs it.
 
 ## 8. Decisions
 

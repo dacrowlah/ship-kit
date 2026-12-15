@@ -11,7 +11,7 @@ These rules bind every cloud job on this repository: a remote sandbox session on
 | Preflight: the checks a push needs | `npm run preflight`, about 12 minutes | `.githooks/pre-push`, `CLAUDE.md` |
 | Detached runs survive between tool calls | not yet established | - |
 | What this sandbox cannot run (browser, device, GPU), and who runs it | not yet established | - |
-| Model for the review seats | the largest model tier | `CLAUDE.md` |
+| Model for the review seats | not yet established | - |
 
 ## 1. Setup
 

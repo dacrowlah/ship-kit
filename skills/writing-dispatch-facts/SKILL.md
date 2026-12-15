@@ -13,12 +13,12 @@ Read `docs/` (every `docs/process/` file included), `CONTRIBUTING.md`, `CLAUDE.m
 
 Record:
 
-- each row of the facts table in `template.md`, with the file that states it. A check is a command a hook, a CI workflow or a documented rule runs, quoted as written; a script a manifest only defines is not a check. A time, a limit, a model tier or an environment is a fact only where a file states it. A row no file states is "not yet established" and goes on the "Not yet established" list.
+- each row of the facts table in `template.md`, with the file that states it. A check is a command a hook, a CI workflow or a documented rule runs, quoted as written; a script a manifest only defines is not a check. A time, a limit, a model tier or an environment is a fact only where a file states it. A row no file states is "not yet established" and goes on the "Not yet established" list. A value the rule text or `docs/process/shipping.md` contradicts, such as a review-seat tier below the top tier, stays out of the table and is a question at the stop.
 - every dispatch rule (worktrees, gates, what runs at once, prompts, briefs, pushes, model tiers, decisions) that is not `template.md`'s own text, with its file and line, and whether the rule text contradicts it.
 
 ## 2. Propose the files, in this order
 
-1. `docs/process/dispatching.md`: `template.md` word for word, with the facts table filled, each value's source in its row, and the "Not yet established" list holding one line per open row. "Repository rules" carries each rule step 1 found that the rule text does not contradict, in its own words with its source. A value step 4 moves from its old site gets the source "moved from `<file>`". On a rerun, keep the existing values and repository rules; a value cited to a file that now states it differently takes the file's value. Take all rule text from `template.md`.
+1. `docs/process/dispatching.md`: `template.md` word for word, with the facts table filled, each value's source in its row, and the "Not yet established" list holding one line per open row. "Repository rules" carries each rule step 1 found that the rule text does not contradict, in its own words with its source. A value step 4 moves from its old site gets the source "moved from `<file>`". On a rerun, keep the existing values and the repository rules the rule text does not contradict; a value its cited file now states differently takes the file's value; each contradicted one, and each value its cited file no longer states, is a question at the stop. Take all rule text from `template.md`.
 2. `.claude/skills/dispatching-agent-work/SKILL.md`, this content; when that path already exists, report it and show its current content instead:
 
    ```markdown
@@ -38,7 +38,7 @@ Record:
    - Dispatch facts (worktrees, gates and times, the pre-push hook, heavy jobs, cloud prompts, implementer briefs, model tiers, decisions): `docs/process/dispatching.md`
    ```
 
-4. For each dispatch fact or rule step 1 found in `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or a `docs/` file outside `docs/process/`: the edit that removes it there, whether the document now carries it or the rule text contradicts it. A line another `docs/process/` file names as its source stays, and the output says so. Every `docs/process/` file, hooks, CI, build files and skills stay as they are.
+4. For each dispatch fact or rule the document now carries that step 1 found in `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or a `docs/` file outside `docs/process/`: the edit that removes it there. A contradicted rule the document does not carry stays where it is and is a question at the stop. A line another `docs/process/` file names as its source stays, and the output says so. Every `docs/process/` file, hooks, CI, build files and skills stay as they are.
 
 ## 3. Stop for the user
 
