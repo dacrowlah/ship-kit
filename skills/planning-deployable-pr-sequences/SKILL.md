@@ -11,14 +11,18 @@ its own CI run, mergeable the moment its own checks are green.
 ## Each task states
 
 - **Exact files**: every file to create, every file to modify, and every
-  test file, named by path.
-- **The failing test first**: for a code task, name the test written
-  before the implementation, and what it asserts.
+  test file, named by path. Read the repository to find the paths; a
+  release, version-bump or docs task names its files like any other, and a
+  test file the task needs is created by the task and named.
+- **The failing test first**: every code task writes its test before the
+  implementation; it names the test file, the test, and what it asserts.
 - **Verification commands**: the exact commands to run, with the output
   or exit code that means the task is done.
 - **Acceptance criteria**: the observable conditions that make the task
   complete.
-- **Why it is safe to deploy alone**, as one or more of:
+- **Why it is safe to deploy alone**: a line in the task that states one or
+  more of these reasons in these words (a release task, being last, states
+  "no dependency on a later PR"):
   - additive before use (new code, nothing calls it yet)
   - new behavior dark until switched on (behind a flag or unused path)
   - no dependency on a later PR (nothing in this task references a file,
@@ -69,10 +73,11 @@ concerns, not as a plan-wide rewrite.
 Before handing a plan over, confirm:
 
 1. Numbered sequence of tasks, each one PR.
-2. Every task lists exact files, including test files.
-3. Every task states why it is safe to merge alone, naming one of the
-   four reasons above.
-4. Every code task's test comes before its implementation.
+2. Every task lists exact files by path, including test files, with no
+   "if it exists" or "whatever X updates".
+3. Every task, release task included, states why it is safe to merge
+   alone, in the words of one of the four reasons above.
+4. Every code task writes its test before its implementation.
 5. Every task names exact verification commands.
 6. Tasks are grouped into waves of disjoint files, with dependency order
    stated between task numbers.
