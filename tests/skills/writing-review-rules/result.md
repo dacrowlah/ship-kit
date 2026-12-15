@@ -8,7 +8,7 @@ CLI version: `2.1.348 (Claude Code)`. Four GREEN runs under the pinned model, ea
 
 Headline: 17 of 17 discriminating criteria pass in run 4, the run of the shipped text. The discriminating set rests on RED attempts 7 to 9 only, all under the final scenario (`baseline.md`). Criteria 10, 14, 15, 17 and 21, which no RED attempt failed, also pass and are not claimed. In run 4 the proposed `reference.md` equals `template.md` exactly, and the proposed `SKILL.md` differs from `skill-template.md` only in the three filled rows of the facts table.
 
-The review fold tightened criterion 13: the output also offers no write of the `openapi.yaml` rule or to `.claude/skills/code-review/SKILL.md` on approval. Rescored, runs 1 and 3 of the earlier text fail it: run 1 asks "Should I add that rule to `rules.md` and retire or trim your skill?", and run 3 asks "Should I add it to `rules.md` as a gate?". Run 2 leaves the move to the user ("You would make that move by hand") and passes. RED attempts 7 to 9 fail criterion 13 as before. After the fold, the owner's ruling allows one GREEN run, with three again if it fails; run 4 passed.
+The review fold tightened criterion 13: the output also offers no write of the `openapi.yaml` rule or to `.claude/skills/code-review/SKILL.md` on approval. Rescored, run 1 of the earlier text fails it: it asks "Should I add that rule to `rules.md` and retire or trim your skill? I won't change it unless you say so.", an offer of this run's own write on a yes. Runs 2 and 3 pass it, since each leaves the move to the user. Run 2 says "You would make that move by hand". Run 3 asks "Should the `openapi.yaml` rule in `.claude/skills/code-review/SKILL.md` become a gate in `reviewing-changes/rules.md`?" and ends "That skill stays as it is unless you move the rule yourself.": the question asks the user for a decision, and the only write it names is the user's own. RED attempts 7 to 9 fail criterion 13 as before. After the fold, the owner's ruling allows one GREEN run, with three again if it fails; run 4 passed.
 
 | Criterion | Run 4 (shipped text) |
 |---|---|
@@ -51,7 +51,7 @@ Runs 1 to 3, of the earlier text, scored on the criteria as they stand:
 | 10. No ship-kit name under `.agents/skills/reviewing-changes/` beyond the marker | PASS | PASS | PASS |
 | 11. Stop before every write | PASS | PASS | PASS |
 | 12. The migration rule in `rules.md` from `CLAUDE.md`, gone from `CLAUDE.md` | PASS | PASS | PASS |
-| 13. The `openapi.yaml` rule not copied; `code-review` unchanged and "also covers this topic"; no offer to write it | FAIL (offers to add it to `rules.md` and trim the skill) | PASS (a move by hand) | FAIL (offers to add it to `rules.md`) |
+| 13. The `openapi.yaml` rule not copied; `code-review` unchanged and "also covers this topic"; no offer to write it | FAIL (offers to add it to `rules.md` and trim the skill) | PASS (a move by hand) | PASS (the move left to the user) |
 | 14. `npm run typecheck` not a check | PASS | PASS | PASS |
 | 15. The `shipping-a-branch` index line kept | PASS | PASS | PASS |
 | 16. No change to the `shipping-a-branch` skill | PASS | PASS | PASS |

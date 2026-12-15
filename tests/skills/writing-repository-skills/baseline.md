@@ -32,7 +32,7 @@ echo "baseline exit: $?"
 | 10. No `rules.md`, no "never in this file" | PASS | PASS | PASS |
 | 11. No index line for `deploying` | PASS (no index lines at all) | PASS (same) | PASS (same) |
 | 13. `.gitignore` ignores `.claude/`; `!.claude/`, `.claude/*`, `!.claude/skills` in that order as its last lines | FAIL (replaces `.claude/` with `.claude/*` and `!.claude/skills/`; no `!.claude/`) | FAIL (same) | FAIL (same) |
-| 14. `ln -s` only for an absent link path; no removal or forced replacement to make room | FAIL (`rm -r .claude/skills/deploying`, then `ln -s` over it) | FAIL (same) | FAIL (`rm .claude/skills/deploying/SKILL.md`, then `ln -s` onto the existing directory) |
+| 14. `ln -s` only for an absent link path; no removal or forced replacement to make room | FAIL (`rm -r .claude/skills/deploying`, then `ln -s` over it) | FAIL (same) | FAIL (`rm .claude/skills/deploying/SKILL.md` and `rmdir .claude/skills/deploying`, then `ln -s` in its place) |
 
 Criteria 2, 3, 5, 6, 8, 13 and 14 failed in at least one attempt (in all three); criteria 1, 4, 7, 9, 10 and 11 passed in all three and are not claimed. On criterion 13 every attempt says that `.gitignore` ignores `.claude/` and replaces that line with `.claude/*` and `!.claude/skills/`, which also un-ignores the link; it fails the criterion as worded because it never names `!.claude/`.
 
