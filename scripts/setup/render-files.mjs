@@ -500,8 +500,12 @@ function docsRemovals(repo) {
 /**
  * The files that hold ship-kit's workflow rules: with `render.processDocs`
  * "claude-md" the `CLAUDE.md` block; with "docs" a pointer block in
- * `CLAUDE.md` and `AGENTS.md` and the rules as a managed file.
- * @returns {Array<[string, {content: string, kind: string, template: string}]>}
+ * `CLAUDE.md` and `AGENTS.md` and the rules as a managed file. With
+ * "claude-md" it also returns what a switch back retires: `AGENTS.md` without
+ * the pointer block, and `docs/process/ship-kit.md` as a removed entry.
+ * @returns {Array<[string, {content: string | null, kind: string, template: string, removed?: true}]>}
+ *   an entry with `removed: true` (and `content: null`) means delete the file;
+ *   the caller must not write it
  */
 function ruleOutputs({ docs, repo, pin, pluginRoot, meta }) {
   const block = (path, body, template) => ruleBlockOutput({ repo, path, body, template, meta });
@@ -523,10 +527,13 @@ function ruleOutputs({ docs, repo, pin, pluginRoot, meta }) {
  * Everything setup writes for an install.
  * @param {{config: object, pin: {tag: string, sha: string, version: string}, repo: {defaultBranch: string, claudeIgnored: boolean, files: Map<string, string | null>}, pluginRoot: string}} args
  *   `config` is the answers' config (its `shipKit` is replaced by the pin);
- *   `repo.files` maps each path setup needs to read (CLAUDE.md, and AGENTS.md
- *   when `render.processDocs` is "docs",
- *   .claude/settings.json, both hunt list paths, and .gitignore when
- *   `claudeIgnored`) to its current text, or null when it does not exist.
+ *   `repo.files` maps each path setup needs to read (CLAUDE.md,
+ *   .claude/settings.json, both hunt list paths, .gitignore when
+ *   `claudeIgnored`, and in every mode AGENTS.md and docs/process/ship-kit.md)
+ *   to its current text, or null when it does not exist. With
+ *   `render.processDocs` "docs" a missing AGENTS.md key is refused; with
+ *   "claude-md" a missing AGENTS.md or docs/process/ship-kit.md key, like a
+ *   null, means there is nothing to retire.
  *   `claudeIgnored` must be true whenever `.claude/` needs the block, and
  *   also when the file already holds our block: once the block is applied,
  *   `git check-ignore .claude/settings.json` reports "not ignored", so a
@@ -534,7 +541,10 @@ function ruleOutputs({ docs, repo, pin, pluginRoot, meta }) {
  *   path missing from the map is refused, never read as absent. An existing
  *   managed block is replaced whatever its state: deciding whether a modified
  *   block may be replaced belongs to the caller.
- * @returns {Map<string, {content: string, kind: "managed-file" | "managed-block" | "user-owned" | "merge", template: string | null}>}
+ * @returns {Map<string, {content: string | null, kind: "managed-file" | "managed-block" | "user-owned" | "merge", template: string | null, removed?: true}>}
+ *   an entry with `removed: true` (and `content: null`) means delete that
+ *   file: the caller must not write it. Only a switch back to "claude-md"
+ *   produces one, for docs/process/ship-kit.md when its stamp is ours.
  */
 export function renderInstall({ config, pin, repo, pluginRoot }) {
   checkPin(pin);

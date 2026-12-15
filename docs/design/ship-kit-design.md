@@ -1959,7 +1959,9 @@ it writes `docs/process/ship-kit.md` from
 `templates/files/ship-kit-process.md` as a managed file and a one-line
 pointer block in `CLAUDE.md` and `AGENTS.md`, and an update from
 `"claude-md"` to `"docs"` replaces the old `CLAUDE.md` block with the
-pointer block. The writer skills and the memory skills run from the setup
+pointer block; the switch back replaces the pointer with the full block,
+removes the `AGENTS.md` pointer block and deletes `docs/process/ship-kit.md`
+when its stamp is ours. The writer skills and the memory skills run from the setup
 skill on a yes, never from the scripts.
 
 Owner rulings, 2026-12-15, the owner's answers verbatim:
@@ -2214,8 +2216,9 @@ covering the lines between. The config carries `shipKit.version` and
    `AGENTS.md`, and the rules render to `docs/process/ship-kit.md` from
    `templates/files/ship-kit-process.md`. Rendering with `"claude-md"` over a
    repository that holds those files removes the `AGENTS.md` pointer block
-   and the process file when its stamp is ours (an output entry with
-   `content: null`).
+   and the process file when its stamp is ours. The process file comes back
+   as an output entry with `removed: true` and `content: null`; the caller
+   deletes that file and never writes it.
 6. **Show a diff** of every file against the working tree; write only on
    approval.
 7. **Validate**: config against the schema; the rendered YAML with
