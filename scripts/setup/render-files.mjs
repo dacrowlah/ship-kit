@@ -690,7 +690,9 @@ function gitignoreOutput({ skill, repo, pluginRoot, meta }) {
  *   `target`; an entry with `removed: true` (and `content: null`) means
  *   delete that file or link: the caller must not write it. Only a switch
  *   back to "claude-md" produces one, for the SKILL.md when its stamp is ours
- *   and for the link when its target is exactly ours.
+ *   and it still carries setup's marker, and for the link when its target is
+ *   exactly ours and the SKILL.md it reaches, if any, still carries setup's
+ *   marker.
  */
 export function renderInstall({ config, pin, repo, pluginRoot }) {
   checkPin(pin);
