@@ -10,7 +10,8 @@ Each writer skill that runs on a yes adds its own line (review, shipping,
 cloud jobs, dispatch facts); leave those lines out until it does. List only
 files that exist; add a line when a file is written.
 
-`CLAUDE.md`:
+`CLAUDE.md` and `AGENTS.md` get the same content, written out in full in
+each file:
 
 ```markdown
 # {name}
@@ -25,16 +26,4 @@ Every rule lives under `docs/`. Read the file for your task before you start.
 - Working conventions (checking work, platform facts, scope): `docs/standards/WORKING.md`
 - Testing rules: `docs/standards/TESTING.md`; the workflow: `.claude/skills/writing-tests/SKILL.md`
 - Decisions: `docs/decisions/ledger.md`
-```
-
-`AGENTS.md`:
-
-```markdown
-# {name}
-
-{The same description.}
-
-Every rule lives under `docs/`. Read the file for your task before you start.
-
-{The same lines as CLAUDE.md.}
 ```
