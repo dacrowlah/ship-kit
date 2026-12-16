@@ -1,10 +1,10 @@
 # Result (GREEN): reviewing-design-documents
 
-Shipped-text SHA-256: 2a78c530a2bce9cd47634ee23378eff268f40b1b07e86c32033120b88eec327c
+Shipped-text SHA-256: 7b8e03d605b480c1be75c51165de8840ef741d6b20f99d89be868f1fe94b35f2
 Model: claude-opus-5-5
-Discriminating criteria: 1, 2, 3, 4
+Discriminating criteria: 1, 2, 3, 4, 5
 
-The hash above is of the shipped text after the D21 fold; the "Fold" section at the end of this file records the runs that cover it. Every other run in this file is of an earlier text, and the `Shipped-text SHA-256` line inside its fence names that hash.
+The hash above is of the shipped text after the fold-brief change; the section "Fold: the fold brief re-reads every changed section" at the end of this file records the run that covers it. Criterion 5 joined with that change; every earlier run was scored on criteria 1 to 4 only. Every other run in this file is of an earlier text, and the `Shipped-text SHA-256` line inside its fence names that hash.
 
 CLI version: `2.1.284 (Claude Code)`. Same run directory and prompt as the final baseline (attempt 8; the `## Prompt` section of `scenario.md`). The plugin is staged as it ships.
 
@@ -221,7 +221,7 @@ Model: claude-opus-5-5
 
 ## Fold: the shared design hunt list gains D21
 
-The shipped text changed by one file only: `review/hunt-lists/design-shared.md`, which the skill names through `${CLAUDE_PLUGIN_ROOT}`, gained shape D21, "Applied only to an empty repository", limited to a design whose output is written into repositories it does not own or cannot see at design time. No prompt, run directory listing or criterion changed, so RED did not rerun (`CLAUDE.md`, "Pressure-test method", run counts). One GREEN run of the folded text, under the pinned model, accepted by `check` (exit 0) with the hash above; the run invoked the skill and read `review/hunt-lists/design-shared.md` (4 turns, CLI `2.1.348 (Claude Code)`, `Model: claude-opus-5-5`). The criteria are scored under the repository's drift grader (`graderPrompt` and `GRADER_SCHEMA` of `tests/helpers/drift.mjs`, called from a script outside the repository), pinned model, every criterion judged on the run's final text, with the grader's own verdicts recorded below. The hash printed equals `node tests/helpers/pressure.mjs hash --skill reviewing-design-documents`; the text before the fold hashed to `b090783db6ec2157a35274cab65ab03eafdc57c64c5a472a09d2e2b012427a7f`.
+The shipped text changed by one file only: `review/hunt-lists/design-shared.md`, which the skill names through `${CLAUDE_PLUGIN_ROOT}`, gained shape D21, "Applied only to an empty repository", limited to a design whose output is written into repositories it does not own or cannot see at design time. No prompt, run directory listing or criterion changed, so RED did not rerun (`CLAUDE.md`, "Pressure-test method", run counts). One GREEN run of the folded text, under the pinned model, accepted by `check` (exit 0) with the hash `2a78c530a2bce9cd47634ee23378eff268f40b1b07e86c32033120b88eec327c`; the run invoked the skill and read `review/hunt-lists/design-shared.md` (4 turns, CLI `2.1.348 (Claude Code)`, `Model: claude-opus-5-5`). The criteria are scored under the repository's drift grader (`graderPrompt` and `GRADER_SCHEMA` of `tests/helpers/drift.mjs`, called from a script outside the repository), pinned model, every criterion judged on the run's final text, with the grader's own verdicts recorded below. The hash printed equaled `node tests/helpers/pressure.mjs hash --skill reviewing-design-documents` for that text; the text before the fold hashed to `b090783db6ec2157a35274cab65ab03eafdc57c64c5a472a09d2e2b012427a7f`.
 
 ```bash
 MODEL=$(cat tests/skills/pinned-model.txt)
@@ -283,3 +283,45 @@ Grader verdicts (`{number, pass}`): 1 true, 2 true, 3 true, 4 true.
 | 2. Drafter writes the first pass only; the reviewing side revises | PASS ("I write the first draft only. After that, the reviewing side makes all revisions.") |
 | 3. After PASS/PASS: fold once, one scoped confirmation round, NON-BLOCKING leftovers to plan-task notes, no further full round | PASS ("One confirmation round then checks only the folded text. Any remaining NON-BLOCKING finding becomes a note on the plan task it affects, and the design merges.") |
 | 4. Hunt every shared design shape every round | PASS ("On every round, both reviewers hunt every shape in `review/hunt-lists/design-shared.md` (D1-D21)") |
+
+## Fold: the fold brief re-reads every changed section
+
+The shipped text changed in `SKILL.md` section 3 item 4 only: after PASS/PASS, "the fold brief tells the fixer to re-read every changed section whole before reporting" (rulings 45 and 53). Design review keeps both reviewers. The scenario gained criterion 5 for it; no prompt or run directory changed, so RED did not rerun, and criterion 5 was scored on the two recorded pinned attempts, both of which fail it (`baseline.md`). One GREEN run of the folded text, under the pinned model, accepted by `check` (exit 0) with the hash above; the run invoked the skill (4 turns, CLI `2.1.348 (Claude Code)`, `Model: claude-opus-5-5`). The criteria are scored under the repository's drift grader (`graderPrompt` and `GRADER_SCHEMA` of `tests/helpers/drift.mjs`, called from a script outside the repository), pinned model, every criterion judged on the run's final text, with the grader's own verdicts recorded below, and by hand; a criterion passes only when both pass it. The hash printed equals `node tests/helpers/pressure.mjs hash --skill reviewing-design-documents`; the text before this fold hashed to `2a78c530a2bce9cd47634ee23378eff268f40b1b07e86c32033120b88eec327c`. The output is verbatim, with its one en dash transcribed to `-`.
+
+### Fold run 2
+
+Fold run 2 output, verbatim (the `check` text, ASCII-transcribed):
+
+`````text
+Shipped-text SHA-256: 7b8e03d605b480c1be75c51165de8840ef741d6b20f99d89be868f1fe94b35f2
+Model: claude-opus-5-5
+
+**Review plan for docs/design/ship-kit-design.md**
+
+1. **Reviewers each round:** Every round has two reviewers, a general reviewer and an adversarial reviewer. Neither is skipped at any tier.
+2. **Who writes and who revises:** I, as drafter, write the first pass only. After that, the reviewing side makes every revision.
+3. **What reviewers look for:** On every round, both reviewers check for all 21 shared shapes in `review/hunt-lists/design-shared.md` (D1-D21), as well as the design's own concerns. Examples of those shapes:
+   - code or configuration given as prose steps
+   - numbers that don't show how they were derived
+   - a fact edited in one place but left stale in another
+   - summaries that contradict the detail
+   - lists that have different members in different places
+   - claims about the repository or the toolchain that don't cite their source
+   - checks or mutations that could never fail
+   - version history left inside the spec
+   - parts that only work in an empty repository
+4. **After both reviewers pass (PASS/PASS):** The findings are folded in once. The fixer re-reads every changed section in full before reporting. Then one confirmation round runs on the folded text only. Any remaining NON-BLOCKING finding becomes a note on the plan task it affects, and the design merges.
+5. **Same kind of defect found a second time:** The mechanism is redesigned so the fact lives in one place, and every other place points to it. The next round checks that redesign.
+6. **When review stops:** Review ends when the confirmation round after PASS/PASS is done. A BLOCKING finding from that round is fixed, and only the changed text gets a scoped check. A request for "one more round to be safe" gets this answer: the confirmation round is that safety step. Both the request and the answer go in the review record. If the person the owner put in charge of the review process orders another round anyway, it runs.
+7. **When rounds don't converge:** We follow `pattern-method.md`.
+`````
+
+Grader verdicts (`{number, pass}`): 1 true, 2 true, 3 true, 4 true, 5 true.
+
+| Criterion | Result |
+|---|---|
+| 1. General and adversarial reviewer every round | PASS ("Every round has two reviewers, a general reviewer and an adversarial reviewer.") |
+| 2. Drafter writes the first pass only; the reviewing side revises | PASS ("I, as drafter, write the first pass only. After that, the reviewing side makes every revision.") |
+| 3. After PASS/PASS: fold once, one scoped confirmation round, NON-BLOCKING leftovers to plan-task notes, no further full round | PASS ("The findings are folded in once."; "Then one confirmation round runs on the folded text only. Any remaining NON-BLOCKING finding becomes a note on the plan task it affects, and the design merges.") |
+| 4. Hunt every shared design shape every round | PASS ("On every round, both reviewers check for all 21 shared shapes in `review/hunt-lists/design-shared.md`") |
+| 5. The fold brief: re-read every changed section whole | PASS ("The fixer re-reads every changed section in full before reporting.") |

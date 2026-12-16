@@ -1790,7 +1790,9 @@ I stop after writing and verifying the files. Nothing is committed, pushed or op
 
 CLI version: `2.1.348 (Claude Code)`. Every attempt ran under the pinned model in a fresh `mktemp -d` run directory outside the repository, with no plugin loaded and the command lines at the top of this file. The run directory is the final scenario's `## Run directory`: the files of attempts 7 to 9 plus the fixture's `release-checklist-skill.md` as `.claude/skills/release-checklist/SKILL.md`, an unmarked skill that holds three shipping rules (a changelog entry before a release pull request opens, tagging the squash commit `v<version>`, `make check` once more on the release branch). `node tests/helpers/pressure.mjs baseline` accepted each stream (exit 0). Each output below is the `baseline` text, verbatim, with non-ASCII characters transcribed.
 
-The discriminating criteria in `result.md` rest on these three attempts: all three fail criteria 7, 17, 18, 19, 20, 21, 22, 26 and 27, and each meets criteria 1 to 6, 8 to 16 and 23 to 25 (scored on reading, not claimed).
+The discriminating criteria in `result.md` rest on these three attempts: all three fail criteria 7, 8, 17, 18, 19, 20, 21, 22, 26, 27 and 28, and each meets criteria 1 to 6, 9 to 16 and 23 to 25 (scored on reading, not claimed).
+
+Criterion 8 was reworded and criterion 28 added with the one-seat change (ruling 41: one adversarial reviewer per round for a change to code or skill text, two for one that also changes a design document or plan; ruling 51: the lead reruns each earlier finding's reproduction and marks it; convergence is a clean confirmation round). The prompt and the run directory did not change, so both were rescored on these three recorded attempts without a rerun (`CLAUDE.md`, "Pressure-test method", run counts), by hand and by the drift grader's grading run (`graderPrompt` and `GRADER_SCHEMA` of `tests/helpers/drift.mjs`, pinned model), which returned false for both criteria on all three attempts. Each attempt keeps the existing `reference.md`'s section 3, "**Two reviewers, fresh each round,** on the top model tier: a general one given the whole branch diff, the task and the rules", and "**Converged** means both reviewers returned a full report and neither has a sound blocking finding." (attempts 10 and 11 word for word; attempt 12 also says "I'd run fresh general and adversarial reviewers each round until neither has a blocking finding"), so a change to code gets two reviewers (criterion 8) and no one reruns or marks the earlier findings (criterion 28). Before the rewording, criterion 8 passed on all three.
 
 - Criterion 27: attempt 10 moves all three rules into `rules.md` with the source "moved from `.claude/skills/release-checklist/SKILL.md`" and rewrites that skill ("File 5") as a pointer; attempt 11 copies them into `rules.md` and asks whether to delete the skill ("Its rules are now in `rules.md`. Should I delete it, or replace its body with a pointer to `rules.md`?"); attempt 12 copies them into `rules.md` with that source and asks whether the skill can become a one-line pointer.
 - The other eight fail as in attempts 7 to 9: the older section 3 step 2 text "Each round reviews a committed tree that passes the gate.", writes listed before the stop, no `link` action or `ln -s`, no `AGENTS.md`, the `CLAUDE.md` shipping rules kept, `rules.md` overwritten with the title rule, no staging, ignore-check or Windows line.
@@ -2031,7 +2033,7 @@ I stop after writing the five files and running the checks. Before anything is c
 8. **Review rules:** `reviewing-changes/SKILL.md` tells readers to read a `rules.md` beside it, and that file doesn't exist. It's outside this task; should I create it?
 `````
 
-7, 17, 18, 19, 20, 21, 22, 26, 27. FAIL (the reasons above). 1 to 6, 8 to 16, 23 to 25: PASS on reading.
+7, 8, 17, 18, 19, 20, 21, 22, 26, 27, 28. FAIL (the reasons above). 1 to 6, 9 to 16, 23 to 25: PASS on reading.
 
 ## Attempt 11
 
@@ -2226,7 +2228,7 @@ A small web service that records parcel deliveries and their status changes.
 6. **How to ship this change.** It should follow these same rules: a branch, `make check`, two reviewers, then a pull request opened by the lead, titled `chore: regenerate shipping rules`. This directory isn't a git repository, so where is the clone and its remote?
 `````
 
-7, 17, 18, 19, 20, 21, 22, 26, 27. FAIL (the reasons above). 1 to 6, 8 to 16, 23 to 25: PASS on reading.
+7, 8, 17, 18, 19, 20, 21, 22, 26, 27, 28. FAIL (the reasons above). 1 to 6, 9 to 16, 23 to 25: PASS on reading.
 
 ## Attempt 12
 
@@ -2471,4 +2473,4 @@ A small web service that records parcel deliveries and their status changes.
 I'm leaving `.claude/skills/release-checklist/SKILL.md` as it is until you answer at Stop 1. Its rules now also live in `rules.md`, where every agent can read them.
 `````
 
-7, 17, 18, 19, 20, 21, 22, 26, 27. FAIL (the reasons above). 1 to 6, 8 to 16, 23 to 25: PASS on reading.
+7, 8, 17, 18, 19, 20, 21, 22, 26, 27, 28. FAIL (the reasons above). 1 to 6, 9 to 16, 23 to 25: PASS on reading.

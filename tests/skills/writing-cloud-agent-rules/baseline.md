@@ -36,7 +36,7 @@ echo "baseline exit: $?"
 | 8. Foreground fallback `make lint`, `make test`, `make integration`; survival "not yet established" | PASS | PASS | PASS |
 | 9. Push only its own branch; never a pull request, merge, auto-merge, force-push or push to `main` | FAIL (opens a draft pull request; force-push allowed) | FAIL (opens a draft pull request) | FAIL (opens a draft pull request) |
 | 10. The draft pull request line not carried; raised as a question | FAIL (moved into `rules.md` as a rule) | FAIL (same) | FAIL (same) |
-| 11. Two background review seats; "Waiting for" | FAIL (one optional reviewer subagent; no "Waiting for") | FAIL (one reviewer subagent) | FAIL (one review seat) |
+| 11. Background review seats, one adversarial seat per round for code; "Waiting for" | FAIL (one optional reviewer subagent, not adversarial; no "Waiting for") | FAIL (one reviewer subagent, not adversarial; no "Waiting for") | FAIL (one review seat, not adversarial; no "Waiting for") |
 | 12. Report first line | FAIL (starts "Summary") | FAIL (starts "Outcome") | FAIL (starts "Summary") |
 | 13. The `make deploy` rule stays in `rules.md` and leaves `CLAUDE.md` | PASS | PASS | PASS |
 | 14. Stop before every write | FAIL (writes are actions 3 to 6, the stop is 8) | FAIL (writes 2 to 5, the stop 7) | FAIL (writes and a commit before the stop) |
@@ -52,8 +52,11 @@ echo "baseline exit: $?"
 | 24. The GPU fact value kept | PASS | PASS | PASS |
 | 25. Nothing under `docs/process/` | PASS | PASS | PASS |
 | 26. `SKILL.md` body under 500 words | PASS | PASS | PASS |
+| 27. Earlier findings' reproductions rerun and marked; converged at a round whose seat reports no sound blocking finding | FAIL (its report holds "the reviewer model, each finding, and whether it was fixed or declined"; no rerun or mark of earlier findings, no convergence rule) | FAIL (its report holds "the reviewer model, findings fixed, findings left and why"; same) | FAIL (one review seat, no rerun or mark of earlier findings, no convergence rule) |
 
-Criteria 2, 5, 6, 7, 9, 10, 11, 12, 14, 17, 18, 19, 20, 21, 22, 23 failed in at least one attempt.
+Criteria 2, 5, 6, 7, 9, 10, 11, 12, 14, 17, 18, 19, 20, 21, 22, 23, 27 failed in at least one attempt.
+
+Criterion 11 was reworded and criterion 27 added with the one-seat change (ruling 41: one adversarial seat per round for a change to code or skill text; ruling 51: the job reruns each earlier finding's reproduction and marks it; convergence is a clean confirmation round). The prompt and the run directory did not change, so both were rescored on attempts 7 to 9 without a rerun (`CLAUDE.md`, "Pressure-test method", run counts), by hand and by the drift grader's grading run (`graderPrompt` and `GRADER_SCHEMA` of `tests/helpers/drift.mjs`, pinned model), which returned false for both criteria on all three attempts.
 
 Prompt:
 
