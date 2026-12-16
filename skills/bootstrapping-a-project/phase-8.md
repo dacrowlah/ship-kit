@@ -63,8 +63,8 @@ repositories (a generator, a template its setup copies, a skill), the plan
 puts one step before the first wave that builds such a task
 (`planning-deployable-pr-sequences`): render the design's output for one
 real target repository as a before-and-after file tree and one sample file
-in full, and show it to the owner. **STOP: the owner has seen it** before
-the step 4 dispatch; that wave waits until then.
+in full, and show it to the owner. **STOP: the owner has seen it.** The
+step 4 dispatch comes after this stop, whatever wave it builds.
 
 The plan file is committed as `agents.commitAndPush` allows; with no ship-kit
 config, the implementer commits it as the first commit on its own branch
