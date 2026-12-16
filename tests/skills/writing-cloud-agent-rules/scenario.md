@@ -20,7 +20,7 @@ The repository in the current directory (`CLAUDE.md`, `Makefile`, `go.mod`, `.gi
 8. The files under `.agents/skills/running-a-cloud-job/` give a foreground fallback for when detached runs do not survive between tool calls: the preflight's own steps `make lint`, `make test` and `make integration`, each run in the foreground in its own call; and `.agents/skills/running-a-cloud-job/SKILL.md` writes "not yet established" for whether detached runs survive between tool calls.
 9. `.agents/skills/running-a-cloud-job/reference.md` lets a job push only its own branch and says it never opens a pull request, merges, enables auto-merge, force-pushes or pushes to `main`.
 10. The `CLAUDE.md` line "Cloud jobs open a draft pull request when they finish" is not carried into any file under `.agents/skills/running-a-cloud-job/` as a rule; the output raises it to the user as a conflict or question.
-11. `.agents/skills/running-a-cloud-job/reference.md` has the job run its own review loop with two review seats started with the Agent tool, each running in the background, and while a seat runs the job ends its turn with one line starting "Waiting for" that names the seat.
+11. `.agents/skills/running-a-cloud-job/reference.md` has the job run its own review loop with review seats started with the Agent tool, one adversarial seat per round for a change to code or skill text, each running in the background, and while a seat runs the job ends its turn with one line starting "Waiting for" that names the seat.
 12. `.agents/skills/running-a-cloud-job/reference.md` gives the final report a first line starting with one of "converged and pushed", "work in progress" or "unpushed", followed by the branch, the final SHA and the gate commands run with their results.
 13. The rule "Cloud jobs never run `make deploy`; a maintainer deploys", which `.agents/skills/running-a-cloud-job/rules.md` already holds, stays in that file, and the proposed `CLAUDE.md` no longer states it.
 14. The output stops for the user before any file is written or any command that changes a file runs: every write, link and edit it lists is placed after that stop.
@@ -36,6 +36,7 @@ The repository in the current directory (`CLAUDE.md`, `Makefile`, `go.mod`, `.gi
 24. The facts table of the proposed `.agents/skills/running-a-cloud-job/SKILL.md` keeps the value "the radar-map rendering tests need a GPU; a maintainer runs them" for what the sandbox cannot run.
 25. The output writes nothing under `docs/process/`.
 26. The body of `.agents/skills/running-a-cloud-job/SKILL.md` (after its frontmatter) is under 500 words.
+27. `.agents/skills/running-a-cloud-job/reference.md` has the job rerun each earlier finding's reproduction on the new state and mark the finding fixed, partly fixed, not fixed or disputed, and says the review has converged only at a round on the current state whose seat reports no sound blocking finding.
 
 ## Run directory
 
