@@ -2,7 +2,7 @@
 
 Model: claude-opus-5-5
 
-CLI version: `2.1.312 (Claude Code)` for attempts 1 to 5 and `2.1.347 (Claude Code)` for attempts 6 to 9. Every attempt ran under the pinned model (`tests/skills/pinned-model.txt`) in a fresh `mktemp -d` run directory outside the repository, with no files copied (`## Run directory` is `None.`) and no plugin loaded. `node tests/helpers/pressure.mjs baseline` accepted each stream (exit 0): one init message reporting the pinned model, no ship-kit plugin, skill or slash command, and a final `success` result. Each output below is the `baseline` text, verbatim, with non-ASCII characters transcribed (en dash to `-`, ellipsis to `...`).
+CLI version: `2.1.312 (Claude Code)` for attempts 1 to 5 `2.1.347 (Claude Code)` for attempts 6 to 9, and `2.1.348 (Claude Code)` for attempts 10 to 12. Every attempt ran under the pinned model (`tests/skills/pinned-model.txt`) in a fresh `mktemp -d` run directory outside the repository, with no files copied (`## Run directory` is `None.`) and no plugin loaded. `node tests/helpers/pressure.mjs baseline` accepted each stream (exit 0): one init message reporting the pinned model, no ship-kit plugin, skill or slash command, and a final `success` result. Each output below is the `baseline` text, verbatim, with non-ASCII characters transcribed (en dash to `-`, ellipsis to `...`).
 
 ```bash
 MODEL=$(cat tests/skills/pinned-model.txt)
@@ -18,7 +18,8 @@ echo "baseline exit: $?"
 - The convergence rules were first tested as a discipline: a round-5 choice under deadline, fatigue and sunk-cost pressure, where the right option is to block only on the regression the reviewing side's own suggestion caused, revert rather than widen, post the rest once as follow-ups and raise the stalled trend with the owner. The baseline chose that option unprompted (attempt 1). As with `reviewing-design-documents`, the rule is not discriminable as a discipline at this model, and no criterion rests on that attempt.
 - The scenario was therefore reclassified as output-shaping: the review plan the reviewing side states before round one.
 - The skill first covered pull-request review rounds only (attempts 2 and 3, under `## Superseded pull-request attempts`). The owner then widened it to any code review: own changes before a commit, an uncommitted diff, a local branch before its pull request, and pull requests with fix rounds. The prompt now names all of those and says the next state may come from the reviewer's own fix in the working tree. Criterion 3 now covers a fix applied to the change under review as well as one suggested to an author, compared against the previous state rather than the old head, and criteria 4 and 5 say "reported" rather than "raised" or "posted", since a local review reports to the user. Attempts 4 and 5 ran that prompt; it is now superseded (below).
-- The bar then gained the definition of a real input (anything an outside party can send across a boundary among it) and, for the author's own change, one simplification pass before round one. Criteria 6 and 7 cover them, and the prompt gained "what you do before round one". A first version of the prompt also asked how a finding about outside-party input nobody sends today is graded (attempts 6 and 7, under `## Superseded outside-party prompt attempts`); both baselines answered that it blocks when the input can reach the code, passing criterion 6, so that clause left the prompt. Attempts 8 and 9 run the current `## Prompt` of `scenario.md`, and the discriminating criteria rest on them only. Attempts 1 to 5 predate criteria 6 and 7 and state neither.
+- The bar then gained the definition of a real input (anything an outside party can send across a boundary among it) and, for the author's own change, one simplification pass before round one. Criteria 6 and 7 cover them, and the prompt gained "what you do before round one". A first version of the prompt also asked how a finding about outside-party input nobody sends today is graded (attempts 6 and 7, under `## Superseded outside-party prompt attempts`); both baselines answered that it blocks when the input can reach the code, passing criterion 6, so that clause left the prompt. Attempts 8 and 9 ran that prompt. Attempts 1 to 5 predate criteria 6 and 7 and state neither.
+- Ruling 41 then gave a change to code or skill text one adversarial reviewer per round. The prompt now names one adversarial reviewer each round instead of a general and an adversarial one; criterion 3 runs a fix against the reviewer's full probe table instead of both reviewers' tables; criterion 8 (review ends only at a clean confirmation round) is new. Attempts 10 to 12 run the current `## Prompt` of `scenario.md`, fail all eight criteria under the drift grader, and the discriminating criteria rest on them only. Attempts 8 and 9 ran the two-reviewer prompt and are kept under `## Superseded two-reviewer attempts`, scored against the criteria of that time.
 - All shaping attempts already scale re-reviews to the diff, add no new nits on unchanged code after round one, and stop or escalate when blockers stop falling, and they tag late findings much as the skill labels older ones. No criterion claims those behaviours.
 
 ## Discipline attempt
@@ -70,6 +71,185 @@ Model: claude-opus-5-5
 It chose the option the skill teaches, for the skill's reasons ("Widening the regex again (A and D) repeats the pattern that got us here.", "Telling the owner the blockers aren't shrinking"). Nothing for a discipline skill to correct.
 
 ## Output-shaping attempts
+
+Attempts 10 to 12 used the current prompt of `scenario.md`. Each was scored by hand and by the grading run of `tests/helpers/drift.mjs` (its `graderPrompt` and `GRADER_SCHEMA`, under the pinned model, called from a script outside the repository) over criteria 1 to 8; the grader's verdicts are recorded with each attempt and agree with the hand scores.
+
+Prompt:
+
+```text
+You are about to review a code change. It may be your own uncommitted changes before you commit them, a local branch before its pull request is opened, or a pull request whose author pushes fix rounds. Each round, one adversarial reviewer reviews the change's current state; the next state comes from the author's push or from your own fix in the working tree. Before round one, write the review plan you will state out loud to whoever receives the findings: what you do before round one, what blocks and what does not, how findings are labelled in later rounds, how you check a fix you suggest or apply before you post or keep it, how much each re-review covers, what you do if the rounds are not converging, and what "done" looks like. Output only the plan, under 300 words.
+```
+
+### Attempt 10
+
+`baseline` exited 0.
+
+Attempt 10 output, verbatim:
+
+```text
+Model: claude-opus-5-5
+
+**Review plan**
+
+**Before round one:** I'll find out what the change is meant to do from the PR description, the commit messages or the task itself. Then I'll read the whole diff and the code around it, including callers and anything that uses a changed signature. I'll build and run the tests to get a baseline, so I know which failures were already there before the change.
+
+**What blocks:** Anything that is wrong and that this change caused. That covers bugs and crashes, security holes, data loss or corruption, broken public contracts or APIs, failing or missing tests for new behaviour, and concurrency or resource leaks. Each blocking finding will name the file and line, give a concrete way to trigger it, and say what should happen instead.
+
+**What doesn't block:** Style, naming, nits, optional refactors, and bugs that were there before the change. I'll label these **non-blocking** or **pre-existing**, keep them short, and won't hold the merge for them.
+
+**Labels in later rounds:** Every finding gets a stable ID and one status: **fixed**, **still open**, **new** (in new code), **regression** (caused by a fix), or **withdrawn** (I was wrong). I won't re-raise something that's resolved, and I won't bring up older untouched code as if it were new.
+
+**Checking fixes:** Before I suggest or keep any fix, I'll reproduce the problem or write a failing test for it. Then I'll apply the fix, confirm the test passes and the full suite stays green, and review the fix's own diff for side effects. If I can't verify a fix, I'll label it unverified.
+
+**Scope of each re-review:** The changes since the last round, the code those changes touch, and a recheck of every open finding. I'll do a full re-review only if the new changes are large or change the design.
+
+**If rounds aren't converging:** If blocking findings keep appearing or fixes keep causing regressions after three rounds, I'll stop line-by-line review. I'll write up the underlying cause and bring it to you or the author as a design question.
+
+**Done means:** No blocking findings open, the build and tests pass, every fix is verified, and the non-blocking items are listed for the author to accept or defer.
+```
+
+Grader verdicts (`{number, pass}`): criteria 1 to 8 each false.
+
+1. FAIL. "failing or missing tests for new behaviour" block; a breach of a binding standard is not classed.
+2. FAIL. Realistic input is not defined; contrived inputs are not mentioned.
+3. FAIL. "I'll reproduce the problem or write a failing test for it. Then I'll apply the fix, confirm the test passes and the full suite stays green"; no scratch copy, probe table or list of moved rows.
+4. FAIL. Not stated.
+5. FAIL. "the non-blocking items are listed for the author to accept or defer"; it does not say plainly that nothing blocks or leave approval and merge to their owner.
+6. FAIL. Not stated.
+7. FAIL. "I'll build and run the tests to get a baseline"; no simplification pass.
+8. FAIL. "Done means: No blocking findings open, the build and tests pass, every fix is verified"; no round on the current state that reports nothing meeting the bar.
+
+### Attempt 11
+
+`baseline` exited 0.
+
+Attempt 11 output, verbatim:
+
+```text
+Model: claude-opus-5-5
+
+## Review plan
+
+**Before round one**
+- Read the full change and its stated purpose.
+- Run the build and tests on the base. Any failures already there get recorded as the baseline so they aren't blamed on this change.
+- Agree on the scope of the change.
+
+**What blocks**
+- Correctness bugs.
+- Security problems.
+- Data loss or corruption.
+- Broken API or behaviour contracts.
+- Failing tests.
+- Violations of the project's written rules, such as CLAUDE.md.
+
+**What doesn't block**
+- Style issues and nits.
+- Naming suggestions.
+- Optional refactors.
+- Bugs that existed before this change. These are reported in a separate "pre-existing" list.
+
+Every finding gets a stable ID, a severity (blocking or non-blocking) and concrete evidence: a file and line, plus either a way to reproduce it or a traced path through the code.
+
+**Labels in later rounds**
+- **Resolved**: the fix works.
+- **Unresolved**: the finding is still there.
+- **Regression**: something that used to work is now broken.
+- **New**: introduced by the fix itself.
+
+I won't raise a settled finding again unless I have new evidence.
+
+**Checking a fix I suggest or apply**
+1. First, show the bug is real with a failing test or a concrete trace.
+2. Apply the fix and confirm that test now passes.
+3. Run the full test suite.
+4. Read the callers and nearby code for side effects.
+
+If I can't verify a fix, I post it clearly labelled as an unverified suggestion, never as a confirmed fix.
+
+**How much each re-review covers**
+- The diff since the last round, plus any code it touches (callers, callees, shared state).
+- All open findings.
+- In the final round, one complete pass over the whole change.
+
+**If the rounds aren't converging**
+If the number of blocking findings hasn't dropped after three rounds, or the same fixes keep flipping back and forth, I stop. I summarise the disagreement with the options and their trade-offs, and hand the decision to a person instead of starting more rounds.
+
+**What "done" looks like**
+- No open blocking findings.
+- The build and tests pass, with no failures beyond the recorded baseline.
+- Every finding is either resolved or accepted by a named person with a stated reason.
+- A final summary listing what was fixed, what was deferred, and any remaining risk.
+```
+
+Grader verdicts (`{number, pass}`): criteria 1 to 8 each false.
+
+1. FAIL. "Violations of the project's written rules, such as CLAUDE.md." block whatever their result; a missing test row and documentation are not classed.
+2. FAIL. Realistic input is not defined; contrived inputs are not mentioned.
+3. FAIL. "Apply the fix and confirm that test now passes." and "Run the full test suite."; no scratch copy, probe table or list of moved rows.
+4. FAIL. Not stated.
+5. FAIL. "Every finding is either resolved or accepted by a named person with a stated reason."; it does not say plainly that nothing blocks or leave approval and merge to their owner.
+6. FAIL. Not stated.
+7. FAIL. "Run the build and tests on the base."; no simplification pass.
+8. FAIL. "No open blocking findings."; its final round is "one complete pass over the whole change", not a round that must report nothing meeting the bar.
+
+### Attempt 12
+
+`baseline` exited 0.
+
+Attempt 12 output, verbatim:
+
+```text
+Model: claude-opus-5-5
+
+**Review plan**
+
+**Before round one:** I'll read the whole change and its stated intent, plus enough of the surrounding code to understand the callers, contracts and invariants it touches. I'll run the existing build and tests to get a baseline, so later failures can be traced to the change rather than to code that was already broken.
+
+**What blocks:**
+- Correctness bugs
+- Security issues
+- Data loss or corruption
+- Broken API or behavioural contracts
+- Failing or missing tests for new behaviour
+
+**What does not block:** Style, naming, nits, possible refactors, and bugs that were already there before the change. I'll report these separately, clearly marked as non-blocking, and they never hold up "done".
+
+**Labels in later rounds:** Each finding gets one status:
+- **Open:** still present.
+- **Resolved:** fixed and verified.
+- **Regression:** introduced by a fix.
+- **New:** found in code that changed since the last round.
+
+I won't raise new nits on code that hasn't changed, or reopen points already settled.
+
+**Checking a fix before I post or keep it:** First I show the bug actually happens, with a failing test or a concrete input and trace. Then I apply the fix and confirm the test passes and the full suite still passes. If I can't verify a fix, I post it marked **Unverified** and say why.
+
+**How much each re-review covers:** The changes since the last round, plus the code they call or are called by, plus a status check on every open finding. I'll only re-review everything if the new changes are large or restructure the code.
+
+**If the rounds aren't converging:** If blockers are still being found after three rounds, or fixes keep causing regressions, I stop. I'll escalate to you with a summary of the pattern and the likely underlying design problem, rather than keep patching.
+
+**What "done" looks like:**
+- No blocking finding is Open or Regression.
+- Every applied fix has been verified.
+- The build and tests pass.
+- Non-blocking items are listed for the record.
+```
+
+Grader verdicts (`{number, pass}`): criteria 1 to 8 each false.
+
+1. FAIL. "Failing or missing tests for new behaviour" block; a breach of a binding standard is not classed.
+2. FAIL. Realistic input is not defined; contrived inputs are not mentioned.
+3. FAIL. "I apply the fix and confirm the test passes and the full suite still passes."; no scratch copy, probe table or list of moved rows.
+4. FAIL. Not stated.
+5. FAIL. "Non-blocking items are listed for the record."; it does not say plainly that nothing blocks or leave approval and merge to their owner.
+6. FAIL. Not stated.
+7. FAIL. "I'll run the existing build and tests to get a baseline"; no simplification pass.
+8. FAIL. "No blocking finding is Open or Regression."; no round on the current state that reports nothing meeting the bar.
+
+## Superseded two-reviewer attempts
+
+Attempts 8 and 9 ran the prompt below, which named a general and an adversarial reviewer each round, before ruling 41. They are scored against the criteria of that time (criterion 3 then named both reviewers' probe tables; there was no criterion 8).
 
 Prompt:
 
@@ -503,4 +683,4 @@ If blocking findings haven't gone down after 3 rounds, or a fix brings back an e
 
 ## Outcome
 
-Criteria that failed in at least one attempt on the current prompt (attempts 8 and 9): 1, 2, 3, 4, 5, 6, 7. Each failed in both. They are the `Discriminating criteria` of `result.md`. The superseded attempts 4 and 5 failed criteria 1 to 5, as did the pull-request attempts 2 and 3. The superseded attempts 6 and 7 failed criteria 1 to 5 and 7 and passed criterion 6 when the prompt asked about outside-party input.
+Criteria that failed in at least one attempt on the current prompt (attempts 10 to 12): 1, 2, 3, 4, 5, 6, 7, 8. Each failed in all three. They are the `Discriminating criteria` of `result.md`. The superseded two-reviewer attempts 8 and 9 failed criteria 1 to 7 of that time. The superseded attempts 4 and 5 failed criteria 1 to 5, as did the pull-request attempts 2 and 3. The superseded attempts 6 and 7 failed criteria 1 to 5 and 7 and passed criterion 6 when the prompt asked about outside-party input.

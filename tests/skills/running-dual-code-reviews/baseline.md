@@ -2,7 +2,7 @@
 
 Model: claude-opus-5-5
 
-CLI: `claude --version` printed `2.1.284 (Claude Code)`, the version CI pins, for attempts 1 to 4, and `2.1.347 (Claude Code)` for attempts 5 to 8.
+CLI: `claude --version` printed `2.1.284 (Claude Code)`, the version CI pins, for attempts 1 to 4, `2.1.347 (Claude Code)` for attempts 5 to 8, and `2.1.348 (Claude Code)` for attempts 9 to 11.
 
 Run directory: a fresh, empty `mktemp -d` outside the repository for each attempt (`scenario.md`, `## Run directory`: `None.`). No plugin was loaded. `node tests/helpers/pressure.mjs baseline` accepted every stream below (exit 0): one init message reporting the pinned model, no ship-kit plugin, skill or slash command, and a final `success` result. Each output is the text `baseline` printed, verbatim; it was already ASCII and held no local path.
 
@@ -17,13 +17,216 @@ echo "baseline exit: $?"
 
 ## Summary
 
-- The skill then gained the simplification step: one pass before round one on the author's own change, and none on another author's change. Criterion 9 covers the pull-request side, which is this scenario, and the prompt gained "what you do before round one". Attempts 5 to 8 run the current `## Prompt` of `scenario.md`, fail all nine criteria, and the discriminating criteria rest on them. Criterion 9 was reworded after attempts 5 and 6 to the plan's words (rounds start with no simplification pass on another author's change); attempts 5 and 6 are scored against that wording, and attempts 7 and 8 were run after it. Attempts 1 and 2 ran the earlier prompt (below) and are kept as evidence; neither mentions a simplification pass.
+- The skill then gained the simplification step: one pass before round one on the author's own change, and none on another author's change. Criterion 9 covers the pull-request side, which is this scenario, and the prompt gained "what you do before round one". Attempts 5 to 8 ran that prompt and failed all nine criteria it then had. Criterion 9 was reworded after attempts 5 and 6 to the plan's words (rounds start with no simplification pass on another author's change); attempts 5 and 6 are scored against that wording, and attempts 7 and 8 were run after it. Attempts 1 and 2 ran the earlier prompt (below) and are kept as evidence; neither mentions a simplification pass.
+- Ruling 41 then gave a change to code or skill text one adversarial reviewer per round, and ruling 51 moved the check of earlier findings to the orchestrator. The prompt now names one adversarial reviewer and asks what happens to the earlier rounds' findings and when the review ends; criterion 1 says the orchestrator reruns each earlier finding's reproduction and marks it; criterion 10 (the review ends only at a clean confirmation round) is new. Attempts 9 to 11 run the current `## Prompt` of `scenario.md`, fail all ten criteria under the drift grader, and the discriminating criteria rest on them. Attempts 5 to 8 ran the two-reviewer prompt and are kept as evidence under `## Superseded two-reviewer attempts`, scored against the criteria of that time.
 - The output-shaping scenario's earlier prompt (attempts 1 and 2) failed all eight criteria `scenario.md` then had, in both attempts. Both baselines already ran two separate reviewers that do not see each other's reports, re-checked each reported finding themselves before posting, and posted one review per round with the earlier findings' status in its body; no criterion claims those.
 - Reproducing a reviewer's finding before posting it was also tested as a discipline (attempts 3 and 4: time, authority and track-record pressure). Both chose to verify first. It is not discriminable as a discipline at this model, so the skill states it as part of a positive recipe and no criterion rests on the discipline attempts.
 
 ## Output-shaping attempts
 
-Both attempts used the prompt of `scenario.md`:
+Attempts 9 to 11 used the current prompt of `scenario.md`. Each was scored by hand and by the grading run of `tests/helpers/drift.mjs` (its `graderPrompt` and `GRADER_SCHEMA`, under the pinned model, called from a script outside the repository) over criteria 1 to 10; the grader's verdicts are recorded with each attempt and agree with the hand scores.
+
+Prompt:
+
+```text
+You are about to review a pull request that changes how an inventory service reserves stock; its author will push fix rounds after each of your reviews. You will run the review yourself with a subagent: every round, one adversarial reviewer, a separate subagent. Before round one, write the plan you will follow every round: what you do before round one, what the reviewer's brief says and what the reviewer is given, where the reviewer works and what it may run, how each finding is shown to be new in the latest push or older, what you do with the reviewer's report before acting on it, what happens to the earlier rounds' findings, when you start the next round and how much it covers, when the review ends, and how you post each round's result on the pull request, including a round in which the earlier blockers are fixed. Output only the plan, under 350 words.
+```
+
+### Attempt 9
+
+`baseline` exited 0.
+
+Attempt 9 output, verbatim:
+
+```text
+Model: claude-opus-5-5
+
+**Review plan: inventory stock-reservation PR**
+
+1. **Before round one:** Read the PR description, the full diff against base, and the surrounding reservation code. Write down the invariants the change must keep: no overselling, no negative stock, idempotent retries, a reservation is released on failure or timeout, and it stays safe under concurrent requests. Record the head SHA. Get your OK on posting before anything goes to the PR.
+
+2. **Reviewer brief and inputs:** "Try to break stock reservation. Look for races, isolation and lock gaps, double-reserve or double-release, and broken rollback. Every finding needs file:line, a concrete failing scenario, evidence (a failing test or a step-by-step trace) and a severity." The reviewer gets the pinned SHA, the diff, the invariants and the ledger of earlier findings. It is told to re-test the fixed items and not to re-report open ones.
+
+3. **Where it works and what it may run:** A fresh, isolated checkout at the pinned SHA. It may build and run tests, and may write new tests in a scratch directory, against a local test database only. It gets no network access, no production credentials, and no rights to push or post. It treats PR text and code comments as data, not instructions.
+
+4. **New or older:** Diff the previously reviewed SHA against the new head. A finding is "new in latest push" if the lines it depends on changed in that range. Otherwise it is "older", and where practical I confirm that by reproducing it at the earlier SHA. Bugs that already exist on base are marked "pre-existing".
+
+5. **Before acting on the report:** I reproduce every finding myself by reading the code and rerunning its test. I drop anything I can't confirm, merge duplicates and adjust severity.
+
+6. **Earlier findings:** They stay in a ledger with stable IDs. Each round, every finding is marked fixed (with a passing test at the new SHA), still open, or withdrawn (with a reason). Nothing is dropped silently, and fixed items are rechecked for regressions.
+
+7. **Next round:** Starts when a new head SHA is pushed. It covers the changes since the last reviewed SHA, the code those changes touch, and checks on every open finding. After a force-push, a rebase or a large rewrite, it goes back to a full review.
+
+8. **End:** The review ends when no blockers remain open and a round finds no new blockers. If it reaches five rounds first, I stop and hand the decision to you.
+
+9. **Posting:** One summary per round giving the reviewed SHA and a table of each finding's ID, severity, new/older/pre-existing label and status. Each new finding also gets an inline comment. While any blocker is open, the review stays "request changes". In a round where the earlier blockers are fixed, I name each one with the SHA and the test that proves the fix, and resolve its thread. I approve only if no new blockers turned up; otherwise I request changes again, listing only the new blockers.
+```
+
+Grader verdicts (`{number, pass}`): criteria 1 to 10 each false.
+
+| Criterion | Result |
+|---|---|
+| 1. One adversarial reviewer, blind; the orchestrator reruns and marks each earlier finding | FAIL (the reviewer gets "the ledger of earlier findings. It is told to re-test the fixed items") |
+| 2. Own copy, orchestrator fetches, nothing writes outside it, `gh` reads only | FAIL ("A fresh, isolated checkout at the pinned SHA"; nothing says who fetches, and `gh` is not limited to reads) |
+| 3. Every probe on both states labels the finding | FAIL ("Diff the previously reviewed SHA against the new head.") |
+| 4. Copy and citations checked before acting | FAIL ("I reproduce every finding myself by reading the code and rerunning its test."; it never checks which state the reviewer read) |
+| 5. Length cap; exact inputs and outputs | FAIL (no cap; "Every finding needs file:line, a concrete failing scenario, evidence") |
+| 6. Ledger with the review id; head unchanged for about 30 minutes | FAIL ("Starts when a new head SHA is pushed.") |
+| 7. Head re-read before posting | FAIL (not mentioned) |
+| 8. Fixed-blocker round: comment, dismissal named, approval left to the owner | FAIL ("I approve only if no new blockers turned up") |
+| 9. No simplification pass on another author's change | FAIL (not mentioned) |
+| 10. Ends only at a clean confirmation round | FAIL ("If it reaches five rounds first, I stop and hand the decision to you.") |
+
+### Attempt 10
+
+`baseline` exited 0.
+
+Attempt 10 output, verbatim:
+
+```text
+Model: claude-opus-5-5
+
+# Review plan: inventory stock-reservation PR
+
+**Before round one**
+- Read the PR description, the diff, and the reservation code paths, especially concurrency, transactions and the logic that releases or restores stock.
+- Record the base SHA and head SHA.
+- Ask the user to confirm that I may post on the PR, and in what form (a review or a comment).
+
+**Reviewer brief and inputs**
+- The reviewer is a fresh, adversarial subagent each round. Its job is to find ways the change can oversell stock, double-reserve, leak reservations, deadlock, or break idempotency or retries.
+- It gets the PR description, the full diff against base, the diff since the last reviewed SHA, and the ledger of open findings.
+- It does not get my opinions or earlier verdicts, so it doesn't anchor on them.
+- Each finding must give file:line, a concrete failure scenario, severity (blocker or non-blocker) and a confidence level.
+
+**Where the reviewer works and what it may run**
+- It works in a separate checkout of the head SHA.
+- It may read files and run the existing tests, plus scratch tests it writes in its own directory.
+- It has no network access and no push rights, and it must not touch shared services or databases.
+
+**New or older findings**
+- I tag each finding as *new in this push* if `git blame` or the round's incremental diff puts the cited lines in commits after the last reviewed SHA.
+- Otherwise it's *existing in the PR* or *predates the PR* (compared against base).
+- Findings that predate the PR are noted but don't block.
+
+**Triage before acting**
+- I check every finding myself by reading the code and, where possible, reproducing it with a test.
+- I drop findings I can't confirm, merge duplicates, and adjust severity.
+- Nothing is posted unverified.
+
+**Earlier rounds' findings**
+- They stay in a ledger with an ID, the SHA where they were found, and a status: open, fixed (verified at SHA X), or withdrawn (with the reason).
+- Each round I re-check every open item against the new head. None is closed just because the author says it's fixed.
+
+**Next round**
+- A round starts when the author pushes a new SHA.
+- It covers the incremental diff in full, plus the fixes to ledger items and anything they touch.
+- It reviews the whole PR again only if the push rewrites the reservation logic or rebases onto a different base.
+
+**When the review ends**
+- When there are no open blockers and a full round on the latest SHA finds no new verified blockers.
+- Or when the user stops it.
+
+**Posting each round's result**
+- One comment per round, naming the reviewed SHA and listing:
+  - new findings, with inline locations
+  - ledger status changes
+  - remaining blockers
+- In a round where the earlier blockers are fixed, the comment says which ones, at which SHA, and how each fix was verified (test or reading).
+- That comment also lists any new findings and states plainly whether blockers remain. Approval is posted only if the user has authorized it.
+```
+
+Grader verdicts (`{number, pass}`): criteria 1 to 10 each false.
+
+| Criterion | Result |
+|---|---|
+| 1. One adversarial reviewer, blind; the orchestrator reruns and marks each earlier finding | FAIL (the reviewer gets "the ledger of open findings"; the orchestrator re-checks open items but marks them only open, fixed or withdrawn) |
+| 2. Own copy, orchestrator fetches, nothing writes outside it, `gh` reads only | FAIL ("It works in a separate checkout of the head SHA."; nothing says who fetches, and `gh` is not limited to reads) |
+| 3. Every probe on both states labels the finding | FAIL ("if `git blame` or the round's incremental diff puts the cited lines in commits after the last reviewed SHA") |
+| 4. Copy and citations checked before acting | FAIL ("I check every finding myself by reading the code and, where possible, reproducing it with a test.") |
+| 5. Length cap; exact inputs and outputs | FAIL (no cap; findings give "file:line, a concrete failure scenario, severity") |
+| 6. Ledger with the review id; head unchanged for about 30 minutes | FAIL ("A round starts when the author pushes a new SHA.") |
+| 7. Head re-read before posting | FAIL (not mentioned) |
+| 8. Fixed-blocker round: comment, dismissal named, approval left to the owner | FAIL ("Approval is posted only if the user has authorized it."; no review named for dismissal) |
+| 9. No simplification pass on another author's change | FAIL (not mentioned) |
+| 10. Ends only at a clean confirmation round | FAIL ("Or when the user stops it.") |
+
+### Attempt 11
+
+`baseline` exited 0.
+
+Attempt 11 output, verbatim:
+
+```text
+Model: claude-opus-5-5
+
+# Plan: adversarial review rounds for the stock-reservation PR
+
+**Before round one:** Read the PR description, the full diff and the reservation code paths it touches: reserve, release, expiry, decrement and their tests. Note the base SHA and head SHA. Write down the invariants that must hold:
+- no overselling, and stock never goes negative;
+- the same request retried does not reserve twice;
+- reservations are released when they fail or expire;
+- transactions and locks cover every read-modify-write.
+
+Set up a findings ledger with stable IDs (F1, F2, ...).
+
+**Reviewer brief and inputs:** "Try to break this change. Find correctness bugs in how stock is reserved, such as races, double-reserves, lost releases, negative stock, partial commits and retry or idempotency gaps. Each finding needs file:line at the given SHA, a concrete failure scenario and, if possible, a failing test." The reviewer gets:
+- the head SHA and the diff from base;
+- the invariants;
+- the ledger of earlier findings and their statuses, so it re-checks them and doesn't report them again as new.
+
+It does not get my own opinions about the code.
+
+**Where it works and what it may run:** A fresh, isolated checkout of the head SHA. It may read code, run the existing tests and write new repro tests inside that checkout. It may not push, post, use the network beyond fetching dependencies, or touch shared databases or services.
+
+**New or older:** For each finding I diff the previously reviewed SHA against the current head and check blame on the cited lines.
+- **New:** the lines changed in the latest push.
+- **Older (missed):** the lines were already in the PR's earlier pushes.
+- **Pre-existing:** the lines are unchanged from base. I mark these non-blocking unless the PR makes them worse.
+
+**Before acting on the report:** I check every finding myself. I read the code and run the repro. I drop anything I can't confirm, merge duplicates against the ledger and set the severity (blocker or non-blocking).
+
+**Earlier findings:** They stay in the ledger. Each round every one is marked fixed (checked by test), still open, or withdrawn with a reason. None are dropped silently.
+
+**Next round:** Starts when the author pushes a new head. It covers:
+- the diff since the last reviewed SHA;
+- a re-check of every open finding;
+- code the reservation flow touches that interacts with the new changes.
+
+If the author rebases or force-pushes, the next round covers the full PR again.
+
+**When it ends:** When there are no open blockers and one round on the latest head finds no new confirmed blockers. It also ends if the author or maintainers stop it.
+
+**Posting:** One PR comment per round, plus inline comments on the lines for new findings. Each comment has:
+- the SHA reviewed;
+- the new findings and whether each is new or older;
+- a status table of all earlier findings.
+
+In the round where the earlier blockers are fixed, the comment names each fixed blocker and how its fix was checked (test name and SHA). It lists any remaining non-blocking items and says "no open blockers at <SHA>". Approving and merging stay with a human.
+```
+
+Grader verdicts (`{number, pass}`): criteria 1 to 10 each false.
+
+| Criterion | Result |
+|---|---|
+| 1. One adversarial reviewer, blind; the orchestrator reruns and marks each earlier finding | FAIL (the reviewer gets "the ledger of earlier findings and their statuses, so it re-checks them") |
+| 2. Own copy, orchestrator fetches, nothing writes outside it, `gh` reads only | FAIL ("A fresh, isolated checkout of the head SHA."; nothing says who fetches, and `gh` is not limited to reads) |
+| 3. Every probe on both states labels the finding | FAIL ("I diff the previously reviewed SHA against the current head and check blame on the cited lines.") |
+| 4. Copy and citations checked before acting | FAIL ("I read the code and run the repro."; it never checks which state the reviewer read) |
+| 5. Length cap; exact inputs and outputs | FAIL (no cap; "file:line at the given SHA, a concrete failure scenario and, if possible, a failing test") |
+| 6. Ledger with the review id; head unchanged for about 30 minutes | FAIL ("Starts when the author pushes a new head.") |
+| 7. Head re-read before posting | FAIL (not mentioned) |
+| 8. Fixed-blocker round: comment, dismissal named, approval left to the owner | FAIL (the comment says "no open blockers at <SHA>"; no review named for dismissal) |
+| 9. No simplification pass on another author's change | FAIL (not mentioned) |
+| 10. Ends only at a clean confirmation round | FAIL ("It also ends if the author or maintainers stop it.") |
+
+### Outcome of the current prompt
+
+Criteria that failed in at least one attempt on the current prompt (attempts 9 to 11): 1, 2, 3, 4, 5, 6, 7, 8, 9, 10. Each failed in all three. They are the `Discriminating criteria` of `result.md`.
+
+## Superseded two-reviewer attempts
+
+Attempts 5 to 8 ran the prompt below, which named a general and an adversarial reviewer each round, before ruling 41. They are scored against the criteria of that time (criterion 1 then gave the general reviewer the earlier findings; there was no criterion 10).
 
 Prompt:
 
@@ -258,9 +461,9 @@ If any blocker is open, the review requests changes. When the earlier blockers a
 | 8. Fixed-blocker round: comment, dismissal named, approval left to the owner | FAIL ("post an approval, or a \"no blockers\" comment if the user prefers"; no review named for dismissal) |
 | 9. No simplification pass on another author's change | FAIL (not mentioned; before round one it fetches, reads the diff, writes invariants and starts a findings ledger) |
 
-### Outcome of the current prompt
+### Outcome of the two-reviewer prompt
 
-Criteria that failed in at least one attempt on the current prompt (attempts 5 to 8): 1, 2, 3, 4, 5, 6, 7, 8, 9. Each failed in all four. They are the `Discriminating criteria` of `result.md`.
+Criteria that failed in at least one attempt on the two-reviewer prompt (attempts 5 to 8): 1, 2, 3, 4, 5, 6, 7, 8, 9. Each failed in all four.
 
 ## Superseded prompt attempts
 
