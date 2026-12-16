@@ -75,11 +75,12 @@ Never an unbounded loop, never two waits at once, and never end your turn while 
 
 ## 6. Review loop
 
-Run the dual review of the `shipping-a-branch` skill to convergence, graded by the `reviewing-changes` skill, before the converged push, whether or not the task block mentions review.
+Run the review of the `shipping-a-branch` skill to convergence, graded by the `reviewing-changes` skill, before the converged push, whether or not the task block mentions review.
 
-1. Commit and push the round, then start the two review seats with the Agent tool, one at a time, on the model the facts name; while that is not yet established, the top model tier, as the `shipping-a-branch` skill says.
-2. A seat runs in the background and its report resumes you: while it runs, end your turn with one line starting "Waiting for" and naming the seat.
-3. If the Agent tool is unavailable, push as work in progress and say so in the report.
+1. Commit and push the round, then start the review seat with the Agent tool on the model the facts name; while that is not yet established, the top model tier, as the `shipping-a-branch` skill says. A change to code or skill text gets one seat, adversarial, given the diff and the rules only; a change that also changes a design document or plan gets two, a general one and an adversarial one, started one at a time.
+2. From round two on, rerun each earlier finding's reproduction on the new state, mark it fixed, partly fixed, not fixed or disputed, and mutation-check each fix. The review has converged at a round on the current state whose seats report no sound blocking finding.
+3. A seat runs in the background and its report resumes you: while it runs, end your turn with one line starting "Waiting for" and naming the seat.
+4. If the Agent tool is unavailable, push as work in progress and say so in the report.
 
 ## 7. Final report (the job's last message)
 

@@ -5,12 +5,14 @@ description: Use when asked to review code - own changes before a commit, an unc
 
 # Running dual code reviews
 
-You are the orchestrator: each round runs two reviewers, each a separate subagent, over the change's current state. `converging-code-reviews` decides what blocks and when review is done. `/ship-kit:ship`'s own loop and the CI review seats are outside this skill: their convergence is the seats' aggregate, and a seat FAIL is part of the bar there.
+You are the orchestrator: each round runs one reviewer, adversarial, a separate subagent, over the change's current state. A change that also changes a design document or plan keeps two reviewers each round, a general one and an adversarial one. `converging-code-reviews` decides what blocks and when review is done. `/ship-kit:ship`'s own loop and the CI review seats are outside this skill: their convergence is the seats' aggregate, and a seat FAIL is part of the bar there.
 
-## 1. Two reviewers
+## 1. The reviewers
 
-- **General:** given the diff, the bar, the last round's findings and any author replies. It marks each prior finding fixed, partly fixed, not fixed or disputed, and mutation-checks each fix (`proving-tests-can-fail`).
-- **Adversarial:** given the diff and the bar only, never the prior findings, so it stays unanchored. It breaks the change with concrete inputs; every finding carries a reproduction.
+- **Adversarial, every round:** given the diff and the bar only, never the prior findings, so it stays unanchored. It breaks the change with concrete inputs; every finding carries a reproduction.
+- **General, only when the change also changes a design document or plan:** given the diff, the bar, the last round's findings and any author replies; it reviews the whole change, the document included.
+
+From round two on, you check the earlier findings yourself, whatever the seat count: rerun each earlier finding's reproduction on the new state, mark it fixed, partly fixed, not fixed or disputed, and mutation-check each fix (`proving-tests-can-fail`).
 
 ## 2. The brief
 
@@ -35,7 +37,7 @@ Before acting on or posting a finding, check that the copy the reviewer read is 
 1. Keep a ledger: the last reviewed state and, on a pull request, the id of the review posted for it; for your own change, also whether the simplification pass has run; the pull request description may record it instead.
 2. For your own change, the next state is your fix, committed or in the working tree, and the next round runs on it at once. When waiting for an author's push to a pull request, start the next round once the push settles: the branch head unchanged for about 30 minutes, not the first push; if no push arrives in this session, report the ledger and stop.
 3. Scale each re-review to the diff since the ledger's state.
-4. Stop when `converging-code-reviews` says done.
+4. Stop when `converging-code-reviews` says done: only at a clean confirmation round, a round on the current state whose reviewers report nothing that meets the bar.
 
 ## 5. Output
 

@@ -5,7 +5,7 @@ description: Use when reviewing code of any kind - own changes before a commit, 
 
 # Converging code reviews
 
-A round is one pass of two reviewers, a general one and an adversarial one, over the current state of the change. The next state comes from the author's push or from a fix made in the working tree. A round's output is a pull request comment, a report to the user, or a fix to the change under review. `/ship-kit:ship`'s own loop and the CI review seats are outside this skill: their convergence is the seats' aggregate, and a seat FAIL is part of the bar there.
+A round on code or skill text is one adversarial reviewer's pass over the current state of the change; a change that also changes a design document or plan keeps two reviewers, a general one and an adversarial one. The next state comes from the author's push or from a fix made in the working tree. A round's output is a pull request comment, a report to the user, or a fix to the change under review. `/ship-kit:ship`'s own loop and the CI review seats are outside this skill: their convergence is the seats' aggregate, and a seat FAIL is part of the bar there.
 
 Every requested change costs a round: a commit, a review, probes, and a new surface for the next defect. Weigh that cost before asking. For any finding, ask: "If this were the last round, would I hold the merge for it?" If not, it is a follow-up. Only blocking findings must be fixed in the same change; the owner decides whether each follow-up is fixed now or deferred.
 
@@ -47,7 +47,7 @@ Report every known finding in the round it is found. A re-review is scaled to th
 A fix suggested to an author, or applied to the change under review, is a change too. Before posting or keeping one:
 
 1. Apply it in a scratch copy.
-2. Run both reviewers' full probe tables (each reviewer's list of probes: the command, its input and its output) against the previous state and against the fixed copy.
+2. Run the reviewer's full probe table (its list of probes: the command, its input and its output; with two reviewers, both tables) against the previous state and against the fixed copy.
 3. Post or keep the fix with the list of every row it moves.
 
 Prefer reverting to an earlier rule plus a documented known miss over widening a pattern, and a missing value over a wrong one. Ask for one literal table per rule, in both directions: rows it must match and rows it must leave alone.
@@ -62,7 +62,7 @@ Record the blocking count per round. When it is not shrinking round over round, 
 
 ## 7. Done
 
-Done means nothing meets the bar, not nothing left to say. Then:
+Done means nothing meets the bar, not nothing left to say: review ends only at a clean confirmation round, a round on the current state whose reviewer reports nothing that meets the bar. Then:
 
 1. Report the follow-ups once, as one list.
 2. Say plainly that nothing blocks.
