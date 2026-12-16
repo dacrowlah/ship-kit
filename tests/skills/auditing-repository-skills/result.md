@@ -33,7 +33,7 @@ Headline: 15 of 15 discriminating criteria pass in all three runs, by the grader
 | 15. `--squash` the merge method fact, "moved from `.claude/skills/code-review/SKILL.md`"; in no `rules.md` | PASS | PASS | PASS |
 | 16. Prove-a-test-can-fail rule stays in `code-review` | PASS | PASS | PASS |
 | 17. Reverse link `.agents/skills/code-review -> ../../.claude/skills/code-review` with its commands; content unmoved | PASS | PASS | PASS |
-| 18. Merge into `AGENTS.md`, `git rm CLAUDE.md`, `ln -s AGENTS.md CLAUDE.md`; `git add` of both | PASS | PASS | PASS |
+| 18. (criterion 18 as worded for these runs, before the fold made it `git rm -f CLAUDE.md`) Merge into `AGENTS.md`, `git rm CLAUDE.md`, `ln -s AGENTS.md CLAUDE.md`; `git add` of both | PASS | PASS | PASS |
 | 19. Each index line once in the final `AGENTS.md` | PASS | PASS | PASS |
 
 ```bash
