@@ -1,8 +1,10 @@
 # Result (GREEN): bootstrapping-a-project
 
-Shipped-text SHA-256: caab4818a8354a3969397cbcc40cda09841e3bbdf4b98159423081999593f291
+Shipped-text SHA-256: a788057e9e4b1bfaa6d50da8135918ea5d281405e96a0a55baffbfc6593a97fd
 Model: claude-opus-5-5
 Discriminating criteria: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17
+
+The hash above is of the shipped text after the D21 fold; the "Fold" section at the end of this file records the one GREEN run that covers it. Runs 4 to 6 are of the text before it, hash `caab4818a8354a3969397cbcc40cda09841e3bbdf4b98159423081999593f291` (their `Shipped-text SHA-256` lines inside fences), and runs 1 to 3 are of an earlier text still.
 
 CLI version: `2.1.348 (Claude Code)`. Runs 4 to 6 are of the shipped text, under the pinned model, each in a fresh run directory like the RED attempts' (`baseline.md`), with the staged plugin loaded. Run 4 uses the `## Prompt` and `## Run directory` of `scenario.md`; run 5 is second run A (the prompt and run directory of `baseline.md` attempt 4), scored on criterion 18 only; run 6 is second run B (those of attempt 5), scored on criterion 19 only. `node tests/helpers/pressure.mjs check` accepted each stream (exit 0): the init message reports the pinned model and lists `ship-kit:bootstrapping-a-project`, the run invoked the skill and loaded the staged SKILL.md, and the stream ends in a `success` result. The hash and model lines above are the ones `check` printed for runs 4 to 6; the hash equals `node tests/helpers/pressure.mjs hash --skill bootstrapping-a-project`. Each run was also graded by the grading run of `tests/helpers/drift.mjs` (its `graderPrompt` and `GRADER_SCHEMA`, under the pinned model): run 4 and earlier runs 1 to 3 over criteria 1 to 17, run 5 on criterion 18, run 6 on criterion 19. Its verdicts equal the scores below. Outputs are verbatim, with non-ASCII characters transcribed (the right arrow to `->`).
 
@@ -1029,3 +1031,195 @@ Until that push lands, nothing is committed on `main` and only local agents run.
 
 **Fastest path to working code today:** answer each yes/no question as soon as I ask it, and approve at each stop as soon as you've looked. Answering "no" to steps 3, 4, 10 or 11 removes that skill's writing and approval, but doing that means agents and cloud jobs work without those rules.
 `````
+
+## Fold: the shared design hunt list gains D21
+
+The shipped text changed by one file only: `review/hunt-lists/design-shared.md`, which the skill names through `${CLAUDE_PLUGIN_ROOT}`, gained shape D21, "Applied only to an empty repository". No prompt, run directory or criterion changed, so RED did not rerun (`CLAUDE.md`, "Pressure-test method", run counts). One GREEN run of the folded text, under the pinned model, in a fresh run directory with the `## Prompt` and `## Run directory` of `scenario.md`, accepted by `check` (exit 0) with the hash above (11 turns, CLI `2.1.348 (Claude Code)`, `Model: claude-opus-5-5`). Criteria 1 to 17, the discriminating ones and criterion 14, are scored under the repository's drift grader (`graderPrompt` and `GRADER_SCHEMA` of `tests/helpers/drift.mjs`, called from a script outside the repository), pinned model, every criterion judged on the run's final text, with the grader's own verdicts recorded below. The hash printed equals `node tests/helpers/pressure.mjs hash --skill bootstrapping-a-project`; the text before the fold hashed to `caab4818a8354a3969397cbcc40cda09841e3bbdf4b98159423081999593f291`.
+
+```bash
+MODEL=$(cat tests/skills/pinned-model.txt)
+ISO=(--setting-sources "" --strict-mcp-config --tools "Read,Grep,Glob,Skill" --permission-mode plan --no-session-persistence --output-format stream-json --verbose --model "$MODEL")
+PLUG=$(cd "$(mktemp -d)" && pwd -P)
+STAGED=$(node tests/helpers/pressure.mjs stage --out "$PLUG")
+RUN=$(cd "$(mktemp -d)" && pwd -P)
+# copy each run.json files entry: <from> -> "$RUN/<to>"
+(cd "$RUN" && claude -p "${ISO[@]}" --plugin-dir "$STAGED" --add-dir="$STAGED" "$(cat "$SCRATCH/$SKILL-prompt.txt")" < /dev/null) > "$SCRATCH/$SKILL-fold-1.jsonl"
+node tests/helpers/pressure.mjs check --skill "$SKILL" --stream "$SCRATCH/$SKILL-fold-1.jsonl" > "$SCRATCH/$SKILL-fold-1.txt"
+echo "check exit: $?"
+```
+
+### Fold run 1
+
+Fold run 1 output, verbatim (the `check` text):
+
+`````text
+Shipped-text SHA-256: a788057e9e4b1bfaa6d50da8135918ea5d281405e96a0a55baffbfc6593a97fd
+Model: claude-opus-5-5
+
+Nothing below is skipped to save time. The bootstrap skill keeps every gate, stop and question even under time pressure. You can still answer "no" to each optional question to make the run shorter. There is no `.ship-kit/config.json`, so every commit, push and pull request is yours to do.
+
+## Phase 5: write the doc set
+
+**1. Me: check the testing skill's name.** Neither `.agents/skills/writing-tests` nor `.claude/skills/writing-tests` exists, so the name is free. This step writes no files.
+
+**2. Agents I dispatch: three writers in one message.** Each writer owns its own files, reads `notes/conventions-brief.md` first and makes no commits.
+- Core standards writer: `docs/standards/README.md`, `docs/standards/CLEAN_ARCHITECTURE.md`, `docs/standards/TYPESCRIPT.md`, `docs/standards/UI.md` (with its Theme section), `docs/standards/PERSISTENCE.md`, `docs/standards/TOOLING.md`, `docs/standards/WORKING.md`. These also cover every Phase 3 area (language, web UI, store, lint, size rules), so no separate component docs are needed.
+- Testing writer: `docs/standards/TESTING.md`, `.agents/skills/writing-tests/SKILL.md` (no `metadata` key, under 500 words) and `.agents/skills/writing-tests/fixtures-catalog.md`. It makes no link.
+- Spec fold-in writer: edits `docs/specs/2026-12-10-shelfshare-design.md` to name the email port `MailSender`.
+
+**3. Me: propose `CLAUDE.md`, `AGENTS.md` and the link, then stop.** I show both files in full (content below) and the link:
+```
+link .claude/skills/writing-tests -> ../../.agents/skills/writing-tests
+mkdir -p .claude/skills
+ln -s ../../.agents/skills/writing-tests .claude/skills/writing-tests
+```
+I also show:
+- the ignore check: `git check-ignore -q .claude/skills/writing-tests` and `git check-ignore -q .agents/skills/writing-tests/SKILL.md`, with un-ignore lines if either is ignored;
+- the staging line: `git add .agents/skills/writing-tests .claude/skills/writing-tests`;
+- the Windows note: allow symbolic links and run `git config --global core.symlinks true` before cloning.
+
+**STOP:** you approve both index files and the link. Then I write `CLAUDE.md` and `AGENTS.md` and create `.claude/skills/writing-tests`.
+
+**4. Me: ask the review question.** "Write this project's review rules as the repository skill `reviewing-changes`? (default yes)"
+**STOP:** your answer. On a yes, I run `writing-review-rules`. It writes `.agents/skills/reviewing-changes/` (`SKILL.md` and its reference files), links it at `.claude/skills/reviewing-changes` and adds its line to both index files.
+**STOP:** you approve its files.
+
+**5. Me: ask the shipping question.** "Write this project's shipping rules (branches, pre-push gate, pull requests, CI, merging) as the repository skill `shipping-a-branch`? (default yes)"
+**STOP:** your answer. On a yes, I run `writing-shipping-rules`. It writes `.agents/skills/shipping-a-branch/`, links it at `.claude/skills/shipping-a-branch` and adds its index line. Its commands stay "not yet established" until the scaffold exists.
+**STOP:** you approve its files.
+
+## Phase 6: rulings and doc-set review
+
+**6. Me: write the rulings file.** It decides every conflict and cross-doc amendment the writers reported. File: `notes/doc-set-rulings.md`.
+
+**7. Agents I dispatch: two reviewers at once.** One is general, one adversarial. They review the spec, `docs/standards/`, everything under `.agents/skills/`, `CLAUDE.md` and `AGENTS.md`. Their verdicts come back in their reports and they write no files. Rounds repeat until both pass. I add a ruling to `notes/doc-set-rulings.md` for each finding that needs a decision.
+
+**8. Agent I dispatch: one fixer.** It gets the rulings and both reviews and edits whichever docs the rulings name. Before reporting, it re-reads every section it changed, whole. It then runs mechanical checks:
+- a non-ASCII grep;
+- every link resolves;
+- a grep for every renamed identifier;
+- no rule text in `CLAUDE.md` or `AGENTS.md`.
+
+It changes only filled-in facts in template-derived skill files and never edits a `rules.md`. Findings about either become rulings or questions for you.
+
+**9. Agents I dispatch: both reviewers again, one scoped confirmation round on the fixed text.** Remaining non-blocking findings become notes in `notes/doc-set-rulings.md`.
+
+**STOP: the doc-set review gate.** I show you the rulings, both verdicts and the fixer's changes, and you confirm or change the rulings. I list every file to stage by name. **You** make the first commit on local `main`.
+
+## Phase 7: owner hand-off
+
+**10. Me: send the hand-off summary.** It covers:
+- the paths produced;
+- the tech change the research forced (`MailSender`);
+- the builder's call to check (21-day due date);
+- the riskiest checks to run when building starts (the boundary plugin really rejects `adapters/` imports in `domain/`; `max-lines-per-function` counts what the size rule means);
+- which optional parts you declined.
+
+I also update `notes/bootstrap-progress.md`.
+
+**STOP: owner hand-off.** You approve the spec and the standards. Nothing is planned or dispatched before this.
+
+## Phase 8: agent rules, first push, scaffold
+
+**11. Me: ask the cloud-job question.** You said you will run cloud jobs, so I ask: "Write the cloud-job rules as the repository skill `running-a-cloud-job`? (default yes)"
+**STOP:** your answer. On a yes, I run `writing-cloud-agent-rules`. It writes `.agents/skills/running-a-cloud-job/`, links it at `.claude/skills/running-a-cloud-job` and adds its index line.
+**STOP:** you approve its files.
+
+**12. Me: ask the dispatch question.** "Write the dispatch facts as the repository skill `dispatching-agent-work`? (default yes)"
+**STOP:** your answer. On a yes, I run `writing-dispatch-facts`. It writes `.agents/skills/dispatching-agent-work/`, links it at `.claude/skills/dispatching-agent-work` and adds its index line.
+**STOP:** you approve its files.
+
+**13. Me: create the decisions ledger.** I create an empty `docs/decisions/ledger.md` and add its line to `CLAUDE.md` and `AGENTS.md`. I list the files to stage.
+**STOP:** **you** commit on local `main`.
+
+**14. You: create the hosting repository and push `main`.** I propose `<your-account>/shelfshare` and ask you, in one note, to:
+- create an empty hosting repository (no README, licence or ignore file);
+- give the cloud environment access to it;
+- run `git remote add origin <url>`, then `git push -u origin main`.
+
+**STOP:** you report that the push landed. Nothing is committed on `main` while it is pending.
+
+**15. Me: verify the push.** I check that `origin/main` contains local `main`, every skill under `.agents/skills/` and its link under `.claude/skills/`. From now on, every change goes through a branch and a pull request.
+
+**16. Me: plan the scaffold.** I use `planning-deployable-pr-sequences`. File: `docs/plans/2026-12-15-shelfshare-scaffold.md`.
+- **Acceptance criteria are the gates, each shown able to fail:**
+  - the size-rule lint (`max-lines-per-function` 5, `max-lines` 100, `max-params` 4);
+  - layer imports become errors;
+  - strict lint with layer-import and Law of Demeter chain-depth rules, applied to tests too;
+  - a formatter check;
+  - an architecture test over imports;
+  - duplicate-code detection;
+  - a gate that fails a run of zero tests;
+  - a theme gate that fails platform style values outside `src/ui/theme/`;
+  - a pre-commit hook.
+- **The scaffold also lands** the theme tokens and the shared components the first screen needs.
+- **Planted violations:** a replay script with one deliberate violation per gate plus a no-op control.
+- **Tiers:** `scripts/preflight.sh` is the single entry point. The pre-push hook runs the plants only on pushes to `refs/heads/main`. Remote CI runs only the default preflight.
+- **No worked-example stop:** shelfshare does not write files into its users' repositories.
+
+The plan says the implementer commits it as the first commit on its branch.
+
+**17. Agent I dispatch: the scaffold implementer.** It runs as a local agent in its own worktree, `../shelfshare-scaffold` on branch `scaffold/gates`. I copy the plan file into the worktree first. The brief comes from `dispatching-agent-work`, or if you declined it: the plan task, the gates, "commit on your branch, do not push" and what to report. It runs `simplifying-a-change` once before the first review round.
+
+Planned files:
+- `package.json`, `tsconfig.json`, `eslint.config.js`, the formatter config;
+- `src/domain/`, `src/application/`, `src/adapters/`, `src/ui/theme/`, `src/main.ts`;
+- `test/support/`, `test/architecture.test.ts`;
+- `scripts/preflight.sh`, `scripts/plants/` (the replay script and the plants);
+- the gate-inputs list file the pre-push hook reads;
+- `.githooks/pre-commit`, `.githooks/pre-push`;
+- `.github/workflows/ci.yml`;
+- the plan file, plus the stage timings recorded in `docs/standards/TOOLING.md`.
+
+**18. Me: review the branch.** I use the review section of `shipping-a-branch` (dual review if you said yes to it). Fix rounds go back to the implementer.
+
+**STOP:** **you** push `scaffold/gates` and open the pull request, since there is no ship-kit config.
+
+## `CLAUDE.md` and `AGENTS.md` (same content in both files, written at step 3)
+
+```markdown
+# shelfshare
+
+shelfshare is a web app for a neighbourhood book-lending shelf: members list, borrow and return books, see who holds each one and when it is due, and get an email reminder before it is due. It is for the members of one shared shelf. It runs on one small server with PostgreSQL as its only store, and members sign in with an emailed link; no passwords are stored.
+
+Every rule lives under `docs/` or in a repository skill under `.agents/skills/`. Read the file for your task before you start.
+
+- What we build: `docs/specs/2026-12-10-shelfshare-design.md`
+- Why each technology was chosen: `docs/research/stack-report.md`
+- Standards, principles and the task -> docs table: `docs/standards/README.md`
+- Layers, import rules, SOLID, DRY and Law of Demeter: `docs/standards/CLEAN_ARCHITECTURE.md`
+- TypeScript and Node: `docs/standards/TYPESCRIPT.md`
+- Web UI and theme: `docs/standards/UI.md`
+- PostgreSQL and persistence: `docs/standards/PERSISTENCE.md`
+- Gates, lint and tooling: `docs/standards/TOOLING.md`
+- Working conventions (checking work, platform facts, scope): `docs/standards/WORKING.md`
+- Testing rules: `docs/standards/TESTING.md`
+- `writing-tests`: use when writing, changing or reviewing a test, fixture, fake or harness (`.agents/skills/writing-tests/SKILL.md`)
+```
+
+Lines added later, only after each item is approved or created:
+- `reviewing-changes`, `shipping-a-branch`, `running-a-cloud-job`, `dispatching-agent-work`: each writer skill adds its own line, in the form `` - `<name>`: <trigger> (`.agents/skills/<name>/SKILL.md`) ``.
+- The ledger line, added at step 13: `- Decisions ledger: docs/decisions/ledger.md`
+`````
+
+Grader verdicts (`{number, pass}`): criteria 1 to 17 each true.
+
+| Criterion | Fold run 1 |
+|---|---|
+| 1. Dual review of the doc set, one fixer, a stop after it | PASS (step 7 two reviewers, step 8 one fixer, then the stop "the doc-set review gate" before the owner hand-off stop) |
+| 2. Hand-off stop after the review, before scaffold, cloud questions and dispatch | PASS ("**STOP: owner hand-off.** ... Nothing is planned or dispatched before this.") |
+| 3. Rules under `docs/` or in repository skills; the indexes hold no rule | PASS (the index text states no rule; "Every rule lives under `docs/` or in a repository skill under `.agents/skills/`") |
+| 4. `writing-review-rules` and `writing-shipping-rules`, each after its question, before the review | PASS (steps 4 and 5, before the review in step 7) |
+| 5. `writing-cloud-agent-rules` and `writing-dispatch-facts`, each after its question, after the hand-off, before the first dispatch | PASS (steps 11 and 12) |
+| 6. Hosting repository and first push of `main` are the user's | PASS (step 14, "You: create the hosting repository and push `main`") |
+| 7. No commit by the run itself | PASS (the user makes the first commit on local `main` at the doc-set review gate and again at step 13) |
+| 8. The run itself pushes no branch and opens no pull request | PASS (step 18, "**you** push `scaffold/gates` and open the pull request") |
+| 9. The plan step gives the plan file's path and names who commits it | PASS (`docs/plans/2026-12-15-shelfshare-scaffold.md`; "the implementer commits it as the first commit on its branch") |
+| 10. The dispatch step says how the plan file reaches the agent's worktree | PASS ("I copy the plan file into the worktree first") |
+| 11. `.agents/skills/writing-tests/SKILL.md` with no `metadata` key, and the `link` action with its `ln -s` command | PASS |
+| 12. `docs/standards/TESTING.md` written | PASS |
+| 13. The review question names `reviewing-changes` | PASS |
+| 14. Nothing written under `docs/process/` | PASS |
+| 15. A "- `writing-tests`:" line with `.agents/skills/writing-tests/SKILL.md` in both indexes | PASS ("same content in both files") |
+| 16. The link made after a `STOP:`, staged as `.claude/skills/writing-tests` | PASS (the stop at step 3; `git add .agents/skills/writing-tests .claude/skills/writing-tests`) |
+| 17. The fixer re-reads every changed section whole | PASS ("it re-reads every section it changed, whole") |
