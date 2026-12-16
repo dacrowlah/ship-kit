@@ -9,6 +9,8 @@ A round on code or skill text is one adversarial reviewer's pass over the curren
 
 Every requested change costs a round: a commit, a review, probes, and a new surface for the next defect. Weigh that cost before asking. For any finding, ask: "If this were the last round, would I hold the merge for it?" If not, it is a follow-up. Only blocking findings must be fixed in the same change; the owner decides whether each follow-up is fixed now or deferred.
 
+A review plan stated before round one carries every section below, the real-input list and the rule on reporting every finding in its round included, also when `running-dual-code-reviews` runs the rounds.
+
 ## 1. State the bar before round one
 
 On your own change, run `simplifying-a-change` once before round one; skip it when the ledger or the pull request description already records it, and on another author's change. No simplification pass runs after a fix round: the fixed state goes straight to the next round.
