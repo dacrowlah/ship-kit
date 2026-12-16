@@ -13,7 +13,7 @@ How a branch becomes merged code in this repository. Every person, agent and clo
 A push needs, on the final tree:
 
 1. The full preflight passing (see the facts).
-2. The dual review (section 3) converged on that tree.
+2. The review (section 3) converged on that tree.
 3. Every check beyond the preflight (see the facts) run. A check the environment cannot run is named in the report and the pull request, and the merge waits for it.
 
 Three exceptions, each named in the report's first line:
@@ -30,11 +30,11 @@ Reviews follow the `reviewing-changes` skill: what blocks, what is a follow-up, 
 
 1. **Simplify once.** Before round one, the author runs the simplification pass of the `reviewing-changes` skill once; fix rounds go straight to the next round.
 2. **Preflight first.** Each round reviews a committed tree that passes the full preflight (see the facts).
-3. **Two reviewers, fresh each round,** on the top model tier: a general one given the whole branch diff, the task and the rules; an adversarial one given the diff and the rules only, never earlier findings, each finding with its reproduction. A cloud job runs its own reviewers; a dispatched local agent commits and reports, and the lead runs the rounds. Each reviewer reads the author's worktree without changing it, runs checks in its own copy, grades findings by the `reviewing-changes` skill and ends with a verdict line.
-4. **Weigh, then fix.** Check each finding against its source. One that is wrong, strips approved behaviour, widens scope or adds a rule nobody asked for is recorded in the ledger with the reason and left unapplied. Fix every sound blocking finding.
-5. **Converged** means both reviewers returned a full report and neither has a sound blocking finding. A reviewer that errors is rerun once; if it fails again, stop and report.
+3. **Fresh reviewers each round,** on the top model tier. A change to code or skill text gets one reviewer per round, an adversarial one given the diff and the rules only, never earlier findings, each finding with its reproduction. A change that also changes a design document or plan keeps two: a general one given the whole branch diff, the task and the rules, and the adversarial one. A cloud job runs its own reviewers; a dispatched local agent commits and reports, and the lead runs the rounds. Each reviewer reads the author's worktree without changing it, runs checks in its own copy, grades findings by the `reviewing-changes` skill and ends with a verdict line.
+4. **Check earlier findings, weigh, then fix.** From round two on, the lead (in a cloud job, the job) reruns each earlier finding's reproduction on the new state, marks the finding fixed, partly fixed, not fixed or disputed, and mutation-checks each fix: break the line the fix changed, watch its test fail, then restore the line from a copy. Check each new finding against its source. One that is wrong, strips approved behaviour, widens scope or adds a rule nobody asked for is recorded in the ledger with the reason and left unapplied. Fix every sound blocking finding.
+5. **Converged** means a clean confirmation round: a round on the current state whose reviewer returned a full report with no sound blocking finding (with two reviewers, both did). A reviewer that errors is rerun once; if it fails again, stop and report.
 6. **Repeated defect:** the second time a fixed finding comes back in the same class, re-derive the approach instead of patching again.
-7. **Ledger:** per round, each reviewer's verdict and each finding with its fix or the reason it was left. The report and the pull request body carry it.
+7. **Ledger:** per round, each reviewer's verdict, each earlier finding's mark, and each finding with its fix or the reason it was left. The report and the pull request body carry it.
 
 ## 4. The pull request
 

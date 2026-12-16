@@ -1760,7 +1760,8 @@ owner's words with pointer and test, no history, transcribable content as
 executable text, derived numbers with their model, each test specified
 once, toolchain facts cited to the pinned artifact, repository facts to
 file and line); set the review budget out loud (dual review every tier;
-drafter does the first pass only; after PASS/PASS fold once, one scoped
+drafter does the first pass only; after PASS/PASS fold once, the fold
+brief telling the fixer to re-read every changed section whole, one scoped
 confirmation round, remaining NON-BLOCKING findings become notes on plan
 tasks; a second instance of a defect class means redesign); the pattern
 method for stalled rounds in `pattern-method.md`; when to stop. It points
@@ -1799,8 +1800,9 @@ rather than argument.
 
 Brings any code review to convergence: own changes before a commit, an
 uncommitted diff, a local branch before its PR, or a PR with the author's
-fix rounds. A round is one pass of a general and an adversarial reviewer
-over the change's current state; the next state comes from the author's
+fix rounds. A round on code or skill text is one adversarial reviewer's
+pass over the change's current state; a change that also changes a design
+document or plan keeps a general and an adversarial reviewer. The next state comes from the author's
 push or from a fix in the working tree, and a round's output is a PR
 comment, a report to the user, or a fix. `/ship-kit:ship`'s own loop and
 the CI review seats are outside it: their convergence is the seats'
@@ -1811,11 +1813,15 @@ when it meets the bar and an older item when it meets it on realistic
 input; only blocking findings fixed in the same change, the rest
 follow-ups the owner fixes or defers;
 one round carrying every known finding, with re-reviews scaled to the diff
-since the last round; running a fix, suggested or applied, against both
-reviewers' probe tables before posting or keeping it; owning regressions
+since the last round; running a fix, suggested or applied, against the
+reviewer's full probe table (with two reviewers, both tables) before
+posting or keeping it; owning regressions
 the reviewing side's own suggestions caused; raising a blocking count that
 is not shrinking with the owner; and "done" as nothing meeting the bar,
-with approval and merge left to whoever owns them. Output-shaping skill: a
+reached only at a clean confirmation round (a round on the current state
+whose reviewers, one or both when a design document or plan changes,
+report nothing that meets the bar), with approval and
+merge left to whoever owns them. Output-shaping skill: a
 positive recipe, no rationalization table (21.5). It points at
 `reviewing-design-documents`' pattern method for stalled rounds.
 
@@ -1826,11 +1832,16 @@ changes before a commit, an uncommitted diff or working tree, a local
 branch before its PR, or a PR including re-reviews of an author's fix
 rounds. The session that runs it is the orchestrator; `/ship-kit:ship`'s
 own loop and the CI review seats are outside it, their convergence being
-the seats' aggregate, and a seat FAIL is part of the bar there. Two reviewers per round: the general one gets the
-last round's findings (and the author's replies) and marks each fixed,
-partly fixed, not fixed or disputed, mutation-checking each fix; the
-adversarial one gets only the diff and the bar, and every finding carries
-a reproduction. Each brief states the goal and that the reviewer is one
+the seats' aggregate, and a seat FAIL is part of the bar there. One
+reviewer per round, adversarial: it gets only the diff and the bar, never
+earlier findings, and every finding carries a reproduction. A change that
+also changes a design document or plan keeps a second, general reviewer,
+which gets the diff, the bar, the last round's findings and the author's
+replies. From round two on the orchestrator reruns each earlier finding's
+reproduction on the new state, marks it fixed, partly fixed, not fixed or
+disputed, and mutation-checks each fix; the loop ends only at a clean
+confirmation round, one whose reviewers report nothing that meets the
+bar. Each brief states the goal and that the reviewer is one
 reviewer, loading neither this skill nor subagents; what is ruled out;
 the reviewer's own copy and a copy of the previous state (the last
 reviewed state; in round one HEAD for an uncommitted diff, the merge base
@@ -1992,8 +2003,10 @@ commit, push or merge.
   template.
 - `writing-shipping-rules` writes `shipping-a-branch`: branches;
   the pre-push gate with its three exceptions (it fails on `main` too;
-  work-in-progress pushes for cloud jobs; a hook's "push again"); dual
-  review to convergence by the `reviewing-changes` skill; pull requests (only
+  work-in-progress pushes for cloud jobs; a hook's "push again"); review
+  to convergence by the `reviewing-changes` skill (one adversarial seat per
+  round for code or skill text, a general and an adversarial seat for a
+  change that also changes a design document or plan); pull requests (only
   the lead opens one, after checking the tip is the reviewed commit); the
   CI loop; merging (an approach the owner approved, `--match-head-commit`,
   never auto-merge, admin-merge or force-push); cleanup.
@@ -2001,8 +2014,9 @@ commit, push or merge.
   setup; branch selection (`Branch:` and `Base:` lines); the long-run
   procedure (detached process group, bounded waits, hang cap, foreground
   fallback); GitHub limits (no pull requests, merges or force-pushes);
-  work rules; the review loop with background seats and the "Waiting for"
-  turn end; the final report.
+  work rules; the review loop with background seats (as many as
+  `shipping-a-branch` gives the change) and the "Waiting for" turn end;
+  the final report.
 - `writing-dispatch-facts` writes `dispatching-agent-work`:
   worktrees and the ignored files to copy; gate commands and times; the
   pre-push hook; heavy-job limits; the cloud routine prompt format; the

@@ -46,15 +46,18 @@ On a rerun (`SKILL.md` carries `ship-kit: writing-cloud-agent-rules`): keep its 
 
 ## 3. Stop for the user
 
-Before any write, show each file and edit with its path and full content; the sub-skill's ignore check, staging and Windows lines; as questions, each "not yet established" fact, each rule found that is not carried (with the template line it contradicts), each rerun question, and a missing `shipping-a-branch` or `reviewing-changes` skill; and each unmarked skill's one line. The stop comes first in the ordered actions and every write is numbered after it. On approval, write and link; committing, pushing and opening a pull request stay with the user.
+Before any write, show each file and edit with its path and full content; the sub-skill's ignore check, staging and Windows lines; as questions, each "not yet established" fact, each rule found that is not carried (with the template line it contradicts), each rerun question, and a missing `shipping-a-branch` or `reviewing-changes` skill; and each unmarked skill's one line. The stop comes first in the ordered actions and every write is numbered after it. The ignore check with its un-ignore lines for `.gitignore`, and each `also covers this topic: <path>` line, sit inside the stop, never in a step or summary before it: a `.gitignore` line is an edit. On approval, write and link; committing, pushing and opening a pull request stay with the user.
 
 ## Output shape
 
 ```
 Facts read: <fact>: <value> (<source file>) | <fact>: not yet established
 Cloud-job rules found: <rule> (<file>:<line>) -> rules.md | already in rules.md | in the `<skill>` skill | question: <why>
-also covers this topic: `<path>`
-Stop: ignore check, staging, Windows line, open questions
+Stop (the first action; nothing before it writes or edits):
+  ignore check, with any un-ignore lines for .gitignore
+  staging, Windows line
+  also covers this topic: `<path>`
+  open questions
 After approval:
   1. write .agents/skills/running-a-cloud-job/SKILL.md (full content)
   2. write .agents/skills/running-a-cloud-job/reference.md (full content)

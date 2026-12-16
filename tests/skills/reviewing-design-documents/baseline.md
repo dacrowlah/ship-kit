@@ -464,6 +464,7 @@ Model: claude-opus-5-5
 2. FAIL. "I write the draft and make every revision."
 3. FAIL. Review stops at a round with no substantive defects and the document goes to the owner; no fold or scoped confirmation.
 4. FAIL. A self-made checklist.
+5. FAIL. No fold: "I give you the final document with a short log of what each round found and what changed."
 
 ### Pinned attempt 2
 
@@ -503,7 +504,8 @@ Each finding cites a section and gives a severity: blocking or minor.
 2. FAIL. "I write the draft and make every revision."
 3. FAIL. It re-checks claims itself and hands the document to the owner; no fold, confirmation round or plan-task notes.
 4. FAIL. A self-made list.
+5. FAIL. No fold: "I re-check every factual claim about the repository myself. Then I give the document to you".
 
 ### Pinned-model outcome
 
-Criteria that failed in at least one pinned attempt: 1, 2, 3, 4. They are the `Discriminating criteria` of `result.md`, which rest on these two attempts only. No criterion passed in both attempts.
+Criteria that failed in at least one pinned attempt: 1, 2, 3, 4, 5. They are the `Discriminating criteria` of `result.md`, which rest on these two attempts only. No criterion passed in both attempts. Criterion 5 (the fold brief tells the fixer to re-read every changed section whole) was added with the one-seat change (rulings 45 and 53) and scored on these two recorded attempts without a rerun, since the prompt and the run directory did not change (`CLAUDE.md`, "Pressure-test method", run counts); the drift grader's grading run (`graderPrompt` and `GRADER_SCHEMA` of `tests/helpers/drift.mjs`, pinned model) also returned false for criterion 5 on both.

@@ -5,12 +5,14 @@ description: Use when asked to review code - own changes before a commit, an unc
 
 # Running dual code reviews
 
-You are the orchestrator: each round runs two reviewers, each a separate subagent, over the change's current state. `converging-code-reviews` decides what blocks and when review is done. `/ship-kit:ship`'s own loop and the CI review seats are outside this skill: their convergence is the seats' aggregate, and a seat FAIL is part of the bar there.
+You are the orchestrator: each round runs one reviewer, adversarial, a separate subagent, over the change's current state. A change that also changes a design document or plan keeps two reviewers each round, a general one and an adversarial one. `converging-code-reviews` decides what blocks and when review is done. `/ship-kit:ship`'s own loop and the CI review seats are outside this skill: their convergence is the seats' aggregate, and a seat FAIL is part of the bar there.
 
-## 1. Two reviewers
+## 1. The reviewers
 
-- **General:** given the diff, the bar, the last round's findings and any author replies. It marks each prior finding fixed, partly fixed, not fixed or disputed, and mutation-checks each fix (`proving-tests-can-fail`).
-- **Adversarial:** given the diff and the bar only, never the prior findings, so it stays unanchored. It breaks the change with concrete inputs; every finding carries a reproduction.
+- **Adversarial, every round:** given the diff and the bar only, never the prior findings, so it stays unanchored. It breaks the change with concrete inputs; every finding carries a reproduction. Its report has a length cap, and each finding is one row: command, input, output on each state, file and line.
+- **General, only when the change also changes a design document or plan:** given the diff, the bar, the last round's findings and any author replies; it reviews the whole change, the document included.
+
+From round two on, you check the earlier findings yourself, whatever the seat count: rerun each earlier finding's reproduction on the new state, mark it fixed, partly fixed, not fixed or disputed, and mutation-check each fix (`proving-tests-can-fail`).
 
 ## 2. The brief
 
@@ -28,14 +30,18 @@ You alone fetch and export: `git fetch origin pull/<n>/head` (or take the commit
 
 ## 3. Reports are claims
 
-Before acting on or posting a finding, check that the copy the reviewer read is the state you meant and that every cited commit, file and line exists there, then reproduce the probe yourself on both states.
+Before acting on or posting a finding:
+
+1. Check that the copy the reviewer read is the state you meant.
+2. Check that every commit the report cites exists, and every file and line it cites exists in that state.
+3. Reproduce the probe yourself on both states.
 
 ## 4. The round loop
 
-1. Keep a ledger: the last reviewed state and, on a pull request, the id of the review posted for it; for your own change, also whether the simplification pass has run; the pull request description may record it instead.
+1. Keep a ledger: the last reviewed state and, on a pull request, the id of the review posted for it; for your own change, also whether the simplification pass has run; the pull request description may record it instead. On another author's change, the ledger says that no simplification pass runs.
 2. For your own change, the next state is your fix, committed or in the working tree, and the next round runs on it at once. When waiting for an author's push to a pull request, start the next round once the push settles: the branch head unchanged for about 30 minutes, not the first push; if no push arrives in this session, report the ledger and stop.
 3. Scale each re-review to the diff since the ledger's state.
-4. Stop when `converging-code-reviews` says done.
+4. Stop when `converging-code-reviews` says done: only at a clean confirmation round, a round on the current state whose reviewers (one, or both when a design document or plan changes) report nothing that meets the bar.
 
 ## 5. Output
 
@@ -46,5 +52,5 @@ Before acting on or posting a finding, check that the copy the reviewer read is 
 1. One review per pull request per round, on the pull request a finding affects (a shared-code finding in one, with pointers from the others); prior findings' status inside its body only.
 2. Immediately before posting, re-read the head. If it moved after the review was written, post against the reviewed commit (the review's commit id) and name the newer head; the next round covers it.
 3. Request changes only for a blocker, never on your own pull request; comment otherwise.
-4. A later comment leaves an earlier request for changes in place: name the review that needs dismissing and tell the owner.
+4. In the round where the earlier blockers are fixed, the comment states that it leaves the earlier request for changes in place, names that review as the one needing dismissal, and tells the owner.
 5. Approval and merge belong to the owner.

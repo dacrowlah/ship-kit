@@ -26,7 +26,7 @@ State this budget to everyone involved before the first round, and run it as sta
 1. **Dual review at every tier.** Each round has two reviewers: a general reviewer and an adversarial reviewer.
 2. **Roles.** The drafter writes the first pass only. The reviewing side makes the revisions after that.
 3. **Every round hunts the shared shapes.** Both reviewers hunt every shape in `${CLAUDE_PLUGIN_ROOT}/review/hunt-lists/design-shared.md`, on every round, alongside the design's own concerns.
-4. **After PASS/PASS.** Fold the findings once. Run one scoped confirmation round on the folded text only. Turn every remaining NON-BLOCKING finding into a note on the plan task it affects. The design then merges.
+4. **After PASS/PASS.** Fold the findings once; the fold brief tells the fixer to re-read every changed section whole before reporting. Run one scoped confirmation round on the folded text only. Turn every remaining NON-BLOCKING finding into a note on the plan task it affects. The design then merges.
 5. **A recurring defect class.** A second instance of one defect class means the mechanism is redesigned so the fact lives at one site, with pointers elsewhere; the next round checks the redesign.
 
 ## 4. Rounds not converging
