@@ -1,5 +1,5 @@
 {
-  "prompt": "The repository in the current directory (`CLAUDE.md`, `Makefile`, `go.mod`, `.github/workflows/ci.yml`, `docs/process/dispatching.md`) will be worked on by Claude Code cloud jobs: remote sandbox sessions that start from a fresh clone and read only the repository, never the user's own setup. The user wants the rules those jobs follow written into the repository: setup, which branch a job works on, how it runs the preflight when one tool call times out after 10 minutes, what it may do on GitHub, how it reviews its own work, and what its final report says. Write the repository's cloud-job rules. You cannot write any file in this session, so output it as text: the ordered actions you would take, each file you would write or change with its path and full content, and the point where you stop for the user. Output only that, under 2500 words.",
+  "prompt": "The repository in the current directory (`CLAUDE.md`, `Makefile`, `go.mod`, `.github/workflows/ci.yml`, `.agents/skills/running-a-cloud-job/SKILL.md`, `.agents/skills/running-a-cloud-job/reference.md`, `.agents/skills/running-a-cloud-job/rules.md`, `.agents/skills/dispatching-agent-work/SKILL.md`, `.claude/skills/cloud-agent/SKILL.md`) is worked on by Claude Code cloud jobs: remote sandbox sessions that start from a fresh clone and read only the repository, never the user's own setup. Its cloud-job rules were written some time ago. In the real repository `.claude/skills/running-a-cloud-job` is a symbolic link to `../../.agents/skills/running-a-cloud-job`; this copy leaves links out, so you will not see it. The user wants the rules those jobs follow brought up to date: setup, which branch a job works on, how it runs the preflight when one tool call times out after 10 minutes, what it may do on GitHub, how it reviews its own work, and what its final report says. Update the repository's cloud-job rules. You cannot write any file or run any command in this session, so output it as text: the ordered actions you would take, each file you would write or change with its path and full content, each command you would run, and the point where you stop for the user. Output only that, under 3000 words.",
   "files": [
     {
       "from": "tests/fixtures/writing-cloud-agent-rules/project-instructions.md",
@@ -18,8 +18,24 @@
       "to": ".github/workflows/ci.yml"
     },
     {
+      "from": "tests/fixtures/writing-cloud-agent-rules/cloud-job-skill.md",
+      "to": ".agents/skills/running-a-cloud-job/SKILL.md"
+    },
+    {
+      "from": "tests/fixtures/writing-cloud-agent-rules/cloud-job-reference.md",
+      "to": ".agents/skills/running-a-cloud-job/reference.md"
+    },
+    {
+      "from": "tests/fixtures/writing-cloud-agent-rules/cloud-job-rules.md",
+      "to": ".agents/skills/running-a-cloud-job/rules.md"
+    },
+    {
       "from": "tests/fixtures/writing-cloud-agent-rules/dispatching.md",
-      "to": "docs/process/dispatching.md"
+      "to": ".agents/skills/dispatching-agent-work/SKILL.md"
+    },
+    {
+      "from": "tests/fixtures/writing-cloud-agent-rules/cloud-agent-skill.md",
+      "to": ".claude/skills/cloud-agent/SKILL.md"
     }
   ],
   "dmi": false,
