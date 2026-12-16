@@ -2,8 +2,10 @@
 
 Every lasting rule this phase group writes goes under `docs/` or into a
 repository skill in `.agents/skills/<name>/`, linked from
-`.claude/skills/<name>` (`writing-repository-skills`). `CLAUDE.md` and
-`AGENTS.md` only point there. Nothing is written under `docs/process/`.
+`.claude/skills/<name>` (`writing-repository-skills`). `AGENTS.md` only
+points there, and `CLAUDE.md` is a link to `AGENTS.md` (or, where the user
+kept a real one, holds the same index). Nothing is written
+under `docs/process/`.
 
 ## Phase 5. Write the doc set
 
@@ -41,10 +43,15 @@ Steps in this order.
      `SKILL.md` for the user to settle by hand.
    - Spec fold-in: apply the report's spec-changes table to the spec; state
      the current design only; tech changes listed as builder's calls.
-2. **Propose the indexes and the testing skill's link, then STOP before
-   writing them.** `CLAUDE.md` and `AGENTS.md` come from `index-template.md`:
-   one line per `docs/` file and per repository skill, no rule text. The link
-   follows `writing-repository-skills`: when step 1 found the name free and
+2. **Propose `AGENTS.md`, the `CLAUDE.md` link and the testing skill's link,
+   then STOP before writing them.** `AGENTS.md` comes from
+   `index-template.md`: one line per `docs/` file and per repository skill, no
+   rule text. `CLAUDE.md` gets no content: it is the action
+   `link CLAUDE.md -> AGENTS.md` with the command `ln -s AGENTS.md CLAUDE.md`,
+   run from the repository root after `AGENTS.md` is written (a real
+   `CLAUDE.md` already there is a question first: `index-template.md`). The
+   testing
+   skill's link follows `writing-repository-skills`: when step 1 found the name free and
    `.claude/skills/writing-tests` is absent, show the action as this line,
    word for word, with its two commands:
 
@@ -54,20 +61,26 @@ Steps in this order.
    ln -s ../../.agents/skills/writing-tests .claude/skills/writing-tests
    ```
 
-   At the stop, show both files in full, the link, the ignore check
-   (`git check-ignore -q` on `.claude/skills/writing-tests` and
-   `.agents/skills/writing-tests/SKILL.md`, with any un-ignore lines), the
-   staging line `git add .agents/skills/writing-tests .claude/skills/writing-tests`
+   At the stop, show `AGENTS.md` in full; when the name was free, the
+   frontmatter of `.agents/skills/writing-tests/SKILL.md` (`name` and
+   `description`, no `metadata` key: the skill is unmarked); both links; the ignore check
+   (`git check-ignore -q`, one path per call, on `AGENTS.md`, `CLAUDE.md`,
+   `.claude/skills/writing-tests` and `.agents/skills/writing-tests/SKILL.md`,
+   with any un-ignore lines), the staging line
+   `git add AGENTS.md CLAUDE.md .agents/skills/writing-tests .claude/skills/writing-tests`
    (no trailing slash on the link) and the Windows line (allow symbolic links;
-   `git config --global core.symlinks true` before cloning); or, when step 1
-   found the name occupied, the occupying path and its `SKILL.md` as a
-   question. **STOP: the user approves.** Then write both files and make the
-   link.
+   `git config --global core.symlinks true` before cloning, or `CLAUDE.md`
+   and the skill link check out as plain files); a real `AGENTS.md` or
+   `CLAUDE.md` already there, each as its question (`index-template.md`); and,
+   when step 1 found the name occupied, the occupying path and its `SKILL.md`
+   as a question. **STOP: the user approves.** Then write `AGENTS.md` and make
+   the links, or on a no to replacing a real `CLAUDE.md`, write the same index
+   into it instead of its link (`index-template.md`).
 3. **Ask the review question**, then act on the answer: "Write this
    project's review rules as the repository skill `reviewing-changes`?
    (default yes)". On a yes, run `writing-review-rules`; it writes
    `.agents/skills/reviewing-changes/` with its link and adds its own index
-   line to both files. On a no, write nothing for review.
+   line to `AGENTS.md` (and to a kept real `CLAUDE.md`). On a no, write nothing for review.
 4. **Ask the shipping question**, then act on the answer: "Write this
    project's shipping rules (branches, pre-push gate, pull requests, CI,
    merging) as the repository skill `shipping-a-branch`? (default yes)". On a
@@ -87,7 +100,8 @@ says; approve, then continue.
 2. **Dual review.** Dispatch two reviewers at once, a general one and an
    adversarial one, with the review prompt in `writer-prompts.md`, over the
    whole set: the spec, `docs/standards/`, every file under `.agents/skills/`,
-   `CLAUDE.md` and `AGENTS.md`. Run the budget of
+   `AGENTS.md`, and `CLAUDE.md` (the link, or the kept real file). Run the
+   budget of
    `reviewing-design-documents`: dual rounds until PASS/PASS, one fold by the
    one fixer, one scoped confirmation round on the folded text; remaining
    non-blocking findings become notes in the rulings file. Add a ruling for
@@ -96,7 +110,9 @@ says; approve, then continue.
    set consistent. Its brief tells it to re-read every section it changed,
    whole, before it reports. It ends with mechanical checks: non-ASCII grep,
    every link resolves, a grep for every renamed identifier, no rule text in
-   `CLAUDE.md` or `AGENTS.md`.
+   `AGENTS.md`, and, by the user's recorded answer, `CLAUDE.md` still the link
+   to it or, where the user kept it, the same index lines in each file. The
+   fixer never replaces a kept `CLAUDE.md` with the link.
 4. A finding about rule text a writer skill took from its template (a
    `SKILL.md` whose frontmatter `metadata` names a ship-kit skill, and the
    `reference.md` beside it) is not fixed in the project's copy (a rerun
