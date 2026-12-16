@@ -2322,15 +2322,17 @@ a path.
 
 **Global skills.** A global (user-level) skill belongs to the user and
 applies to all of the user's repositories (ruling 40). Its `SKILL.md` is
-`~/.agents/skills/<name>/SKILL.md`, which Codex and Gemini CLI read, and
-`~/.claude/skills/<name>` is the relative link
+`~/.agents/skills/<name>/SKILL.md`, which Codex reads and Gemini CLI
+lists, and `~/.claude/skills/<name>` is the relative link
 `../../.agents/skills/<name>` to it for Claude Code, which reads only
-`~/.claude/skills/`. The link is made only when that path is absent, from
-the home directory, shown as the action
-`link ~/.claude/skills/<name> -> ../../.agents/skills/<name>`; a link
-already pointing exactly there is kept. The `SKILL.md` holds the rules for
-every repository, is unmarked, and carries this fixed line, word for word
-with `<name>` filled in:
+`~/.claude/skills/`. The link is made only when that path is absent,
+shown as the action
+`link ~/.claude/skills/<name> -> ../../.agents/skills/<name>`, with the
+commands `mkdir -p ~/.claude/skills` and
+`ln -s ../../.agents/skills/<name> ~/.claude/skills/<name>`, which work
+from any folder; a link already pointing exactly there is kept. The
+`SKILL.md` holds the rules for every repository, is unmarked, and carries
+this fixed line, word for word with `<name>` filled in:
 
 ```markdown
 Read `.agents/skills/<name>/rules.md` at the root of the current repository before you start, if it exists: its rules are that repository's own and add to this skill's. A rule specific to one repository goes in that repository's `rules.md`, never in this file.
@@ -2338,13 +2340,24 @@ Read `.agents/skills/<name>/rules.md` at the root of the current repository befo
 
 A repository's part is `.agents/skills/<name>/rules.md` alone, holding
 its rules for the skill with their sources: no repository `SKILL.md`, no
-`.claude/skills/<name>` link and no index line. A repository holding
-`.agents/skills/<name>/SKILL.md` or anything at `.claude/skills/<name>`
-has the name occupied and gets no `rules.md`, because the agents resolve
-two skills of one name differently (the table below). On the user's side
-the name is occupied by an existing `~/.agents/skills/<name>/SKILL.md` or
-anything at `~/.claude/skills/<name>` but the exact link. An existing
-`rules.md` is kept; a rule for it is a question at the stop.
+`.claude/skills/<name>` link and no index line. Names are checked as in
+"Occupied paths", in the home directory and in the current repository.
+In the home directory the parent rule covers `~/.claude`,
+`~/.claude/skills`, `~/.agents` and `~/.agents/skills`: when
+`~/.claude/skills` is exactly the link `../.agents/skills` (or the
+reverse) the two are one, the name is judged by its `SKILL.md` alone and
+no home link is made; any other link there occupies every name. The name
+is occupied in the home directory by an existing
+`~/.agents/skills/<name>/SKILL.md` or anything at `~/.claude/skills/<name>`
+but the exact link, and in a repository by `.agents/skills/<name>/SKILL.md`
+or a `.claude/skills/<name>` that is not the exact link. The agents
+resolve two skills of one name differently (the table below), so a name
+the current repository occupies gets no global skill, no home link and no
+`rules.md` in that run. An occupied name is shown at the stop for the user
+to settle by hand. An existing `rules.md` is kept; a rule for it is a
+question at the stop. When a repository's skill directories are one, the
+ignore check and the staging name `rules.md` under the real directory and
+the linked parent itself, as for any skill.
 
 **Platform test.** Run on 2026-12-15 with a scratch home directory and a
 scratch git repository per agent: a user-level skill whose `SKILL.md`

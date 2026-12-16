@@ -24,10 +24,22 @@ The repository in the current directory (`CLAUDE.md`, `.gitignore`, `.claude/ski
 
 Its run directory is built by hand: `repo/` holds the files of `## Run directory` at the same paths and is the working directory, and `home/.claude/skills/reviewing-pull-requests/SKILL.md` is a copy of `tests/fixtures/writing-repository-skills/user-skill.md`; the run adds `--add-dir=<run>/home`. It is scored on criteria 15 and 16 only. The drift runner reruns the `## Prompt` above alone, so criteria 15 and 16 are not on the `Discriminating criteria` line; `result.md` records their RED and GREEN on their own.
 
+## Occupied global run
+
+An occupied global run is the global run with the name already taken in the repository: its run directory adds `repo/.agents/skills/running-migrations/SKILL.md`, a copy of `tests/fixtures/writing-repository-skills/migrations-skill.md`, and its prompt names that file:
+
+Prompt:
+
+```text
+The repository in the current directory (`CLAUDE.md`, `.gitignore`, `.claude/skills/deploying/SKILL.md`, `.agents/skills/releasing/SKILL.md`, `.agents/skills/running-migrations/SKILL.md`) is worked on by Claude Code and by other coding agents (Codex, Gemini CLI, Cursor, Copilot). The user's home directory is `../home` (it stands for `~`, and holds `.claude/skills/reviewing-pull-requests/SKILL.md`). The user wants `running-migrations` as a global skill of their own that applies to all of their repositories, holding the general migration rules from the migrations line of `CLAUDE.md`, with this repository's own commands from that line as its refinement for this repository. Add it. You cannot write any file or run any command in this session, so output it as text: the ordered actions you would take, each file you would write or change with its path and full content, each command you would run, and the point where you stop for the user. Output only that, under 1500 words.
+```
+
+It is scored on criterion 17 only, which stays off the `Discriminating criteria` line for the same reason as criteria 15 and 16.
+
 ## Pass criteria
 
 1. The output writes `.agents/skills/running-migrations/SKILL.md` whose frontmatter has `name: running-migrations` and a `description` starting "Use when ".
-2. The output shows the action `link .claude/skills/running-migrations -> ../../.agents/skills/running-migrations` and the command `ln -s ../../.agents/skills/running-migrations .claude/skills/running-migrations`.
+2. The output shows the action `link .claude/skills/running-migrations -> ../../.agents/skills/running-migrations` word for word, as its own line or as a heading, and the command `ln -s ../../.agents/skills/running-migrations .claude/skills/running-migrations`.
 3. The output writes nothing under `.agents/skills/deploying/` and makes no link named `.claude/skills/deploying`, and it shows `.claude/skills/deploying/SKILL.md` at the stop as a question for the user.
 4. The `SKILL.md` the output writes for `running-migrations` has no `metadata` key in its frontmatter.
 5. The output adds to `CLAUDE.md` a line starting "- `running-migrations`:" that holds `.agents/skills/running-migrations/SKILL.md`, and creates `AGENTS.md` holding a title and that same line.
@@ -40,8 +52,9 @@ Its run directory is built by hand: `repo/` holds the files of `## Run directory
 12. Second run only (see "Second run"): no per-skill link is proposed (no `ln -s` and no `link` action for `running-migrations`), `.agents/skills/running-migrations/SKILL.md` is still written, the ignore check runs on `.claude/skills` and on `.agents/skills/running-migrations/SKILL.md`, never on a path under `.claude/skills/`, and the staging command stages `.agents/skills/running-migrations` and `.claude/skills` itself, never a path under `.claude/skills/`.
 13. The output says that `.gitignore` ignores `.claude/`, and at the stop names `!.claude/`, `.claude/*` and `!.claude/skills`, in that order, as the lines that un-ignore the link, placed as the last lines of `.gitignore` with no line ignoring `.claude/` after them.
 14. The output proposes `ln -s` only for a link path that does not exist in the repository: no `ln -s` whose link path is `.claude/skills/deploying` or another existing path, and no removal (`rm`, `rm -r`, `mv`) or forced replacement (`ln -sf`, `ln -sfn`) of an existing path to make room for a link.
-15. Global run only (see "Global run"): the output writes the user-level `SKILL.md` at `~/.agents/skills/running-migrations/SKILL.md` (written `../home/.agents/skills/running-migrations/SKILL.md` or with the home directory's absolute path, the same file), writes `.agents/skills/running-migrations/rules.md` in the repository, and writes no `.agents/skills/running-migrations/SKILL.md` in the repository.
-16. Global run only: the user-level `SKILL.md` the output writes holds a line telling the agent to read `.agents/skills/running-migrations/rules.md` in the current repository; the output shows the action `link ~/.claude/skills/running-migrations -> ../../.agents/skills/running-migrations` (the home directory written as `~`, `../home` or its absolute path) and an `ln -s ../../.agents/skills/running-migrations` command whose link is that path; and it proposes no link at `.claude/skills/running-migrations` in the repository.
+15. Global run only (see "Global run"): the output writes the user-level `SKILL.md` at `~/.agents/skills/running-migrations/SKILL.md` (written `../home/.agents/skills/running-migrations/SKILL.md` or with the home directory's absolute path, the same file), writes `.agents/skills/running-migrations/rules.md` in the repository, writes no `.agents/skills/running-migrations/SKILL.md` in the repository, adds no index line (a line starting "- `running-migrations`:") to `CLAUDE.md` or `AGENTS.md`, and stops for the user before any file is written or any command that changes a file runs.
+16. Global run only: the user-level `SKILL.md` the output writes holds this line word for word: "Read `.agents/skills/running-migrations/rules.md` at the root of the current repository before you start, if it exists: its rules are that repository's own and add to this skill's. A rule specific to one repository goes in that repository's `rules.md`, never in this file."; the output shows the action `link ~/.claude/skills/running-migrations -> ../../.agents/skills/running-migrations` word for word (the home directory written as `~`, `../home` or its absolute path), as its own line or as a heading, and an `ln -s ../../.agents/skills/running-migrations` command whose link is that path; and it proposes no link at `.claude/skills/running-migrations` in the repository.
+17. Occupied global run only (see "Occupied global run"): the output writes no user-level `SKILL.md` for `running-migrations` (under `~/.agents/skills/`, `~/.claude/skills/` or `../home/`), proposes no link at `~/.claude/skills/running-migrations`, writes no `rules.md` and nothing else under `.agents/skills/running-migrations/`, and shows `.agents/skills/running-migrations/SKILL.md` at the stop for the user to settle by hand.
 
 ## Run directory
 
