@@ -51,4 +51,4 @@ Fill every field exactly as `contract/output.md` defines it. Take
 `contract_nonce` from `contract/output.md`, and `skill_marker` from the
 line below, copied character for character.
 
-skill_marker: hunting-defect-shapes@0.2.0:24e30045f7f8396c
+skill_marker: hunting-defect-shapes@0.2.1:39f255f357978f68
