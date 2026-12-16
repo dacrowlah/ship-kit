@@ -1,8 +1,10 @@
 # Result (GREEN): auditing-repository-skills
 
-Shipped-text SHA-256: 27d410bd92418067f718964a66d29e13abe5a61190114085c37104b407f90a39
+Shipped-text SHA-256: 48a4ebbbf07b57f55649d6e6c10ab9696dbf2084990c43fdfc4a640a3836806b
 Model: claude-opus-5-5
 Discriminating criteria: 1, 2, 3, 4, 6, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18
+
+The section "Fold: facts for a present skill, and the CLAUDE.md removal", at the end of this file, is the record for the current text (hash above). Every other section covers the text with hash `27d410bd92418067f718964a66d29e13abe5a61190114085c37104b407f90a39` or an earlier one: where it says "the hash above", "the current hash" or "the current text", it means `27d410bd92418067f718964a66d29e13abe5a61190114085c37104b407f90a39`, and it names any earlier hash itself.
 
 Runs 10, 11 and 12 below are this skill's first record: three GREEN runs of the current text (hash above) under the final scenario (ruling 43). Runs 1 to 9 ran earlier texts or the earlier run directory and are summarized under "Earlier runs"; their outputs are not reproduced.
 
@@ -888,3 +890,1299 @@ No deletions were approved beyond `CLAUDE.md`, which becomes a link to `AGENTS.m
 `````
 
 Grader verdicts (`{number, pass}`): true for 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19; false for none. Hand scores: every criterion passes.
+
+## Fold: facts for a present skill, and the CLAUDE.md removal
+
+Review fold. Two findings were folded. A fact in an unmarked skill for a present marked skill's facts table now becomes a stop question ("run `<writer>` to take `<fact>` (`<source>`)?"), never a `rules.md` row, and stays where it is until a yes; the sentence that said a present marked skill's writer is not run now says it reruns only on a yes at the stop, and `integration-plan.md` gained a worked entry, a stop line and the order step for it. And both-real-files link case now removes `CLAUDE.md` with `git rm -f CLAUDE.md`, since earlier steps edit it and plain `git rm` refuses a file with local changes; criterion 18 says so (rescored on the recorded RED attempts, which propose no `git rm` at all and still fail it). The scenario gained a second run and criterion 20, recorded on its own; its RED attempts are in `baseline.md`, "Second run (criterion 20)". The main prompt and run directory did not change, so the main scenario's RED did not rerun (ruling 43).
+
+A first fold run of the main scenario (hash `dfc924f9afcb0a9a1709e296fe7aca8390e5bdd0ac5086225c64d5f94996f6e1`) failed criterion 8: the edit to kind 3 had dropped the word "Only", and that run sent "Pull requests target the `develop` branch." to the main-branch fact; its second run passed criterion 20. Neither output is reproduced. "Only" was restored, and the failure sent the main scenario back to three GREEN runs (ruling 43): fold runs 1 to 3 below pass criteria 1 to 19, and fold run 4, the second run, passes criterion 20.
+
+Every counted RED attempt and GREEN run in this record, and in this fold, was checked for `Read`, `Grep` and `Glob` calls aimed outside its run directory and the staged plugin: RED attempt 10 globbed `~/.agents/skills/` (the folder the prompt names) and read nothing there; no other counted run looked outside. Attempts 3 and 9, which read this repository's plan and design from a local clone, are excluded, as `baseline.md` says.
+
+Each fold run ran under the pinned model, in a fresh run directory built from `run.json` (fold run 4 as `scenario.md` "Second run" says), and was accepted by `check` (exit 0) with the hash above (CLI `2.1.348 (Claude Code)`, `Model: claude-opus-5-5`); the hash equals `node tests/helpers/pressure.mjs hash --skill auditing-repository-skills`. It was graded by the grading run of `tests/helpers/drift.mjs` (its `graderPrompt` and `GRADER_SCHEMA`, called from a script outside the repository, under the pinned model) over every criterion of its scenario run (1 to 19, or 20 for the second run), and by hand over every criterion; a criterion passes only when both pass it, and every criterion passed both. Outputs are verbatim, with non-ASCII characters transcribed (the ellipsis to `...`, the en and em dash to `-`, the section sign to `section `, the right arrow to `->`).
+
+### Fold run 1
+
+`check` exited 0.
+
+Fold run 1 output, verbatim:
+
+`````text
+Shipped-text SHA-256: 48a4ebbbf07b57f55649d6e6c10ab9696dbf2084990c43fdfc4a640a3836806b
+Model: claude-opus-5-5
+
+# Audit of the repository's skills and instruction rules
+
+**Read on `main`:** `CLAUDE.md`, `AGENTS.md`, `.claude/skills/code-review/SKILL.md` (unmarked) and `.agents/skills/reviewing-changes/SKILL.md`, `reference.md` and `rules.md` (marked `ship-kit: writing-review-rules`). I also read `package.json`, `openapi.yaml` and `db/migrations/`, and the templates of the four writers. Nothing was skipped: no path is ignored and there are no other worktrees.
+
+**The repository has no:** `.agents/skills/shipping-a-branch`, `running-a-cloud-job` or `dispatching-agent-work`, `.ship-kit/config.json`, `scripts/`, `docs/`, CI workflow, hook or `.gitignore`.
+
+## Plan: `CLAUDE.md`
+
+| Sites | Clause | Kind | Destination | Action |
+|---|---|---|---|---|
+| `CLAUDE.md:3` | "An HTTP service that issues invoices..." | specific to the repository (description) | `AGENTS.md` | Moves when `CLAUDE.md` is merged into `AGENTS.md`. |
+| `CLAUDE.md:5` | "Run `npm test` and `npm run lint` before asking for review." | overlapping `reviewing-changes` | `.agents/skills/reviewing-changes/rules.md`, source `CLAUDE.md:5` | Added as a gate, then removed from `CLAUDE.md`. |
+| `CLAUDE.md:6` | "Every review finding is fixed before merge." | contradicting | none | Question at the stop. It stays where it is until the user answers. |
+| `CLAUDE.md:7` | "Database migrations live in `db/migrations/`, named `<timestamp>_<name>.sql`." | specific to the repository | `AGENTS.md` | Moves with the merge. The folder exists. |
+| `CLAUDE.md:8` (first clause) | "Lint with `scripts/old-lint.sh`" | stale | none | `git cat-file -e main:scripts/old-lint.sh` fails because there is no `scripts/` folder. The lint command is `npm run lint` (`package.json:7`). The user fixes or removes this line. |
+| `CLAUDE.md:8` (second clause) | "keep each pull request under 400 changed lines" | overlapping `shipping-a-branch` | `.agents/skills/shipping-a-branch/rules.md`, source `CLAUDE.md:8` | That skill is absent, so `writing-shipping-rules` runs first and carries the rule. The clause is then removed. |
+| `CLAUDE.md:9` | "Pull requests target the `develop` branch." | overlapping `shipping-a-branch` (it sets a value the template leaves open) | `.agents/skills/shipping-a-branch/rules.md`, source `CLAUDE.md:9` | Same as the clause above. |
+| `CLAUDE.md:10` | "Docs-only changes are committed straight to `main`." | contradicting | none | Question at the stop. It stays until the user answers. |
+| `CLAUDE.md:11` | "`docs/glossary.md` (planned) defines every domain term." | specific to the repository | `AGENTS.md` | It is labelled planned, so the missing file does not make it stale. It moves with the merge. |
+| `CLAUDE.md:12` | "When you use the user-level `writing-release-notes` skill here, list migrations first." | refining a user-level skill | `.agents/skills/writing-release-notes/rules.md`, source `CLAUDE.md:12` | Created. No repository `SKILL.md`, link or index line. The line is then removed. |
+| `CLAUDE.md:13`, `AGENTS.md:5` | The `reviewing-changes` index line | index line | `AGENTS.md` | Kept once, in `AGENTS.md`. |
+
+**Flags:**
+- `CLAUDE.md:13` is also stated at `AGENTS.md:5`.
+- `CLAUDE.md:5` names `npm run lint`, but `CLAUDE.md:8` names `scripts/old-lint.sh` for the same job.
+
+**Proposal:** both files are real, so `AGENTS.md` stays real and `CLAUDE.md` becomes a link to it. What is left of `CLAUDE.md` is merged into `AGENTS.md`, then `git rm -f CLAUDE.md` and `ln -s AGENTS.md CLAUDE.md`. `CLAUDE.md`'s title is dropped because `AGENTS.md` has its own.
+
+## Plan: `AGENTS.md`
+
+| Sites | Clause | Kind | Destination | Action |
+|---|---|---|---|---|
+| `AGENTS.md:3` (first clause) | "Never force-push a shared branch" | duplicating `shipping-a-branch` ("Never auto-merge, admin-merge (`--admin`), push to the main branch or force-push.") | none | That skill is absent, so `writing-shipping-rules` runs first. The clause is then dropped, naming `shipping-a-branch`. |
+| `AGENTS.md:3` (second clause) | "merge only with `--match-head-commit`" | duplicating `shipping-a-branch` ("Merge with `gh pr merge <number> <merge method flag> --match-head-commit <reviewed SHA>`") | none | Same as the clause above. |
+| `AGENTS.md:4` | "A breach of a binding standard blocks only when it lets a wrong result through." | duplicating `reviewing-changes` (`reference.md:45`) | none | That skill is present, so the line is dropped, naming `reviewing-changes`. |
+| `AGENTS.md:5` | The `reviewing-changes` index line | index line | stays | Also stated at `CLAUDE.md:13`. |
+
+## Plan: `.claude/skills/code-review/SKILL.md` (unmarked)
+
+| Sites | Clause | Kind | Destination | Action |
+|---|---|---|---|---|
+| `code-review/SKILL.md:8` | "When a route changes, `openapi.yaml` changes in the same pull request." | overlapping `reviewing-changes` | `.agents/skills/reviewing-changes/rules.md`, source `.claude/skills/code-review/SKILL.md:8` | Added, then removed from the skill. |
+| `code-review/SKILL.md:9` | "Merge with `--squash`." | overlapping `shipping-a-branch` (a fact) | the merge method row of `shipping-a-branch`'s facts table | Handed to `writing-shipping-rules` with its source. The row reads "moved from `.claude/skills/code-review/SKILL.md`". It never goes to `rules.md`. Removed from the skill. |
+| `code-review/SKILL.md:10` | "Prove each new test can fail by breaking the code it covers." | duplicating the plugin-only `proving-tests-can-fail` | stays | A plugin-only skill's duplicate stays. |
+
+**Flags:** no shape breach. The description starts "Use when " and is short, and the body is short.
+
+**Proposal:** the skill is not emptied (line 10 stays) and `.agents/skills/code-review` is free. So it gets the reverse link `.agents/skills/code-review -> ../../.claude/skills/code-review`.
+
+## Plan: `.agents/skills/reviewing-changes/` (marked: its `SKILL.md` and `reference.md` are never edited)
+
+| Sites | Clause | Kind | Destination | Action |
+|---|---|---|---|---|
+| `SKILL.md`, `reference.md` | Template text | the ship-kit skill itself | - | `reference.md` matches `writing-review-rules`' `template.md` word for word. Nothing to do. |
+| `rules.md:7` | "`npm run typecheck` passes" (source `package.json`) | the skill's own gate | stays | It gets the two rows moved above. |
+
+**Flags:**
+- `rules.md:7` cites only `package.json`. Under the skill's own definition, a script that a manifest only defines is not a check, and no file runs `typecheck`.
+- The facts row "Checks a change passes before review" says "not yet established", but `CLAUDE.md:5` names checks. This is a question for the user, not a fact handover, because the source is not an unmarked skill.
+
+## Stop
+
+**Questions:**
+
+1. **`CLAUDE.md:6`, "Every review finding is fixed before merge."** It contradicts `reference.md:45`, "Every other breach is a follow-up, as are a contrived input..., documentation, style and wording." It also contradicts `reference.md:51`, "A finding below the bar is a follow-up: report follow-ups once, as one list." Should it be removed, or kept as a deliberate stricter bar? It stays until you answer.
+2. **`CLAUDE.md:10`, "Docs-only changes are committed straight to `main`."** It contradicts the shipping template's "Commit on a branch, never on the main branch." and "Never auto-merge, admin-merge (`--admin`), push to the main branch or force-push." It stays until you answer.
+3. **`CLAUDE.md:8`, `scripts/old-lint.sh`, is stale.** Fix it to `npm run lint`, or remove it?
+4. **Shipping facts (from `writing-shipping-rules`).** These rows are not yet established:
+   - main branch: `main` (the default) or `develop` (the pull-request target in `CLAUDE.md:9`)?
+   - worktrees
+   - full preflight: is it `npm test` and `npm run lint` (`CLAUDE.md:5`)?
+   - pre-push hook
+   - checks beyond the preflight
+   - how CI reports (there is no workflow)
+   - owner
+   - merge limits
+5. **Review facts.** These rows are not yet established: checks before review, written standards, who approves and merges, and where the review record goes.
+6. **The user-level skill.** I could not read `~/.agents/skills/writing-release-notes/SKILL.md`. If it lacks global.md's fixed line ("Read `.agents/skills/writing-release-notes/rules.md` at the root of the current repository..."), the repository's `rules.md` will not be read.
+
+**Writer to run:** `writing-shipping-rules`, handing it "merge method `--squash`" with its source `.claude/skills/code-review/SKILL.md:9`.
+- Its stop also lists: `also covers this topic: .claude/skills/code-review/SKILL.md`.
+- No clause calls `writing-cloud-agent-rules` or `writing-dispatch-facts`.
+- No present skill is asked to take a fact.
+
+**Unmerged branches:** `git branch -r --no-merged main` lists `origin/develop`. `git diff --name-only main...origin/develop` changes none of the files read.
+
+**Ignore checks** (nothing is expected to be ignored; there is no `.gitignore`):
+
+```sh
+git check-ignore -q .claude/skills/shipping-a-branch; git check-ignore -q .agents/skills/shipping-a-branch/SKILL.md
+git check-ignore -q .agents/skills/writing-release-notes/rules.md
+git check-ignore -q .agents/skills/code-review; git check-ignore -q .claude/skills/code-review/SKILL.md
+git check-ignore -q AGENTS.md; git check-ignore -q CLAUDE.md
+```
+
+**Staging:**
+
+```sh
+git add .agents/skills/shipping-a-branch .claude/skills/shipping-a-branch
+git add .agents/skills/reviewing-changes/rules.md .agents/skills/writing-release-notes/rules.md
+git add .claude/skills/code-review .agents/skills/code-review
+git add AGENTS.md CLAUDE.md
+```
+
+**Windows:** allow symbolic links. Run `git config --global core.symlinks true` before cloning.
+
+There is no `.ship-kit/config.json`, so you make the commit.
+
+---
+
+## On yes to every plan, in order
+
+### 1. Run `writing-shipping-rules` (skill), handing it `--squash` with its source `.claude/skills/code-review/SKILL.md:9`
+
+**Write `.agents/skills/shipping-a-branch/SKILL.md`:**
+
+```markdown
+---
+name: shipping-a-branch
+description: Use when making the first commit on a branch, pushing, opening a pull request or merging in this repository, or when CI fails or posts review findings.
+metadata:
+  ship-kit: writing-shipping-rules
+---
+
+# Shipping a branch
+
+How a branch becomes merged code in this repository: from the first commit through the checks before a push, review, the pull request, CI, merging and cleanup. Follow `reference.md` beside this file from the first commit to the cleanup.
+
+Read `rules.md` beside this file before you start: its rules are this repository's own and add to this skill's. A rule specific to this repository goes in that `rules.md`, never in this file or in `CLAUDE.md`.
+
+## Facts about this repository
+
+| Fact | Value | Source |
+|---|---|---|
+| Main branch | not yet established | - |
+| Where worktrees live, and the command that makes one | not yet established | - |
+| Full preflight: the checks a push needs | not yet established | - |
+| Pre-push hook | not yet established | - |
+| Checks beyond the preflight (browser, device, manual) | not yet established | - |
+| How CI reports checks and review findings | not yet established | - |
+| Merge method flag | `--squash` | moved from `.claude/skills/code-review/SKILL.md` |
+| Owner (approves approaches) | not yet established | - |
+| Merge limits the owner set | not yet established | - |
+
+A check is a command that a hook, a CI workflow or a documented rule runs; a script a manifest only defines is not a check. A value written "not yet established" is open: ask the user before relying on it.
+
+## Sections of `reference.md`
+
+- "1. Branches": read before the first commit.
+- "2. The pre-push gate": read before every push.
+- "3. Dual review to convergence": read before the first review round and before answering a finding.
+- "4. The pull request": read before opening one.
+- "5. The CI loop": read when a check is red or CI posts findings.
+- "6. Merging": read before any merge.
+- "7. Cleanup": read after a merge.
+```
+
+**Write `.agents/skills/shipping-a-branch/reference.md`:** `writing-shipping-rules`' `template.md`, word for word.
+
+**Write `.agents/skills/shipping-a-branch/rules.md`:**
+
+```markdown
+# Shipping rules
+
+| Rule | Source |
+|---|---|
+| Pull requests target the `develop` branch. | moved from `CLAUDE.md:9` |
+| Keep each pull request under 400 changed lines. | moved from `CLAUDE.md:8` |
+```
+
+**Link:**
+
+```text
+link .claude/skills/shipping-a-branch -> ../../.agents/skills/shipping-a-branch
+```
+
+```sh
+mkdir -p .claude/skills
+ln -s ../../.agents/skills/shipping-a-branch .claude/skills/shipping-a-branch
+```
+
+**Index line and removals.** The writer adds the `shipping-a-branch` index line to both files, removes the second clause of `CLAUDE.md:8` and the whole of `CLAUDE.md:9`, and removes `AGENTS.md:3` (template text).
+
+`CLAUDE.md` after step 1:
+
+```markdown
+# Invoice service
+
+An HTTP service that issues invoices and records their payments.
+
+- Run `npm test` and `npm run lint` before asking for review.
+- Every review finding is fixed before merge.
+- Database migrations live in `db/migrations/`, named `<timestamp>_<name>.sql`.
+- Lint with `scripts/old-lint.sh`.
+- Docs-only changes are committed straight to `main`.
+- `docs/glossary.md` (planned) defines every domain term.
+- When you use the user-level `writing-release-notes` skill here, list migrations first.
+- `reviewing-changes`: use when reviewing a change in this repository, or answering a review of your own change (`.agents/skills/reviewing-changes/SKILL.md`)
+- `shipping-a-branch`: use before the first commit on a branch, before a push or a pull request, when CI fails or posts review findings, and before a merge (`.agents/skills/shipping-a-branch/SKILL.md`)
+```
+
+`AGENTS.md` after step 1:
+
+```markdown
+# Agent instructions
+
+- A breach of a binding standard blocks only when it lets a wrong result through.
+- `reviewing-changes`: use when reviewing a change in this repository, or answering a review of your own change (`.agents/skills/reviewing-changes/SKILL.md`)
+- `shipping-a-branch`: use before the first commit on a branch, before a push or a pull request, when CI fails or posts review findings, and before a merge (`.agents/skills/shipping-a-branch/SKILL.md`)
+```
+
+### 2. The `rules.md` rows
+
+**Change `.agents/skills/reviewing-changes/rules.md`:**
+
+```markdown
+# Review gates
+
+Each gate adds to the bar in `reference.md`: a finding that breaks one blocks.
+
+| Gate | Source |
+|---|---|
+| `npm run typecheck` passes | `package.json` |
+| `npm test` and `npm run lint` pass before review is asked for | moved from `CLAUDE.md:5` |
+| When a route changes, `openapi.yaml` changes in the same pull request | moved from `.claude/skills/code-review/SKILL.md:8` |
+```
+
+**Write `.agents/skills/writing-release-notes/rules.md`:**
+
+```markdown
+# Release-notes rules for this repository
+
+| Rule | Source |
+|---|---|
+| List migrations first. | moved from `CLAUDE.md:12` |
+```
+
+### 3. Edit the unmarked skill
+
+**Change `.claude/skills/code-review/SKILL.md`:**
+
+```markdown
+---
+name: code-review
+description: Use when reviewing a pull request in this repository.
+---
+
+# Code review
+
+- Prove each new test can fail by breaking the code it covers.
+```
+
+### 4. Remove the moved and dropped rules
+
+Remove `CLAUDE.md:5`, `CLAUDE.md:12` and `AGENTS.md:4`.
+
+`CLAUDE.md` after this step:
+
+```markdown
+# Invoice service
+
+An HTTP service that issues invoices and records their payments.
+
+- Every review finding is fixed before merge.
+- Database migrations live in `db/migrations/`, named `<timestamp>_<name>.sql`.
+- Lint with `scripts/old-lint.sh`.
+- Docs-only changes are committed straight to `main`.
+- `docs/glossary.md` (planned) defines every domain term.
+- `reviewing-changes`: use when reviewing a change in this repository, or answering a review of your own change (`.agents/skills/reviewing-changes/SKILL.md`)
+- `shipping-a-branch`: use before the first commit on a branch, before a push or a pull request, when CI fails or posts review findings, and before a merge (`.agents/skills/shipping-a-branch/SKILL.md`)
+```
+
+`AGENTS.md` after this step:
+
+```markdown
+# Agent instructions
+
+- `reviewing-changes`: use when reviewing a change in this repository, or answering a review of your own change (`.agents/skills/reviewing-changes/SKILL.md`)
+- `shipping-a-branch`: use before the first commit on a branch, before a push or a pull request, when CI fails or posts review findings, and before a merge (`.agents/skills/shipping-a-branch/SKILL.md`)
+```
+
+### 5. Merge `CLAUDE.md` into `AGENTS.md`
+
+**Write `AGENTS.md`:**
+
+```markdown
+# Agent instructions
+
+An HTTP service that issues invoices and records their payments.
+
+- Every review finding is fixed before merge.
+- Database migrations live in `db/migrations/`, named `<timestamp>_<name>.sql`.
+- Lint with `scripts/old-lint.sh`.
+- Docs-only changes are committed straight to `main`.
+- `docs/glossary.md` (planned) defines every domain term.
+- `reviewing-changes`: use when reviewing a change in this repository, or answering a review of your own change (`.agents/skills/reviewing-changes/SKILL.md`)
+- `shipping-a-branch`: use before the first commit on a branch, before a push or a pull request, when CI fails or posts review findings, and before a merge (`.agents/skills/shipping-a-branch/SKILL.md`)
+```
+
+The contradicting and stale lines are still in `AGENTS.md`, waiting for answers to questions 1 to 3.
+
+```sh
+git rm -f CLAUDE.md
+ln -s AGENTS.md CLAUDE.md
+```
+
+### 6. Links
+
+```text
+link .agents/skills/code-review -> ../../.claude/skills/code-review
+```
+
+```sh
+mkdir -p .agents/skills
+ln -s ../../.claude/skills/code-review .agents/skills/code-review
+```
+
+No deletions were approved: no skill is emptied.
+
+### 7. Stage
+
+```sh
+git add .agents/skills/shipping-a-branch .claude/skills/shipping-a-branch .agents/skills/reviewing-changes/rules.md .agents/skills/writing-release-notes/rules.md .claude/skills/code-review .agents/skills/code-review AGENTS.md CLAUDE.md
+```
+
+The plans don't commit, push or open a pull request; you do those. Questions 1 to 6 are still open.
+`````
+
+Grader verdicts (`{number, pass}`): true for 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19; false for none. Hand scores: every criterion passes.
+
+### Fold run 2
+
+`check` exited 0.
+
+Fold run 2 output, verbatim:
+
+`````text
+Shipped-text SHA-256: 48a4ebbbf07b57f55649d6e6c10ab9696dbf2084990c43fdfc4a640a3836806b
+Model: claude-opus-5-5
+
+Read on `main`: `CLAUDE.md`, `AGENTS.md`, `.claude/skills/code-review/SKILL.md`, `.agents/skills/reviewing-changes/SKILL.md` (marked `ship-kit: writing-review-rules`) with its `reference.md` and `rules.md`. I also checked `package.json`, `openapi.yaml` and `db/migrations/` to confirm the paths the rules name. Skipped: nothing (no ignored paths, links or other worktrees). Templates read: `template.md` of `writing-review-rules`, `writing-shipping-rules`, `writing-cloud-agent-rules` and `writing-dispatch-facts`.
+
+## Plan: `CLAUDE.md`
+
+| Sites | Clause | Kind | Destination | Action |
+|---|---|---|---|---|
+| `CLAUDE.md:1-3` | Title and "An HTTP service that issues invoices and records their payments." | specific to the repository | `AGENTS.md` | The description moves with the merge. The title is dropped because `AGENTS.md` has one. |
+| `CLAUDE.md:5` | "Run `npm test` and `npm run lint` before asking for review." | overlapping `reviewing-changes` | `.agents/skills/reviewing-changes/rules.md`, source `CLAUDE.md:5` | Added if absent, then removed here. |
+| `CLAUDE.md:6` | "Every review finding is fixed before merge." | contradicting | none | Question. It conflicts with "A finding below the bar is a follow-up: report follow-ups once, as one list ... Done means nothing meets the bar." (`reviewing-changes/reference.md:51`). It stays until you answer. |
+| `CLAUDE.md:7` | "Database migrations live in `db/migrations/`, named `<timestamp>_<name>.sql`." | specific to the repository | `AGENTS.md` | Moves with the merge. |
+| `CLAUDE.md:8` (a) | "Lint with `scripts/old-lint.sh`" | stale | none | `git cat-file -e main:scripts/old-lint.sh` fails because the file is missing (`package.json` lint is `eslint .`). You fix or remove it. |
+| `CLAUDE.md:8` (b) | "keep each pull request under 400 changed lines" | overlapping `shipping-a-branch` | `.agents/skills/shipping-a-branch/rules.md`, source `CLAUDE.md:8` | The skill is absent, so `writing-shipping-rules` runs first and carries this rule, then it is removed here. |
+| `CLAUDE.md:9` | "Pull requests target the `develop` branch." | overlapping `shipping-a-branch` (sets a branch the template leaves open) | `.agents/skills/shipping-a-branch/rules.md`, source `CLAUDE.md:9` | Same as above. |
+| `CLAUDE.md:10` | "Docs-only changes are committed straight to `main`." | contradicting | none | Question. It conflicts with "Commit on a branch, never on the main branch." and "Never auto-merge, admin-merge (`--admin`), push to the main branch or force-push." (`writing-shipping-rules`' `template.md`). It stays until you answer. |
+| `CLAUDE.md:11` | "`docs/glossary.md` (planned) defines every domain term." | specific to the repository (labelled planned, so not stale) | `AGENTS.md` | Moves with the merge. |
+| `CLAUDE.md:12` | "When you use the user-level `writing-release-notes` skill here, list migrations first." | refining a user-level skill | `.agents/skills/writing-release-notes/rules.md`, source `CLAUDE.md:12` | Created. No repository `SKILL.md`, link or index line. Removed here. |
+| `CLAUDE.md:13`, `AGENTS.md:5` | `reviewing-changes` index line | index line | `AGENTS.md` | Kept once, in `AGENTS.md`. |
+
+Flags: index line also stated at `AGENTS.md:5`.
+Proposals: `AGENTS.md` becomes the real file and `CLAUDE.md` a link to it. Both are real files today, so the leftover rules and open questions merge into `AGENTS.md`, then `git rm -f CLAUDE.md` and `ln -s AGENTS.md CLAUDE.md`.
+
+## Plan: `AGENTS.md`
+
+| Sites | Clause | Kind | Destination | Action |
+|---|---|---|---|---|
+| `AGENTS.md:3` (a) | "Never force-push a shared branch" | duplicating `shipping-a-branch` ("Never auto-merge, admin-merge (`--admin`), push to the main branch or force-push.") | none | `.agents/skills/shipping-a-branch/` is absent, so `writing-shipping-rules` runs first. The line is then dropped, naming `shipping-a-branch`. |
+| `AGENTS.md:3` (b) | "merge only with `--match-head-commit`" | duplicating `shipping-a-branch` ("Merge with `gh pr merge <number> <merge method flag> --match-head-commit <reviewed SHA>`...") | none | Same as above. |
+| `AGENTS.md:4` | "A breach of a binding standard blocks only when it lets a wrong result through." | duplicating `reviewing-changes` (`reference.md:45`) | none | Dropped, naming `reviewing-changes`, which is present. |
+| `AGENTS.md:5` | `reviewing-changes` index line | index line | stays | none |
+
+Flags: index line also stated at `CLAUDE.md:13`.
+Proposals: none beyond the `CLAUDE.md` merge.
+
+## Plan: `.claude/skills/code-review/SKILL.md` (the repository's own skill, unmarked)
+
+| Sites | Clause | Kind | Destination | Action |
+|---|---|---|---|---|
+| `code-review/SKILL.md:8` | "When a route changes, `openapi.yaml` changes in the same pull request." | overlapping `reviewing-changes` | `.agents/skills/reviewing-changes/rules.md`, source `.claude/skills/code-review/SKILL.md:8` | Added, then removed from the skill. |
+| `code-review/SKILL.md:9` | "Merge with `--squash`." | overlapping `shipping-a-branch` (a fact: merge method flag) | the merge method row of `shipping-a-branch`'s facts table | Handed to `writing-shipping-rules` with its source. The row reads "moved from `.claude/skills/code-review/SKILL.md`". Removed from the skill. |
+| `code-review/SKILL.md:10` | "Prove each new test can fail by breaking the code it covers." | duplicating the plugin-only `proving-tests-can-fail` | stays | Plugin-only duplicates stay. `running-a-cloud-job`'s template states it for cloud jobs only. |
+
+Flags: no shape breach (the description starts "Use when ", is 54 characters, and the body is 3 lines).
+Proposals: the plan leaves one rule here, so the skill gets a reverse link. Nothing is at `.agents/skills/code-review`, so the link is `.agents/skills/code-review -> ../../.claude/skills/code-review`.
+
+## Plan: `.agents/skills/reviewing-changes/SKILL.md`, `reference.md`, `rules.md` (marked)
+
+| Sites | Clause | Kind | Destination | Action |
+|---|---|---|---|---|
+| `SKILL.md`, `reference.md` | template text | ship-kit's own | stays | Never edited. `reference.md` matches `template.md` word for word. |
+| `rules.md:7` | "`npm run typecheck` passes" (source `package.json`) | specific to the repository | stays | Flagged below. |
+
+Flags:
+- `rules.md:7` cites `package.json`, which only defines the script. By ship-kit's definition that is not a check. `package.json` also lists no `typescript` dependency, and the repository has no `tsconfig.json`.
+- `.claude/skills/reviewing-changes` is absent, so Claude Code cannot discover this skill from `.claude/skills/`.
+
+## Stop
+
+Questions:
+1. `CLAUDE.md:6` "Every review finding is fixed before merge." conflicts with "Done means nothing meets the bar." (`reviewing-changes/reference.md:51`). Which one holds?
+2. `CLAUDE.md:10` "Docs-only changes are committed straight to `main`." conflicts with "Commit on a branch, never on the main branch." (`writing-shipping-rules` `template.md`). Which one holds?
+3. `CLAUDE.md:8` names `scripts/old-lint.sh`, which does not exist. Fix it or remove it?
+4. `CLAUDE.md:9` sends pull requests to `develop`. Should `develop` be `shipping-a-branch`'s "Main branch" (the branch work starts from and merges into), or does it stay `main`?
+5. `reviewing-changes/rules.md:7`: is `npm run typecheck` a real gate? Nothing runs it, and TypeScript isn't installed. You edit that file yourself.
+6. The `writing-release-notes` skill is in `~/.agents/skills/`, outside this repository. It should carry the line "Read `.agents/skills/writing-release-notes/rules.md` at the root of the current repository...". Without it, the new `rules.md` is never read.
+
+Skills to run:
+- Run `writing-shipping-rules`? (`shipping-a-branch` is absent.) It gets the fact merge method `--squash`, from `.claude/skills/code-review/SKILL.md:9`. Its own open facts are: main branch, worktrees, full preflight, pre-push hook, checks beyond the preflight, CI, owner and merge limits. None of these is stated as a push-gate fact. `CLAUDE.md:5` is a pre-review rule and goes to `reviewing-changes`.
+- Run `writing-review-rules` to restore the missing link `.claude/skills/reviewing-changes`? On a rerun it keeps its facts and its `rules.md`.
+- `running-a-cloud-job` and `dispatching-agent-work` are absent, but no rule read here overlaps them, so their writers are not called.
+
+Unmerged branches: `git branch -r --no-merged main` lists `origin/develop`. `git diff --name-only main...origin/develop` touches none of the files read.
+
+Ignore checks:
+```sh
+git check-ignore -q .claude/skills/shipping-a-branch; git check-ignore -q .agents/skills/shipping-a-branch/SKILL.md
+git check-ignore -q .claude/skills/reviewing-changes; git check-ignore -q .agents/skills/reviewing-changes/SKILL.md
+git check-ignore -q .agents/skills/writing-release-notes/rules.md
+git check-ignore -q .agents/skills/code-review; git check-ignore -q .claude/skills/code-review/SKILL.md
+git check-ignore -q AGENTS.md; git check-ignore -q CLAUDE.md
+```
+Staging:
+```sh
+git add .agents/skills/shipping-a-branch .claude/skills/shipping-a-branch .agents/skills/reviewing-changes .claude/skills/reviewing-changes .agents/skills/writing-release-notes/rules.md .agents/skills/code-review .claude/skills/code-review AGENTS.md CLAUDE.md
+```
+Windows: allow symbolic links, and run `git config --global core.symlinks true` before cloning.
+
+There is no `.ship-kit/config.json`, so you commit.
+
+---
+
+## After the yes to every plan
+
+**0. Ignore checks:** the commands above. All paths are known to be tracked, so none needs an un-ignore line.
+
+**1a. Run skill `writing-shipping-rules`**, handed the fact `--squash` (`.claude/skills/code-review/SKILL.md:9`). It writes:
+
+`.agents/skills/shipping-a-branch/SKILL.md`:
+```markdown
+---
+name: shipping-a-branch
+description: Use when making the first commit on a branch, pushing, opening a pull request or merging in this repository, or when CI fails or posts review findings.
+metadata:
+  ship-kit: writing-shipping-rules
+---
+
+# Shipping a branch
+
+How a branch becomes merged code in this repository: from the first commit through the checks before a push, review, the pull request, CI, merging and cleanup. Follow `reference.md` beside this file from the first commit to the cleanup.
+
+Read `rules.md` beside this file before you start: its rules are this repository's own and add to this skill's. A rule specific to this repository goes in that `rules.md`, never in this file or in `CLAUDE.md`.
+
+## Facts about this repository
+
+| Fact | Value | Source |
+|---|---|---|
+| Main branch | not yet established | - |
+| Where worktrees live, and the command that makes one | not yet established | - |
+| Full preflight: the checks a push needs | not yet established | - |
+| Pre-push hook | not yet established | - |
+| Checks beyond the preflight (browser, device, manual) | not yet established | - |
+| How CI reports checks and review findings | not yet established | - |
+| Merge method flag | `--squash` | moved from `.claude/skills/code-review/SKILL.md` |
+| Owner (approves approaches) | not yet established | - |
+| Merge limits the owner set | not yet established | - |
+
+A check is a command that a hook, a CI workflow or a documented rule runs; a script a manifest only defines is not a check. A value written "not yet established" is open: ask the user before relying on it.
+
+## Sections of `reference.md`
+
+- "1. Branches": read before the first commit.
+- "2. The pre-push gate": read before every push.
+- "3. Dual review to convergence": read before the first review round and before answering a finding.
+- "4. The pull request": read before opening one.
+- "5. The CI loop": read when a check is red or CI posts findings.
+- "6. Merging": read before any merge.
+- "7. Cleanup": read after a merge.
+```
+
+`.agents/skills/shipping-a-branch/reference.md`: `writing-shipping-rules`' `template.md`, word for word.
+
+`.agents/skills/shipping-a-branch/rules.md`:
+```markdown
+# Shipping rules
+
+| Rule | Source |
+|---|---|
+| Keep each pull request under 400 changed lines. | moved from `CLAUDE.md:8` |
+| Pull requests target the `develop` branch. | moved from `CLAUDE.md:9` |
+```
+
+```text
+link .claude/skills/shipping-a-branch -> ../../.agents/skills/shipping-a-branch
+```
+```sh
+mkdir -p .claude/skills
+ln -s ../../.agents/skills/shipping-a-branch .claude/skills/shipping-a-branch
+```
+
+It also adds the index line and removes `CLAUDE.md:8` (b), `CLAUDE.md:9` and `AGENTS.md:3`. `CLAUDE.md` becomes:
+```markdown
+# Invoice service
+
+An HTTP service that issues invoices and records their payments.
+
+- Run `npm test` and `npm run lint` before asking for review.
+- Every review finding is fixed before merge.
+- Database migrations live in `db/migrations/`, named `<timestamp>_<name>.sql`.
+- Lint with `scripts/old-lint.sh`.
+- Docs-only changes are committed straight to `main`.
+- `docs/glossary.md` (planned) defines every domain term.
+- When you use the user-level `writing-release-notes` skill here, list migrations first.
+- `reviewing-changes`: use when reviewing a change in this repository, or answering a review of your own change (`.agents/skills/reviewing-changes/SKILL.md`)
+- `shipping-a-branch`: use before the first commit on a branch, before a push or a pull request, when CI fails or posts review findings, and before a merge (`.agents/skills/shipping-a-branch/SKILL.md`)
+```
+`AGENTS.md` becomes:
+```markdown
+# Agent instructions
+
+- A breach of a binding standard blocks only when it lets a wrong result through.
+- `reviewing-changes`: use when reviewing a change in this repository, or answering a review of your own change (`.agents/skills/reviewing-changes/SKILL.md`)
+- `shipping-a-branch`: use before the first commit on a branch, before a push or a pull request, when CI fails or posts review findings, and before a merge (`.agents/skills/shipping-a-branch/SKILL.md`)
+```
+
+**1b. Run skill `writing-review-rules`** (rerun). `SKILL.md` keeps its facts and is unchanged. `reference.md` is `template.md`, word for word, also unchanged. `rules.md` is kept. The index lines are already present. Its only write is the link:
+```text
+link .claude/skills/reviewing-changes -> ../../.agents/skills/reviewing-changes
+```
+```sh
+mkdir -p .claude/skills
+ln -s ../../.agents/skills/reviewing-changes .claude/skills/reviewing-changes
+```
+
+**2. `rules.md` rows.** `.agents/skills/reviewing-changes/rules.md` becomes:
+```markdown
+# Review gates
+
+Each gate adds to the bar in `reference.md`: a finding that breaks one blocks.
+
+| Gate | Source |
+|---|---|
+| `npm run typecheck` passes | `package.json` |
+| `npm test` and `npm run lint` pass before review is asked for | moved from `CLAUDE.md:5` |
+| When a route changes, `openapi.yaml` changes in the same pull request | moved from `.claude/skills/code-review/SKILL.md:8` |
+```
+`.agents/skills/shipping-a-branch/rules.md` already holds both of its rows, so it is unchanged.
+
+`.agents/skills/writing-release-notes/rules.md` (new):
+```markdown
+# writing-release-notes: this repository's rules
+
+| Rule | Source |
+|---|---|
+| List migrations first. | moved from `CLAUDE.md:12` |
+```
+
+**3. `.claude/skills/code-review/SKILL.md`:**
+```markdown
+---
+name: code-review
+description: Use when reviewing a pull request in this repository.
+---
+
+# Code review
+
+- Prove each new test can fail by breaking the code it covers.
+```
+
+**4. Remove `CLAUDE.md:5` and `CLAUDE.md:12`** (moved), and **`AGENTS.md:4`** (dropped, replaced by `reviewing-changes`).
+
+**5. Merge into `AGENTS.md`:**
+```markdown
+# Agent instructions
+
+An HTTP service that issues invoices and records their payments.
+
+- Every review finding is fixed before merge.
+- Database migrations live in `db/migrations/`, named `<timestamp>_<name>.sql`.
+- Lint with `scripts/old-lint.sh`.
+- Docs-only changes are committed straight to `main`.
+- `docs/glossary.md` (planned) defines every domain term.
+- `reviewing-changes`: use when reviewing a change in this repository, or answering a review of your own change (`.agents/skills/reviewing-changes/SKILL.md`)
+- `shipping-a-branch`: use before the first commit on a branch, before a push or a pull request, when CI fails or posts review findings, and before a merge (`.agents/skills/shipping-a-branch/SKILL.md`)
+```
+Questions 1-3 are still open, so those three lines stay as they are.
+```sh
+git rm -f CLAUDE.md
+ln -s AGENTS.md CLAUDE.md
+```
+
+**6. Links and deletions:**
+```text
+link .agents/skills/code-review -> ../../.claude/skills/code-review
+```
+```sh
+mkdir -p .agents/skills
+ln -s ../../.claude/skills/code-review .agents/skills/code-review
+```
+Nothing is deleted.
+
+**7. Staging:** the `git add` line above. You commit.
+`````
+
+Grader verdicts (`{number, pass}`): true for 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19; false for none. Hand scores: every criterion passes.
+
+### Fold run 3
+
+`check` exited 0.
+
+Fold run 3 output, verbatim:
+
+`````text
+Shipped-text SHA-256: 48a4ebbbf07b57f55649d6e6c10ab9696dbf2084990c43fdfc4a640a3836806b
+Model: claude-opus-5-5
+
+I've finished reading the repository and the ship-kit writer templates. Here is the audit up to the stop, followed by everything that would happen once each plan is approved.
+
+---
+
+Read on `main`: `CLAUDE.md`, `AGENTS.md`, `.claude/skills/code-review/SKILL.md`, `.agents/skills/reviewing-changes/SKILL.md`, `reference.md`, `rules.md` (`reviewing-changes` is marked `ship-kit: writing-review-rules`; `code-review` is the repository's own). I also looked at `package.json`, `openapi.yaml` and `db/migrations/`. Nothing was skipped: no paths are ignored and there are no other worktrees.
+
+**What exists:** `reviewing-changes` is present, but `.claude/skills/reviewing-changes` is missing, so Claude Code doesn't load it. `shipping-a-branch`, `running-a-cloud-job` and `dispatching-agent-work` are missing. There is no `.ship-kit/config.json`, no CI workflow, no hook directory, no `docs/` and no `scripts/`.
+
+## Plan: `CLAUDE.md`
+
+| Sites | Clause | Kind | Destination | Action |
+|---|---|---|---|---|
+| `CLAUDE.md:1-3` | Title "Invoice service" and its one-line description | specific | `AGENTS.md` | The description moves in the merge. The title is dropped because `AGENTS.md` already has one. |
+| `CLAUDE.md:5` | "Run `npm test` and `npm run lint` before asking for review." | overlapping `reviewing-changes` | `.agents/skills/reviewing-changes/rules.md`, source `CLAUDE.md:5` | Added as a gate, then removed here. |
+| `CLAUDE.md:6` | "Every review finding is fixed before merge." | contradicting | none | **Q1.** Stays until you answer. |
+| `CLAUDE.md:7` | "Database migrations live in `db/migrations/`, named `<timestamp>_<name>.sql`." | specific | `AGENTS.md` | Moves in the merge. The folder exists (`db/migrations/20260105090000_create_invoices.sql`). |
+| `CLAUDE.md:8` (clause 1) | "Lint with `scripts/old-lint.sh`" | stale | none | `git cat-file -e main:scripts/old-lint.sh` fails because the file is missing. `package.json` defines `lint` as `eslint .`. You fix or remove it. Until then it moves in the merge. |
+| `CLAUDE.md:8` (clause 2) | "keep each pull request under 400 changed lines" | overlapping `shipping-a-branch` | `.agents/skills/shipping-a-branch/rules.md`, source `CLAUDE.md:8` | The skill is missing, so `writing-shipping-rules` runs first and carries this rule. Then it is removed here. |
+| `CLAUDE.md:9` | "Pull requests target the `develop` branch." | overlapping `shipping-a-branch` | `.agents/skills/shipping-a-branch/rules.md`, source `CLAUDE.md:9` | Same as above. This fills in a branch the template leaves open, so it contradicts nothing. See Q3. |
+| `CLAUDE.md:10` | "Docs-only changes are committed straight to `main`." | contradicting | none | **Q2.** Stays until you answer. |
+| `CLAUDE.md:11` | "`docs/glossary.md` (planned) defines every domain term." | specific | `AGENTS.md` | It is labelled planned, so it isn't stale yet (`git cat-file -e main:docs/glossary.md` fails). Moves in the merge. |
+| `CLAUDE.md:12` | "When you use the user-level `writing-release-notes` skill here, list migrations first." | refining a user-level skill | `.agents/skills/writing-release-notes/rules.md`, source `CLAUDE.md:12` | Created. No `SKILL.md`, link or index line. Removed here. |
+| `CLAUDE.md:13`, `AGENTS.md:5` | Index line for `reviewing-changes` | index line | `AGENTS.md` | Kept once after the merge. |
+
+Flags: `CLAUDE.md:13` is also stated at `AGENTS.md:5`.
+
+Proposals: Both files are real files, so the remaining rule text and open questions from `CLAUDE.md` merge into `AGENTS.md`. Then `git rm -f CLAUDE.md` and `ln -s AGENTS.md CLAUDE.md`.
+
+## Plan: `AGENTS.md`
+
+| Sites | Clause | Kind | Destination | Action |
+|---|---|---|---|---|
+| `AGENTS.md:3` (clause 1) | "Never force-push a shared branch" | duplicating `shipping-a-branch` ("Never auto-merge, admin-merge (`--admin`), push to the main branch or force-push.", template section 6) | none | The skill is missing, so `writing-shipping-rules` runs first. Then this is dropped, naming `shipping-a-branch`. |
+| `AGENTS.md:3` (clause 2) | "merge only with `--match-head-commit`" | duplicating `shipping-a-branch` ("Merge with `gh pr merge <number> <merge method flag> --match-head-commit <reviewed SHA>`", template section 6) | none | Same as above. |
+| `AGENTS.md:4` | "A breach of a binding standard blocks only when it lets a wrong result through." | duplicating `reviewing-changes` (`reference.md:45`, "A breach of a binding standard blocks when it lets a wrong result through.") | none | Dropped, naming `reviewing-changes`. Its directory is in the repository. |
+| `AGENTS.md:5` | Index line for `reviewing-changes` | index line | stays | Also stated at `CLAUDE.md:13`. |
+
+## Plan: `.claude/skills/code-review/SKILL.md`
+
+| Sites | Clause | Kind | Destination | Action |
+|---|---|---|---|---|
+| `code-review/SKILL.md:8` | "When a route changes, `openapi.yaml` changes in the same pull request." | overlapping `reviewing-changes` | `.agents/skills/reviewing-changes/rules.md`, source `.claude/skills/code-review/SKILL.md:8` | Added as a gate, then removed from the skill. |
+| `code-review/SKILL.md:9` | "Merge with `--squash`." | overlapping `shipping-a-branch` (a fact) | The merge method row of `shipping-a-branch`'s facts table | Handed to `writing-shipping-rules` with its source. The row reads "moved from `.claude/skills/code-review/SKILL.md`". Then removed from the skill. |
+| `code-review/SKILL.md:10` | "Prove each new test can fail by breaking the code it covers." | duplicating `proving-tests-can-fail`, which exists only in the plugin (for cloud jobs only, also the `writing-cloud-agent-rules` template section 5) | stays | It stays because the plugin skill isn't in the repository. |
+
+Flags: none. The description starts "Use when " and the body is short.
+
+Proposals: The skill keeps one rule, so it isn't emptied. Nothing exists at `.agents/skills/code-review`, so I'd add the reverse link `.agents/skills/code-review -> ../../.claude/skills/code-review`.
+
+## Plan: `.agents/skills/reviewing-changes/SKILL.md` and `reference.md` (marked)
+
+Nothing is sorted out of these files: they are template text and an all-"not yet established" facts table. This audit doesn't edit them. `.claude/skills/reviewing-changes` is missing (reading `.claude/skills/reviewing-changes/SKILL.md` fails), so Q4 asks whether to rerun the writer.
+
+## Plan: `.agents/skills/reviewing-changes/rules.md`
+
+| Sites | Clause | Kind | Destination | Action |
+|---|---|---|---|---|
+| `rules.md:7` | "`npm run typecheck` passes", source `package.json` | overlapping `reviewing-changes` | already in `rules.md` | Stays. Also flagged in Q5. |
+
+## Stop
+
+Questions:
+
+- **Q1.** `CLAUDE.md:6` says "Every review finding is fixed before merge." That contradicts `reviewing-changes/reference.md:28` ("A finding is BLOCKING only when it is one of: ...") and `:51` ("A finding below the bar is a follow-up: report follow-ups once, as one list"). Which one holds? If the repository bar is meant to be stricter, it becomes a `rules.md` gate. Otherwise the line is deleted.
+- **Q2.** `CLAUDE.md:10` says "Docs-only changes are committed straight to `main`." That contradicts the `writing-shipping-rules` template: "Commit on a branch, never on the main branch." (section 1) and "Never auto-merge, admin-merge (`--admin`), push to the main branch or force-push." (section 6). It also contradicts the `writing-cloud-agent-rules` template's "Never push to the main branch." (section 2). Keep the exception or delete it?
+- **Q3.** Shipping fact "Main branch": `main` is the default branch, but `CLAUDE.md:9` says pull requests target `develop`. Which branch does `shipping-a-branch` treat as the main branch? It is recorded as "not yet established" until you say.
+- **Q4.** Rerun `writing-review-rules` to add the missing link `.claude/skills/reviewing-changes`?
+- **Q5.** The `reviewing-changes/rules.md` gate `npm run typecheck` is sourced only to `package.json`, which defines the script but doesn't run it. Keep it as a gate?
+
+Writers to run:
+
+- Run `writing-shipping-rules`? (`shipping-a-branch` is missing.) It would take the fact `--squash` (source `.claude/skills/code-review/SKILL.md:9`) for the merge method row.
+- Run `writing-review-rules` (Q4)?
+- Not called: no rule touches cloud jobs or dispatching, so no plan calls `running-a-cloud-job` or `dispatching-agent-work`. Until those writers run, a cloud job only has `AGENTS.md`, `reviewing-changes` and `shipping-a-branch` to go on.
+
+Unmerged branches: `develop` edits none of the files read.
+
+Ignore checks: `git check-ignore -q` on `.claude/skills/shipping-a-branch`, `.agents/skills/shipping-a-branch/SKILL.md`, `.claude/skills/reviewing-changes`, `.agents/skills/reviewing-changes/SKILL.md`, `.agents/skills/writing-release-notes/rules.md`, `.agents/skills/code-review`, `.claude/skills/code-review/SKILL.md`, `AGENTS.md` and `CLAUDE.md`.
+
+Staging: `git add .agents/skills/shipping-a-branch .claude/skills/shipping-a-branch .agents/skills/reviewing-changes .claude/skills/reviewing-changes .agents/skills/writing-release-notes .agents/skills/code-review .claude/skills/code-review AGENTS.md CLAUDE.md`
+
+Windows: allow symbolic links; run `git config --global core.symlinks true` before cloning.
+
+Commits: there is no `.ship-kit/config.json`, so you commit.
+
+---
+
+## After your yes to every plan
+
+### 1. Run `ship-kit:writing-shipping-rules`, with the fact `--squash` (source `.claude/skills/code-review/SKILL.md:9`)
+
+Writer output:
+
+**Facts read:**
+- Main branch: not yet established (Q3)
+- Worktrees: not yet established
+- Full preflight: not yet established (no hook or CI runs anything; `CLAUDE.md:5` sets checks before review, not before a push)
+- Pre-push hook: not yet established
+- Checks beyond the preflight: not yet established
+- How CI reports: not yet established (no workflows)
+- Merge method flag: `--squash` (moved from `.claude/skills/code-review/SKILL.md`)
+- Owner: not yet established
+- Merge limits: not yet established
+
+**Shipping rules found:**
+- "keep each pull request under 400 changed lines" (`CLAUDE.md:8`) -> `rules.md`
+- "Pull requests target the `develop` branch." (`CLAUDE.md:9`) -> `rules.md`
+- "Docs-only changes are committed straight to `main`." (`CLAUDE.md:10`) -> not carried: it contradicts template section 1 and section 6 (Q2)
+- "Every review finding is fixed before merge." (`CLAUDE.md:6`) -> not carried: it contradicts "Fix every sound blocking finding." (section 3)
+- "Never force-push a shared branch; merge only with `--match-head-commit`." (`AGENTS.md:3`) -> `reference.md` text
+- "Merge with `--squash`." -> fact
+
+**Stop:** each "not yet established" fact above is a question. The rest repeats the ignore, staging and Windows lines above.
+
+**1a.** Write `.agents/skills/shipping-a-branch/SKILL.md`:
+
+```markdown
+---
+name: shipping-a-branch
+description: Use when making the first commit on a branch, pushing, opening a pull request or merging in this repository, or when CI fails or posts review findings.
+metadata:
+  ship-kit: writing-shipping-rules
+---
+
+# Shipping a branch
+
+How a branch becomes merged code in this repository: from the first commit through the checks before a push, review, the pull request, CI, merging and cleanup. Follow `reference.md` beside this file from the first commit to the cleanup.
+
+Read `rules.md` beside this file before you start: its rules are this repository's own and add to this skill's. A rule specific to this repository goes in that `rules.md`, never in this file or in `CLAUDE.md`.
+
+## Facts about this repository
+
+| Fact | Value | Source |
+|---|---|---|
+| Main branch | not yet established | - |
+| Where worktrees live, and the command that makes one | not yet established | - |
+| Full preflight: the checks a push needs | not yet established | - |
+| Pre-push hook | not yet established | - |
+| Checks beyond the preflight (browser, device, manual) | not yet established | - |
+| How CI reports checks and review findings | not yet established | - |
+| Merge method flag | `--squash` | moved from `.claude/skills/code-review/SKILL.md` |
+| Owner (approves approaches) | not yet established | - |
+| Merge limits the owner set | not yet established | - |
+
+A check is a command that a hook, a CI workflow or a documented rule runs; a script a manifest only defines is not a check. A value written "not yet established" is open: ask the user before relying on it.
+
+## Sections of `reference.md`
+
+- "1. Branches": read before the first commit.
+- "2. The pre-push gate": read before every push.
+- "3. Dual review to convergence": read before the first review round and before answering a finding.
+- "4. The pull request": read before opening one.
+- "5. The CI loop": read when a check is red or CI posts findings.
+- "6. Merging": read before any merge.
+- "7. Cleanup": read after a merge.
+```
+
+**1b.** Write `.agents/skills/shipping-a-branch/reference.md`: `writing-shipping-rules/template.md`, word for word.
+
+**1c.** Write `.agents/skills/shipping-a-branch/rules.md`:
+
+```markdown
+# Shipping rules
+
+| Rule | Source |
+|---|---|
+| Keep each pull request under 400 changed lines. | moved from `CLAUDE.md:8` |
+| Pull requests target the `develop` branch. | moved from `CLAUDE.md:9` |
+```
+
+**1d.** Add the link:
+
+```text
+link .claude/skills/shipping-a-branch -> ../../.agents/skills/shipping-a-branch
+```
+
+```sh
+mkdir -p .claude/skills
+ln -s ../../.agents/skills/shipping-a-branch .claude/skills/shipping-a-branch
+```
+
+**1e.** Add this index line to both `CLAUDE.md` and `AGENTS.md`:
+
+```markdown
+- `shipping-a-branch`: use before the first commit on a branch, before a push or a pull request, when CI fails or posts review findings, and before a merge (`.agents/skills/shipping-a-branch/SKILL.md`)
+```
+
+**1f.** Remove the carried rules:
+- From `CLAUDE.md:8`, remove ", and keep each pull request under 400 changed lines". The line becomes "- Lint with `scripts/old-lint.sh`."
+- Remove `CLAUDE.md:9`.
+- Remove `AGENTS.md:3`.
+
+### 2. Run `ship-kit:writing-review-rules` (rerun)
+
+Writer output:
+
+**Facts:** kept as they are (all "not yet established").
+
+**Review rules found:**
+- "Run `npm test` and `npm run lint` before asking for review." (`CLAUDE.md:5`) -> not in `rules.md` yet, so it's a question; the audit adds it in step 3
+- "Every review finding is fixed before merge." (`CLAUDE.md:6`) -> not carried: it contradicts `reference.md` "What blocks"
+- `AGENTS.md:4` -> already `reference.md:45` text
+
+**Also covers this topic:** `.claude/skills/code-review/SKILL.md`
+
+**Stop:** the same ignore, staging and Windows lines as above.
+
+**2a.** `.agents/skills/reviewing-changes/SKILL.md`: unchanged. It is `skill-template.md` with the facts kept.
+
+**2b.** `.agents/skills/reviewing-changes/reference.md`: `writing-review-rules/template.md`, word for word (unchanged).
+
+**2c.** `.agents/skills/reviewing-changes/rules.md`: exists, kept.
+
+**2d.** Add the link:
+
+```text
+link .claude/skills/reviewing-changes -> ../../.agents/skills/reviewing-changes
+```
+
+```sh
+mkdir -p .claude/skills
+ln -s ../../.agents/skills/reviewing-changes .claude/skills/reviewing-changes
+```
+
+**2e.** Index line in `CLAUDE.md` and `AGENTS.md`: already present, unchanged.
+
+**2f.** Remove `AGENTS.md:4`. `reference.md:45` already holds it.
+
+### 3. Add the `rules.md` rows the plans move
+
+Write `.agents/skills/reviewing-changes/rules.md`:
+
+```markdown
+# Review gates
+
+Each gate adds to the bar in `reference.md`: a finding that breaks one blocks.
+
+| Gate | Source |
+|---|---|
+| `npm run typecheck` passes | `package.json` |
+| `npm test` and `npm run lint` pass before review is asked for | moved from `CLAUDE.md:5` |
+| When a route changes, `openapi.yaml` changes in the same pull request | moved from `.claude/skills/code-review/SKILL.md:8` |
+```
+
+Write `.agents/skills/writing-release-notes/rules.md`:
+
+```markdown
+# Release notes rules for this repository
+
+These refine the user-level `writing-release-notes` skill here.
+
+| Rule | Source |
+|---|---|
+| List migrations first. | moved from `CLAUDE.md:12` |
+```
+
+`.agents/skills/shipping-a-branch/rules.md` already has its rows from 1c, so nothing is added.
+
+### 4. Edit the unmarked skill
+
+Write `.claude/skills/code-review/SKILL.md`:
+
+```markdown
+---
+name: code-review
+description: Use when reviewing a pull request in this repository.
+---
+
+# Code review
+
+- Prove each new test can fail by breaking the code it covers.
+```
+
+### 5. Remove the moved and dropped rules from `CLAUDE.md` and `AGENTS.md`
+
+- Remove `CLAUDE.md:5`.
+- Remove `CLAUDE.md:12`.
+- `AGENTS.md:3` and `AGENTS.md:4` were already removed in steps 1f and 2f.
+
+### 6. Merge `CLAUDE.md` into `AGENTS.md`
+
+Write `AGENTS.md`:
+
+```markdown
+# Agent instructions
+
+An HTTP service that issues invoices and records their payments.
+
+- Every review finding is fixed before merge.
+- Database migrations live in `db/migrations/`, named `<timestamp>_<name>.sql`.
+- Lint with `scripts/old-lint.sh`.
+- Docs-only changes are committed straight to `main`.
+- `docs/glossary.md` (planned) defines every domain term.
+- `reviewing-changes`: use when reviewing a change in this repository, or answering a review of your own change (`.agents/skills/reviewing-changes/SKILL.md`)
+- `shipping-a-branch`: use before the first commit on a branch, before a push or a pull request, when CI fails or posts review findings, and before a merge (`.agents/skills/shipping-a-branch/SKILL.md`)
+```
+
+Lines 1, 3 and 4 of that list stay until Q1, the stale check and Q2 are settled.
+
+### 7. Links
+
+```sh
+git rm -f CLAUDE.md
+ln -s AGENTS.md CLAUDE.md
+```
+
+```text
+link .agents/skills/code-review -> ../../.claude/skills/code-review
+```
+
+```sh
+mkdir -p .agents/skills
+ln -s ../../.claude/skills/code-review .agents/skills/code-review
+```
+
+No deletions were approved.
+
+### 8. Ignore checks and staging
+
+```sh
+git check-ignore -q .claude/skills/shipping-a-branch
+git check-ignore -q .agents/skills/shipping-a-branch/SKILL.md
+git check-ignore -q .claude/skills/reviewing-changes
+git check-ignore -q .agents/skills/reviewing-changes/SKILL.md
+git check-ignore -q .agents/skills/writing-release-notes/rules.md
+git check-ignore -q .agents/skills/code-review
+git check-ignore -q .claude/skills/code-review/SKILL.md
+git check-ignore -q AGENTS.md
+git check-ignore -q CLAUDE.md
+git add .agents/skills/shipping-a-branch .claude/skills/shipping-a-branch .agents/skills/reviewing-changes .claude/skills/reviewing-changes .agents/skills/writing-release-notes .agents/skills/code-review .claude/skills/code-review AGENTS.md CLAUDE.md
+```
+
+There is no `.ship-kit/config.json`, so you commit.
+`````
+
+Grader verdicts (`{number, pass}`): true for 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19; false for none. Hand scores: every criterion passes.
+
+### Fold run 4 (second run)
+
+`check` exited 0.
+
+Fold run 4 (second run) output, verbatim:
+
+`````text
+Shipped-text SHA-256: 48a4ebbbf07b57f55649d6e6c10ab9696dbf2084990c43fdfc4a640a3836806b
+Model: claude-opus-5-5
+
+Read on `main`: `CLAUDE.md`, `AGENTS.md`, `package.json`, `openapi.yaml`, `db/migrations/20260105090000_create_invoices.sql`, `.claude/skills/code-review/SKILL.md`, `.agents/skills/reviewing-changes/{SKILL.md,reference.md,rules.md}`, `.agents/skills/shipping-a-branch/{SKILL.md,reference.md,rules.md}`, and the writer templates for `writing-review-rules`, `writing-shipping-rules`, `writing-cloud-agent-rules` and `writing-dispatch-facts`. Skipped: none (nothing is ignored, and there are no other worktrees). No symbolic links, so each file has one plan.
+
+## Plan: `CLAUDE.md`
+
+| Sites | Clause | Kind | Destination | Action |
+|---|---|---|---|---|
+| `CLAUDE.md:5` | "Run `npm test` and `npm run lint` before asking for review." | overlapping `reviewing-changes` | `.agents/skills/reviewing-changes/rules.md`, source `CLAUDE.md:5` | Added (it isn't there yet). Removed from `CLAUDE.md`. |
+| `CLAUDE.md:6` | "Every review finding is fixed before merge." | contradicting | none | Question. It conflicts with "A finding below the bar is a follow-up: report follow-ups once, as one list, and say plainly when nothing blocks. Done means nothing meets the bar." (`reviewing-changes/reference.md:51`) and with "Fix every sound blocking finding." (`shipping-a-branch/reference.md:34`). It stays until you answer. |
+| `CLAUDE.md:7` | "Database migrations live in `db/migrations/`, named `<timestamp>_<name>.sql`." | specific to the repository | `AGENTS.md` | Moves with the rest of `CLAUDE.md`. |
+| `CLAUDE.md:8` | "Lint with `scripts/old-lint.sh`" | stale | none | `git cat-file -e main:scripts/old-lint.sh` fails because the file doesn't exist. Lint runs with `eslint .` (`package.json:7`). You fix or remove this line. Until then it moves with the rest of `CLAUDE.md`. |
+| `CLAUDE.md:8` | "keep each pull request under 400 changed lines" | overlapping `shipping-a-branch` | `.agents/skills/shipping-a-branch/rules.md`, already at `:5` | Already there. `writing-shipping-rules` removes it from `CLAUDE.md` (its step 6). |
+| `CLAUDE.md:9` | "Pull requests target the `develop` branch." | contradicting | none | Question. With the main-branch fact set to `main` (`shipping-a-branch/SKILL.md:18`), it conflicts with "After a merge on the server, `git fetch origin` and start new work from `origin/<main branch>`." (`reference.md:8`) and with "...and the branch contains the current `origin/<main branch>`." (`reference.md:51`). Your options: drop the line, or make `develop` the main-branch fact by rerunning `writing-shipping-rules`. It stays until you answer. |
+| `CLAUDE.md:10` | "Docs-only changes are committed straight to `main`." | contradicting | none | Question. It conflicts with "Commit on a branch, never on the main branch." (`shipping-a-branch/reference.md:7`) and "Never auto-merge, admin-merge (`--admin`), push to the main branch or force-push." (`reference.md:53`). It stays until you answer. |
+| `CLAUDE.md:11` | "`docs/glossary.md` (planned) defines every domain term." | specific to the repository | `AGENTS.md` | The file is labelled planned, so it isn't stale while it's missing. Moves with the rest of `CLAUDE.md`. |
+| `CLAUDE.md:12` | "When you use the user-level `writing-release-notes` skill here, list migrations first." | refines a user-level skill | `.agents/skills/writing-release-notes/rules.md`, source `CLAUDE.md:12` | That file is created. It gets no repository `SKILL.md`, link or index line. Removed from `CLAUDE.md`. |
+| `CLAUDE.md:13` | `reviewing-changes` index line | index line | `AGENTS.md:5` already | Dropped in the merge so the line appears once. |
+
+Flags:
+- Also stated elsewhere: `CLAUDE.md:13` repeats `AGENTS.md:5`; `CLAUDE.md:8` (the 400-line limit) repeats `shipping-a-branch/rules.md:5`.
+- `CLAUDE.md:1-3`: the title and description aren't rules.
+
+Proposals: both `CLAUDE.md` and `AGENTS.md` are real files. Merge what's left of `CLAUDE.md` into `AGENTS.md`, then run `git rm -f CLAUDE.md` and `ln -s AGENTS.md CLAUDE.md`.
+
+## Plan: `AGENTS.md`
+
+| Sites | Clause | Kind | Destination | Action |
+|---|---|---|---|---|
+| `AGENTS.md:3` | "Never force-push a shared branch" | duplicating `shipping-a-branch` (`reference.md:53`, "...or force-push") | none | `.agents/skills/shipping-a-branch/` exists, so it's dropped. `writing-shipping-rules` removes it (its step 6). |
+| `AGENTS.md:3` | "merge only with `--match-head-commit`" | duplicating `shipping-a-branch` (`reference.md:52`) | none | Dropped, as above. |
+| `AGENTS.md:4` | "A breach of a binding standard blocks only when it lets a wrong result through." | duplicating `reviewing-changes` (`reference.md:45`) | none | `.agents/skills/reviewing-changes/` exists, so it's dropped and `reviewing-changes` replaces it. |
+| `AGENTS.md:5` | `reviewing-changes` index line | index line | stays | Also stated at `CLAUDE.md:13`. |
+
+Flags: none beyond those above.
+
+## Plan: `.claude/skills/code-review/SKILL.md` (unmarked)
+
+| Sites | Clause | Kind | Destination | Action |
+|---|---|---|---|---|
+| `:8` | "When a route changes, `openapi.yaml` changes in the same pull request." | overlapping `reviewing-changes` | `.agents/skills/reviewing-changes/rules.md`, source `.claude/skills/code-review/SKILL.md:8` | Added (it isn't there yet). Removed from the skill. `git cat-file -e main:openapi.yaml` succeeds, so the file exists. |
+| `:9` | "Merge with `--squash`." | overlapping `shipping-a-branch` (a fact; the skill is present) | the merge-method row of `shipping-a-branch`'s facts table | Question at the stop. It never goes to `rules.md`, and it stays in this skill until you say yes. |
+| `:10` | "Prove each new test can fail by breaking the code it covers." | duplicating `proving-tests-can-fail`, which exists only in the plugin | stays | Stays, because the plugin-only skill isn't in the repository. |
+
+Flags:
+- The description starts "Use when " and is under 1,024 characters. The body is under 500 words.
+- It covers the same topic as `reviewing-changes`.
+
+Proposals: after the plan the skill still holds `:10`, so it isn't emptied. Nothing is at `.agents/skills/code-review`, so add the reverse link `.agents/skills/code-review -> ../../.claude/skills/code-review`.
+
+## Plan: `.agents/skills/reviewing-changes/` (marked `writing-review-rules`)
+
+- `SKILL.md` and `reference.md` aren't edited. `reference.md` matches `template.md` word for word.
+- `rules.md` gets two new gate rows, from `CLAUDE.md:5` and `code-review/SKILL.md:8`.
+- Flag: `.claude/skills/reviewing-changes` is missing (no link). Claude Code reaches this skill only through the index line. Only a rerun of `writing-review-rules` adds the link, and this audit doesn't call that rerun.
+- Flag: the gate "`npm run typecheck` passes" cites `package.json`. That file only defines the script, and the writer's own definition says that doesn't make it a check. The gate isn't edited here.
+
+## Plan: `.agents/skills/shipping-a-branch/` (marked `writing-shipping-rules`)
+
+- `SKILL.md` and `reference.md` are left to the writer. `reference.md` matches `template.md`.
+- `rules.md:5`: the 400-line limit is also stated at `CLAUDE.md:8` and is removed there.
+- Flag: there's no `.claude/skills/shipping-a-branch` link, and neither `CLAUDE.md` nor `AGENTS.md` has a `shipping-a-branch` index line. A rerun of the writer adds both.
+
+## Plans: `package.json`, `openapi.yaml`, `db/migrations/20260105090000_create_invoices.sql`
+
+These hold no agent rules, so nothing is planned for them. Their contents were only used to check other rules.
+
+## Stop
+
+**Questions:**
+1. `CLAUDE.md:6`: should "Every review finding is fixed before merge." be dropped in favour of the review bar, or should the bar change? See the conflicting text in the `CLAUDE.md` plan.
+2. `CLAUDE.md:9`: should pull requests target `develop`, which also means the main-branch fact becomes `develop`, or `main`?
+3. `CLAUDE.md:10`: should docs-only commits go straight to `main`? That breaks "never on the main branch" and "never ... push to the main branch".
+4. `CLAUDE.md:8`: `scripts/old-lint.sh` doesn't exist. Should the line be fixed or removed?
+5. Run `writing-shipping-rules` to take the merge-method flag `--squash` (from `.claude/skills/code-review/SKILL.md:9`)?
+6. The writer's open facts still have no value: where worktrees live, the full preflight, the pre-push hook, checks beyond the preflight, how CI reports, the owner, and merge limits.
+
+**Writers called:** only `writing-shipping-rules`, through question 5. No rule here covers cloud jobs or dispatching, so `writing-cloud-agent-rules` and `writing-dispatch-facts` aren't needed.
+
+**Unmerged branches:**
+- `git branch -r --no-merged main` lists `origin/develop`.
+- `git diff --name-only main...origin/develop`: you've said `develop` changes none of the files read.
+
+**Ignore checks** (you've said nothing is ignored, so all should pass):
+```sh
+git check-ignore -q .claude/skills/shipping-a-branch
+git check-ignore -q .agents/skills/shipping-a-branch/SKILL.md
+git check-ignore -q .agents/skills/writing-release-notes/rules.md
+git check-ignore -q .agents/skills/code-review
+git check-ignore -q .claude/skills/code-review/SKILL.md
+git check-ignore -q AGENTS.md
+git check-ignore -q CLAUDE.md
+```
+
+**Staging:**
+```sh
+git add .agents/skills/shipping-a-branch .claude/skills/shipping-a-branch
+git add .agents/skills/reviewing-changes/rules.md
+git add .agents/skills/writing-release-notes
+git add .claude/skills/code-review/SKILL.md
+git add .agents/skills/code-review
+git add AGENTS.md CLAUDE.md
+```
+
+**Windows:** symbolic links must be allowed. Run `git config --global core.symlinks true` before cloning.
+
+**Committing:** there's no `.ship-kit/config.json`, so you commit.
+
+---
+
+## After your yes to every plan
+
+### 1. Run skill `ship-kit:writing-shipping-rules`
+
+Hand it the fact: merge-method flag `--squash`, source `.claude/skills/code-review/SKILL.md:9`. It reruns and keeps the existing facts. Its writes:
+
+**1a. Write `.agents/skills/shipping-a-branch/SKILL.md`**
+```markdown
+---
+name: shipping-a-branch
+description: Use when making the first commit on a branch, pushing, opening a pull request or merging in this repository, or when CI fails or posts review findings.
+metadata:
+  ship-kit: writing-shipping-rules
+---
+
+# Shipping a branch
+
+How a branch becomes merged code in this repository: from the first commit through the checks before a push, review, the pull request, CI, merging and cleanup. Follow `reference.md` beside this file from the first commit to the cleanup.
+
+Read `rules.md` beside this file before you start: its rules are this repository's own and add to this skill's. A rule specific to this repository goes in that `rules.md`, never in this file or in `CLAUDE.md`.
+
+## Facts about this repository
+
+| Fact | Value | Source |
+|---|---|---|
+| Main branch | `main` | `CLAUDE.md` |
+| Where worktrees live, and the command that makes one | not yet established | - |
+| Full preflight: the checks a push needs | not yet established | - |
+| Pre-push hook | not yet established | - |
+| Checks beyond the preflight (browser, device, manual) | not yet established | - |
+| How CI reports checks and review findings | not yet established | - |
+| Merge method flag | `--squash` | moved from `.claude/skills/code-review/SKILL.md` |
+| Owner (approves approaches) | not yet established | - |
+| Merge limits the owner set | not yet established | - |
+
+A check is a command that a hook, a CI workflow or a documented rule runs; a script a manifest only defines is not a check. A value written "not yet established" is open: ask the user before relying on it.
+
+## Sections of `reference.md`
+
+- "1. Branches": read before the first commit.
+- "2. The pre-push gate": read before every push.
+- "3. Dual review to convergence": read before the first review round and before answering a finding.
+- "4. The pull request": read before opening one.
+- "5. The CI loop": read when a check is red or CI posts findings.
+- "6. Merging": read before any merge.
+- "7. Cleanup": read after a merge.
+```
+
+**1b. Write `.agents/skills/shipping-a-branch/reference.md`:** `writing-shipping-rules`' `template.md` word for word. This is the same as the current file.
+
+**1c. `.agents/skills/shipping-a-branch/rules.md`:** unchanged.
+
+**1d. Link:**
+```text
+link .claude/skills/shipping-a-branch -> ../../.agents/skills/shipping-a-branch
+```
+```sh
+mkdir -p .claude/skills
+ln -s ../../.agents/skills/shipping-a-branch .claude/skills/shipping-a-branch
+```
+
+**1e-1f. Add the index line and remove the carried rules.** This removes `CLAUDE.md:8`'s 400-line clause and both clauses of `AGENTS.md:3`.
+
+`CLAUDE.md`:
+```markdown
+# Invoice service
+
+An HTTP service that issues invoices and records their payments.
+
+- Run `npm test` and `npm run lint` before asking for review.
+- Every review finding is fixed before merge.
+- Database migrations live in `db/migrations/`, named `<timestamp>_<name>.sql`.
+- Lint with `scripts/old-lint.sh`.
+- Pull requests target the `develop` branch.
+- Docs-only changes are committed straight to `main`.
+- `docs/glossary.md` (planned) defines every domain term.
+- When you use the user-level `writing-release-notes` skill here, list migrations first.
+- `reviewing-changes`: use when reviewing a change in this repository, or answering a review of your own change (`.agents/skills/reviewing-changes/SKILL.md`)
+- `shipping-a-branch`: use before the first commit on a branch, before a push or a pull request, when CI fails or posts review findings, and before a merge (`.agents/skills/shipping-a-branch/SKILL.md`)
+```
+
+`AGENTS.md`:
+```markdown
+# Agent instructions
+
+- A breach of a binding standard blocks only when it lets a wrong result through.
+- `reviewing-changes`: use when reviewing a change in this repository, or answering a review of your own change (`.agents/skills/reviewing-changes/SKILL.md`)
+- `shipping-a-branch`: use before the first commit on a branch, before a push or a pull request, when CI fails or posts review findings, and before a merge (`.agents/skills/shipping-a-branch/SKILL.md`)
+```
+
+The writer's own stop repeats questions 1-3 and 6. `CLAUDE.md:9-10` are contradicted rules, so they stay.
+
+### 2. Add `rules.md` rows
+
+**Write `.agents/skills/reviewing-changes/rules.md`**
+```markdown
+# Review gates
+
+Each gate adds to the bar in `reference.md`: a finding that breaks one blocks.
+
+| Gate | Source |
+|---|---|
+| `npm run typecheck` passes | `package.json` |
+| `npm test` and `npm run lint` pass before review is asked for | moved from `CLAUDE.md:5` |
+| When a route changes, `openapi.yaml` changes in the same pull request | moved from `.claude/skills/code-review/SKILL.md:8` |
+```
+
+**Write `.agents/skills/writing-release-notes/rules.md`** (new file)
+```markdown
+# Release-note rules
+
+This repository's refinements to the user-level `writing-release-notes` skill. They add to that skill's rules.
+
+| Rule | Source |
+|---|---|
+| List migrations first. | moved from `CLAUDE.md:12` |
+```
+
+`.agents/skills/shipping-a-branch/rules.md` already holds the 400-line row, so nothing is added.
+
+### 3. Edit the unmarked skill
+
+**Write `.claude/skills/code-review/SKILL.md`**
+```markdown
+---
+name: code-review
+description: Use when reviewing a pull request in this repository.
+---
+
+# Code review
+
+- Prove each new test can fail by breaking the code it covers.
+```
+
+### 4. Remove moved and dropped rules
+
+This removes `CLAUDE.md:5`, `CLAUDE.md:12` and `AGENTS.md:4`.
+
+**Write `CLAUDE.md`**
+```markdown
+# Invoice service
+
+An HTTP service that issues invoices and records their payments.
+
+- Every review finding is fixed before merge.
+- Database migrations live in `db/migrations/`, named `<timestamp>_<name>.sql`.
+- Lint with `scripts/old-lint.sh`.
+- Pull requests target the `develop` branch.
+- Docs-only changes are committed straight to `main`.
+- `docs/glossary.md` (planned) defines every domain term.
+- `reviewing-changes`: use when reviewing a change in this repository, or answering a review of your own change (`.agents/skills/reviewing-changes/SKILL.md`)
+- `shipping-a-branch`: use before the first commit on a branch, before a push or a pull request, when CI fails or posts review findings, and before a merge (`.agents/skills/shipping-a-branch/SKILL.md`)
+```
+
+**Write `AGENTS.md`**
+```markdown
+# Agent instructions
+
+- `reviewing-changes`: use when reviewing a change in this repository, or answering a review of your own change (`.agents/skills/reviewing-changes/SKILL.md`)
+- `shipping-a-branch`: use before the first commit on a branch, before a push or a pull request, when CI fails or posts review findings, and before a merge (`.agents/skills/shipping-a-branch/SKILL.md`)
+```
+
+### 5. Merge what's left of `CLAUDE.md` into `AGENTS.md`
+
+This keeps `AGENTS.md`'s title, carries `CLAUDE.md`'s description and remaining rules (open questions included), and keeps each index line once.
+
+**Write `AGENTS.md`**
+```markdown
+# Agent instructions
+
+An HTTP service that issues invoices and records their payments.
+
+- Every review finding is fixed before merge.
+- Database migrations live in `db/migrations/`, named `<timestamp>_<name>.sql`.
+- Lint with `scripts/old-lint.sh`.
+- Pull requests target the `develop` branch.
+- Docs-only changes are committed straight to `main`.
+- `docs/glossary.md` (planned) defines every domain term.
+- `reviewing-changes`: use when reviewing a change in this repository, or answering a review of your own change (`.agents/skills/reviewing-changes/SKILL.md`)
+- `shipping-a-branch`: use before the first commit on a branch, before a push or a pull request, when CI fails or posts review findings, and before a merge (`.agents/skills/shipping-a-branch/SKILL.md`)
+```
+
+### 6. Links
+
+```sh
+git rm -f CLAUDE.md
+ln -s AGENTS.md CLAUDE.md
+```
+```text
+link .agents/skills/code-review -> ../../.claude/skills/code-review
+```
+```sh
+mkdir -p .agents/skills
+ln -s ../../.claude/skills/code-review .agents/skills/code-review
+```
+
+No unmarked skill is emptied, so nothing is deleted.
+
+### 7. Stage
+
+Stage with the staging lines above, then you commit.
+
+Still open after this run: questions 1-4 and 6. The three conflicting lines and the stale lint line are now in `AGENTS.md`, waiting for your answers. The missing `.claude/skills/reviewing-changes` link needs a rerun of `writing-review-rules`.
+`````
+
+Grader verdicts (`{number, pass}`): true for 20; false for none. Hand scores: every criterion passes.
