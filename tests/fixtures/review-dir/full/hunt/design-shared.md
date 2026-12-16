@@ -168,3 +168,11 @@ Mechanism: Version narrative sits inside normative sections, each sentence a sta
 Look for: "previously", "now", "was changed to", "no longer", "originally" in a mechanism section; a changelog or revision table inside the design.
 
 Not an instance: a statement of the current design that mentions a rejected alternative only to say why it is not used.
+
+### D21. Applied only to an empty repository [generic]
+
+Mechanism: A design whose output is written into repositories it does not own or cannot see at design time (users' or adopting repositories, any repository a shipped tool or skill runs in) is checked only against a repository that has none of the artifacts it creates, so it never says what happens where they already exist.
+
+Look for: apply the design to a repository that already has the artifacts it would create (existing files at its paths, skills on its topics, rules it would write): what collides, what exists twice, and where does the next rule go.
+
+Not an instance: a design that states, for each artifact it creates, what it does when the path or the topic is already taken, and where a later rule is added; a design that writes only into its own repository, at paths a reviewer can confirm are free.

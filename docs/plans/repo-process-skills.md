@@ -445,11 +445,11 @@ One PR, in this release (ruling 47). Ruling 40: a global (user-level) skill appl
 ```markdown
 ### D21. Applied only to an empty repository [generic]
 
-Mechanism: A design that creates files, skills or rules in a repository is checked only against a repository that has none of them, so it never says what happens where they already exist.
+Mechanism: A design whose output is written into repositories it does not own or cannot see at design time (users' or adopting repositories, any repository a shipped tool or skill runs in) is checked only against a repository that has none of the artifacts it creates, so it never says what happens where they already exist.
 
 Look for: apply the design to a repository that already has the artifacts it would create (existing files at its paths, skills on its topics, rules it would write): what collides, what exists twice, and where does the next rule go.
 
-Not an instance: a design that states, for each artifact it creates, what it does when the path or the topic is already taken, and where a later rule is added.
+Not an instance: a design that states, for each artifact it creates, what it does when the path or the topic is already taken, and where a later rule is added; a design that writes only into its own repository, at paths a reviewer can confirm are free.
 ```
 
 - [ ] Design 1's R8 row keeps its quoted text and gains a note: the count is 21 since the owner approved the entry ("yes, queue the worked-example gate and hunt-list entry", 2026-12-15, ruling 44). Design 4.4 and 9 count 21 shapes; 24.1 checks this design against D21 (17.8 "Occupied paths" and "The repository's own skills", and `rules.md` for the next rule).

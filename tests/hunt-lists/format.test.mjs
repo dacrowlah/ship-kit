@@ -27,13 +27,14 @@ const DESIGN_SHAPES = [
   "Declared cost that is not",
   "Standard departed silently",
   "History in the specification",
+  "Applied only to an empty repository",
 ];
 
 const shared = (body) =>
   `# T\n\nHeader.\n\n## Shapes\n\n### D1. One [generic]\n\n${body}`;
 const GOOD_SHARED = "Mechanism: m.\n\nLook for: l.\n\nNot an instance: n.\n";
 
-test("design-shared.md is a valid shared list of exactly D1..D20 with the design's names", () => {
+test("design-shared.md is a valid shared list of exactly D1..D21 with the design's names", () => {
   const text = read("review/hunt-lists/design-shared.md");
   assert.deepEqual(checkHuntList(text, { prefix: "D", shared: true }), []);
   assert.deepEqual(

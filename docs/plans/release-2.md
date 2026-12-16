@@ -1974,7 +1974,7 @@ Spec: design 23.1 M1, 19.3, 9.1, 9.3. Model: opus. Depends on: 44. **Owner appro
 
 - [ ] **Step 1:** In a worktree of the first adopting repo, read its current review workflows, boot workflow, runner labels, spec and plan directories, its code shapes (inside its adversarial prompt) and its design hunt list.
 - [ ] **Step 2:** Answers: its runner labels and `bootWorkflow`, its spec and plan dirs, default check names, both seats `required`. Run `/ship-kit:setup` (`plan`, show the diff to the owner, `write` on approval).
-- [ ] **Step 3:** Move its code shapes into `.ship-kit/hunt-lists/code.md` as `R` ids in the `hunt-list-format.md` format, keeping each shape's text; reduce its design list to shapes not among the 20 shared ones (map each existing design shape to a `D` id or keep it as `RD<n>`), listing the mapping in the PR body.
+- [ ] **Step 3:** Move its code shapes into `.ship-kit/hunt-lists/code.md` as `R` ids in the `hunt-list-format.md` format, keeping each shape's text; reduce its design list to shapes not among the shared ones in `review/hunt-lists/design-shared.md` (map each existing design shape to a `D` id or keep it as `RD<n>`), listing the mapping in the PR body.
 - [ ] **Step 4:** Commit, push the branch, open the PR; list 19.3 step 8's manual steps for the owner, except adding required contexts. Do not merge.
 
 **Acceptance:** PR open; after the owner merges it, the first following PR shows the new checks beside the old, with branch protection unchanged.
