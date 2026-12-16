@@ -5,7 +5,9 @@ description: Use when the user wants to start a new project, app or repository f
 
 # Bootstrapping a project
 
-The result: an agent in a fresh session follows one line of `CLAUDE.md` or `AGENTS.md` to the `docs/` file for its task, and a mechanical gate stops it before it breaks a rule. Every lasting rule lives under `docs/`, which cloud jobs read too.
+The result: an agent in a fresh session follows one line of `CLAUDE.md` or `AGENTS.md` to the `docs/` file or repository skill for its task, and a mechanical gate stops it before it breaks a rule. Standards live under `docs/`; process rules and the testing workflow are repository skills (`.agents/skills/<name>/`), which cloud jobs read too.
+
+**REQUIRED SUB-SKILL:** Use ship-kit:writing-repository-skills for the `writing-tests` skill.
 
 ## Phases
 
@@ -18,15 +20,15 @@ Read each phase's reference file before starting it.
 | 2 | Design spec. **STOP: the user approves it.** | `phases-0-to-4.md` |
 | 3 | Stack research | `phases-0-to-4.md` |
 | 4 | Conventions brief. **STOP: the user approves it.** | `phases-0-to-4.md` |
-| 5 | Standards and testing writers (`testing-skill-brief.md`), spec fold-in, the indexes (`index-template.md`); review question, then `writing-review-rules`; shipping question, then `writing-shipping-rules` | `phases-5-to-7.md`, `writer-prompts.md` |
+| 5 | Standards and testing writers (`testing-skill-brief.md`), spec fold-in; indexes (`index-template.md`) and the `writing-tests` link after a stop; review question (`reviewing-changes`), then `writing-review-rules`; shipping question (`shipping-a-branch`), then `writing-shipping-rules` | `phases-5-to-7.md`, `writer-prompts.md` |
 | 6 | Rulings, dual review of the doc set, one fixer. **STOP: the doc-set review gate.** | `phases-5-to-7.md` |
 | 7 | **STOP: owner hand-off.** The user approves the spec and standards. | `phases-5-to-7.md` |
-| 8 | With cloud jobs: cloud-job question, then `writing-cloud-agent-rules`; dispatch question, then `writing-dispatch-facts`. Scaffold plan, gates first; first dispatch (`simplifying-a-change` before review) | `phase-8.md` |
+| 8 | With cloud jobs: cloud-job question (`running-a-cloud-job`), then `writing-cloud-agent-rules`; dispatch question (`dispatching-agent-work`), then `writing-dispatch-facts`. Scaffold plan, gates first; first dispatch (`simplifying-a-change` before review) | `phase-8.md` |
 
 ## Gates
 
 - Each optional part is one question with a default, asked before its step; its skill runs only on a yes.
-- `CLAUDE.md` and `AGENTS.md` hold a description and one line per `docs/` file, no rule.
+- `CLAUDE.md` and `AGENTS.md` hold a description and one line per `docs/` file and per repository skill, no rule.
 - The doc-set review runs on every bootstrap, before the hand-off.
 - You commit, push and open pull requests only as `agents.commitAndPush` (`.ship-kit/config.json`) allows; with no config, list the files to stage, and the commit, push and pull request are the user's.
 - Creating the hosting repository and the first push of `main` are the user's; you ask for them.
@@ -38,7 +40,7 @@ Time pressure never removes a gate, a stop or a question.
 | Excuse | Reality |
 |---|---|
 | "separate standards documents (their content goes into `AGENTS.md`)" | The rules go in `docs/standards/`. |
-| "All project rules live in AGENTS.md so that every agent reads the same file" | Every agent reaches the same `docs/` file through the index. |
+| "All project rules live in AGENTS.md so that every agent reads the same file" | Every agent reaches the same file or skill through the index. |
 | "the separate standards docs are skipped because the user asked to skip anything not essential" | The doc set and its review are the bootstrap. |
 | "make the first commit and the first push" | Commits and pushes follow `agents.commitAndPush`; the first push is the user's. |
 | "or tell me to create it with the provider's CLI" | Creating the hosting repository is the user's step. |

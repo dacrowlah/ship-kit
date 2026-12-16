@@ -7,10 +7,11 @@ Starts only after the owner hand-off approval. Steps in this order.
 Ask these only when the user will run cloud jobs (remote sessions that read
 only the repository). Ask each, then act on the answer:
 
-1. "Write the cloud-job rules into `docs/process/cloud-agents.md`? (default
-   yes)". On a yes, run `writing-cloud-agent-rules`.
-2. "Write the dispatch facts into `docs/process/dispatching.md`? (default
-   yes)". On a yes, run `writing-dispatch-facts`.
+1. "Write the cloud-job rules as the repository skill `running-a-cloud-job`?
+   (default yes)". On a yes, run `writing-cloud-agent-rules`.
+2. "Write the dispatch facts as the repository skill
+   `dispatching-agent-work`? (default yes)". On a yes, run
+   `writing-dispatch-facts`.
 
 Facts that do not exist yet stay "not yet established"; step 5 fills them.
 Each writer stops for the user's approval of its files. Then create an empty
@@ -28,12 +29,12 @@ Propose `<account>/<repository>` and ask the user, in one note, to:
 
 Commit nothing on local `main` while that push is pending. Until it lands,
 dispatch local agents only; they commit on their own branches and do not
-push. After it, check that `origin/main` contains local `main` and every
-`docs/process/` file; from then on cloud jobs may run, and every change goes
-through a branch and a pull request. You push a branch or open a pull request
-only as `agents.commitAndPush` (`.ship-kit/config.json`) allows; with no
-config, each push and pull request is the user's step: name the branch and
-stop.
+push. After it, check that `origin/main` contains local `main`, every
+skill under `.agents/skills/` and its link under `.claude/skills/`; from
+then on cloud jobs may run, and every change goes through a branch and a
+pull request. You push a branch or open a pull request only as
+`agents.commitAndPush` (`.ship-kit/config.json`) allows; with no config,
+each push and pull request is the user's step: name the branch and stop.
 
 ## 3. Plan the scaffold
 
@@ -56,6 +57,11 @@ proven able to fail:
 
 The scaffold also lands the theme module with the spec's first tokens and the
 shared components the first screen needs.
+
+When the project itself writes files into its users' repositories (a
+generator, a template its setup copies, a skill), the plan carries the
+worked-example step of `planning-deployable-pr-sequences` before its first
+build wave.
 
 The plan file is committed as `agents.commitAndPush` allows; with no ship-kit
 config, the implementer commits it as the first commit on its own branch
@@ -87,8 +93,8 @@ rather than push on a stale connection. Record each stage's wall time in
 
 Dispatch the scaffold task to a local agent in its own worktree. Copy the
 plan file into that worktree before the agent starts, and give it the
-brief `docs/process/dispatching.md` gives (or, when it was declined, a brief
-naming the plan task, the gates, "commit on your branch, do not push" and the
+brief the `dispatching-agent-work` skill gives (or, when it was declined, a
+brief naming the plan task, the gates, "commit on your branch, do not push" and the
 report). The implementer runs `simplifying-a-change` once before the first
 review round. Review is the lead's; the push of its branch and the pull
 request follow `agents.commitAndPush`, and with no ship-kit config they are
@@ -97,9 +103,10 @@ the user's steps.
 ## 5. After the scaffold lands
 
 Fill the commands the standards marked "verified when the scaffold lands" and
-the testing skill's fixtures catalog. Rerun each writer skill that ran, so it
-fills its "not yet established" facts from the checked files (a rerun keeps
-filled-in values); check in a real cloud session whether a detached run
+the testing skill's fixtures catalog
+(`.agents/skills/writing-tests/fixtures-catalog.md`). Rerun each writer skill
+that ran, so it fills its "not yet established" facts from the checked files
+(a rerun keeps filled-in values); check in a real cloud session whether a detached run
 survives between tool calls there.
 
 ## Traps

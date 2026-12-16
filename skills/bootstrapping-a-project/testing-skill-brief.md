@@ -1,8 +1,10 @@
 # Testing-skill brief (Phase 5, testing writer)
 
-TASK: write `docs/standards/TESTING.md` (the binding rules) and a
-`writing-tests` skill for this project (the workflow and judgement, pointing
-to `TESTING.md` for each rule). Map each idea below onto this project's
+TASK: write `docs/standards/TESTING.md` (the binding rules) and the
+project's unmarked repository skill `.agents/skills/writing-tests/SKILL.md`
+(the workflow and judgement, holding the testing rules, each naming its
+`TESTING.md` section; under 500 words; the fixtures catalog in
+`fixtures-catalog.md` beside it). Map each idea below onto this project's
 language, test framework, data store, UI layer and CI. Never copy a tool name
 that does not exist here.
 
@@ -16,7 +18,8 @@ in files every agent reads, stop each session relearning them.
 ## Step 0: inventory before writing (cite real paths only)
 
 - Read the standards, the architecture doc and any testing standard. Binding
-  rules go in `TESTING.md`; the skill points to them rather than copying.
+  rules go in `TESTING.md`; the skill states each one as a step with its
+  fix and names its `TESTING.md` section.
 - Find every fixture, builder, fake, harness, helper and shared constant.
 - Find the runners, their configs, how CI runs them, and which suites CI
   cannot run (a database, containers, a device, a browser).
@@ -55,8 +58,9 @@ in files every agent reads, stop each session relearning them.
    every fake; real collaborators seeded through the inputs they read; a fake
    clock; deterministic distinct ids; one shared event log for ordering; a
    self-test for each assertion helper.
-5. **Fixtures catalog**: a table of every fixture and harness (path, what it
-   provides, when to use it), kept current.
+5. **Fixtures catalog**: in `fixtures-catalog.md` beside `SKILL.md`, which
+   names it: a table of every fixture and harness (path, what it provides,
+   when to use it), kept current.
 6. **Store and integration tests**: cleanup failures fail the run; typed
    binding for structured data, never serialize-then-cast; timestamp and
    decimal precision; which "now" a transaction sees; build fixture values

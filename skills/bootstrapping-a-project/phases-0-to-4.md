@@ -37,7 +37,8 @@ conventions brief (Phase 4) records the final list.
   privacy, hardware).
 - Ask, each with its default, and run each skill only on a yes:
   - "Audit your agent memory now, so lasting rules it holds can move into
-    this project's `docs/`?" (default no) -> `auditing-agent-memory`.
+    this project's `docs/` and repository skills?" (default no) ->
+    `auditing-agent-memory`.
   - "Add a memory write gate to your own setup?" (default no) ->
     `writing-a-memory-write-gate`.
 - A constraint that applies beyond this project goes in the user's own
