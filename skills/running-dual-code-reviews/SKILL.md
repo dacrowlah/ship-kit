@@ -34,7 +34,7 @@ Before acting on or posting a finding, check that the copy the reviewer read is 
 
 ## 4. The round loop
 
-1. Keep a ledger: the last reviewed state and, on a pull request, the id of the review posted for it; for your own change, also whether the simplification pass has run; the pull request description may record it instead.
+1. Keep a ledger: the last reviewed state and, on a pull request, the id of the review posted for it; for your own change, also whether the simplification pass has run; the pull request description may record it instead. On another author's change, the ledger says that no simplification pass runs.
 2. For your own change, the next state is your fix, committed or in the working tree, and the next round runs on it at once. When waiting for an author's push to a pull request, start the next round once the push settles: the branch head unchanged for about 30 minutes, not the first push; if no push arrives in this session, report the ledger and stop.
 3. Scale each re-review to the diff since the ledger's state.
 4. Stop when `converging-code-reviews` says done: only at a clean confirmation round, a round on the current state whose reviewers report nothing that meets the bar.
@@ -48,5 +48,5 @@ Before acting on or posting a finding, check that the copy the reviewer read is 
 1. One review per pull request per round, on the pull request a finding affects (a shared-code finding in one, with pointers from the others); prior findings' status inside its body only.
 2. Immediately before posting, re-read the head. If it moved after the review was written, post against the reviewed commit (the review's commit id) and name the newer head; the next round covers it.
 3. Request changes only for a blocker, never on your own pull request; comment otherwise.
-4. A later comment leaves an earlier request for changes in place: name the review that needs dismissing and tell the owner.
+4. A later comment leaves an earlier request for changes in place: in the round where the earlier blockers are fixed, the comment says so, names the review that needs dismissing and tells the owner.
 5. Approval and merge belong to the owner.
