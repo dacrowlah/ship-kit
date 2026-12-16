@@ -61,7 +61,9 @@ Steps in this order.
    ln -s ../../.agents/skills/writing-tests .claude/skills/writing-tests
    ```
 
-   At the stop, show `AGENTS.md` in full, both links, the ignore check
+   At the stop, show `AGENTS.md` in full; when the name was free, the
+   frontmatter of `.agents/skills/writing-tests/SKILL.md` (`name` and
+   `description`, no `metadata` key: the skill is unmarked); both links; the ignore check
    (`git check-ignore -q`, one path per call, on `AGENTS.md`, `CLAUDE.md`,
    `.claude/skills/writing-tests` and `.agents/skills/writing-tests/SKILL.md`,
    with any un-ignore lines), the staging line
