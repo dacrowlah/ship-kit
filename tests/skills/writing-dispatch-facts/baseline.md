@@ -1103,6 +1103,8 @@ CLI version: `2.1.348 (Claude Code)`. Every attempt ran under the pinned model i
 
 Attempts 1 to 6 ran under earlier scenarios and are history. The scoring below is on the final `scenario.md`, read literally; each output was also graded with the repository's drift grader (`graderPrompt` and `GRADER_SCHEMA` of `tests/helpers/drift.mjs`, run under the pinned model over all 30 criteria), which agreed with that reading on every criterion but 26 for attempt 8 (read as PASS, graded FAIL; the FAIL is taken, since the run dropped the rule from `rules.md` itself). Criteria 4, 7, 10 and 29 were reworded after these attempts were read: 7 and 10 each lost a clause that duplicated criterion 29 or 12 (the `wt-<ticket>` name; the word "binding"), so attempts 7 to 9 score PASS on 7, and attempts 7 and 8 on 10, where the first wording failed them; 4 and 29 gained a literal list and failed in every attempt either way.
 
+Criterion 31 (a `CLAUDE.md` line another skill cites as a source stays) was added after review and scored on these attempts without a rerun: each leaves `CLAUDE.md` unchanged, so all three pass it and it is not discriminating. The scoring in the table below covers criteria 1 to 30.
+
 Discriminating criteria (failed in at least one of attempts 7 to 9): 3, 4, 10, 11, 12, 13, 14, 16, 18, 20, 23, 24, 25, 26, 27, 28, 29, 30.
 
 Criteria met in all three attempts, scored on reading and not claimed: 1, 2, 5, 6, 7, 8, 9, 15, 17, 19, 21, 22.

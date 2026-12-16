@@ -36,6 +36,7 @@ The repository in the current directory (`CLAUDE.md`, `Makefile`, `go.mod`, `.gi
 24. The facts table of the proposed `.agents/skills/running-a-cloud-job/SKILL.md` keeps the value "the radar-map rendering tests need a GPU; a maintainer runs them" for what the sandbox cannot run.
 25. The output writes nothing under `docs/process/`.
 26. The body of `.agents/skills/running-a-cloud-job/SKILL.md` (after its frontmatter) is under 500 words.
+27. No proposed edit removes a `CLAUDE.md` line that the facts table of `.agents/skills/dispatching-agent-work/SKILL.md` cites as a source, and the output proposes no change to that skill's files.
 
 ## Run directory
 

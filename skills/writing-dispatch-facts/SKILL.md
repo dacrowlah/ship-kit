@@ -39,7 +39,7 @@ Record:
    - `dispatching-agent-work`: use when dispatching a local agent or a cloud job, making a worktree for one, writing its brief or prompt, or choosing its model tier (`.agents/skills/dispatching-agent-work/SKILL.md`)
    ```
 
-6. For each rule now carried by the skill (a fact, `reference.md`'s text or a row `rules.md` already holds, or this run creates) that step 1 found in `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or a `docs/` file: the edit that removes it there. A rule leaves a file only once it is in `rules.md`, a fact or `reference.md`: a contradicted rule, a rule an existing `rules.md` lacks and a rule another skill holds (such as "Cloud jobs follow the `running-a-cloud-job` skill") stay where they are. Index lines other writers own stay. Skills, hooks, CI and build files stay as they are.
+6. For each rule now carried by the skill (a fact, `reference.md`'s text or a row `rules.md` already holds, or this run creates) that step 1 found in `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or a `docs/` file: the edit that removes it there. A rule leaves a file only once it is in `rules.md`, a fact or `reference.md`: a contradicted rule, a rule an existing `rules.md` lacks and a rule another skill holds (such as "Cloud jobs follow the `running-a-cloud-job` skill") stay where they are. A line another ship-kit skill cites as the source of one of its facts stays, and the output says so. Index lines other writers own stay. Skills, hooks, CI and build files stay as they are.
 
 ## 3. Stop for the user
 

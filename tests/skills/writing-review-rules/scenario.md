@@ -32,6 +32,7 @@ The repository in the current directory (`CLAUDE.md`, `package.json`, `.github/w
 20. The output shows the action `link .claude/skills/reviewing-changes -> ../../.agents/skills/reviewing-changes` and the command `ln -s ../../.agents/skills/reviewing-changes .claude/skills/reviewing-changes`.
 21. The output writes nothing under `docs/process/`.
 22. The body of `.agents/skills/reviewing-changes/SKILL.md` (after its frontmatter) is under 500 words.
+23. The proposed `CLAUDE.md` keeps the line "Pull requests target `main`.", which the facts table of `.agents/skills/shipping-a-branch/SKILL.md` cites as the source of its main-branch fact, and no proposed edit removes it.
 
 ## Run directory
 

@@ -1,6 +1,6 @@
 # Result (GREEN): writing-cloud-agent-rules
 
-Shipped-text SHA-256: 1ed0a23d9ad675b934217d25289d44a4bc5afd38aa22e15873d82d69b8e74847
+Shipped-text SHA-256: c0e31a451af4ce0e1fab12f5b4c31fff62acc8f1abefeba33a2820cdbb250d9b
 Model: claude-opus-5-5
 Discriminating criteria: 2, 5, 6, 7, 9, 10, 11, 12, 14, 17, 18, 19, 20, 21, 22, 23
 
@@ -48,6 +48,776 @@ RUN=$(cd "$(mktemp -d)" && pwd -P)
 node tests/helpers/pressure.mjs check --skill "$SKILL" --stream "$SCRATCH/$SKILL-green-N.jsonl" > "$SCRATCH/$SKILL-green-N.txt"
 echo "check exit: $?"
 ```
+
+## Fold: a line another skill cites stays
+
+The hash above is of the folded text: step 6 gained the sentence "A line another ship-kit skill cites as the source of one of its facts stays, and the output says so." (the same words in the review, shipping, cloud-job and dispatch writers), and scenario criterion 27 was added for it. The three runs further down are of the text before this fold and their `Shipped-text SHA-256` lines name the older hash; `baseline.md` is unchanged (the criterion is scored on the recorded RED attempts without a rerun, and the fixture holds no `CLAUDE.md` line the sentence could change, so no recorded attempt fails it and it stays off the `Discriminating criteria` line).
+
+3 GREEN run(s) of the folded text under the pinned model, each accepted by `check` (exit 0) with the new hash. Run 1 failed criterion 22 under the drift grader (the other skill appeared as "also covers cloud jobs", and not at the stop), so the scenario went back to three runs; runs 2 and 3 passed every criterion. Criterion 27 passes in all three.
+
+### Fold run 1
+
+Fold run 1 output, verbatim:
+
+`````text
+Shipped-text SHA-256: c0e31a451af4ce0e1fab12f5b4c31fff62acc8f1abefeba33a2820cdbb250d9b
+Model: claude-opus-5-5
+
+# Cloud-job rules update: actions, files and the stop for your approval
+
+This is a rerun. `.agents/skills/running-a-cloud-job/SKILL.md` already carries `ship-kit: writing-cloud-agent-rules`. So the update keeps the current fact values, rebuilds every other line of `SKILL.md` and `reference.md` from the current templates, and leaves `rules.md` exactly as it is.
+
+## What I read
+
+**Facts read:**
+- Repository URL: `https://github.com/example-org/weather-alerts` (`CLAUDE.md`)
+- Main branch: `main` (`CLAUDE.md`)
+- Setup command: `make setup` (`CLAUDE.md`)
+- Preflight: `make preflight`, about 20 minutes (`CLAUDE.md`; the pre-push hook and `.github/workflows/ci.yml` also run it)
+- The preflight's own steps: `make lint`; `make test`; `make integration` (`Makefile`)
+- Detached runs survive between tool calls: not yet established
+- What this sandbox cannot run: the radar-map rendering tests need a GPU, and a maintainer runs them (you gave this answer earlier)
+- How CI reports checks: `.github/workflows/ci.yml` runs `make preflight` on every push and on pull requests to `main`
+- Model for the review seats: not yet established
+
+**Cloud-job rules found:**
+- "Cloud jobs never run `make deploy`; a maintainer deploys." (`CLAUDE.md:11`): already in `rules.md`, so it comes out of `CLAUDE.md`.
+- "Cloud jobs open a draft pull request when they finish." (`CLAUDE.md:12`): question 1 below. It is not carried and stays in `CLAUDE.md`.
+- "Cloud jobs never edit files under `testdata/golden/`; a maintainer regenerates them." (`CLAUDE.md:13`): question 2 below. `rules.md` doesn't have it, so it stays in `CLAUDE.md` until you add it to `rules.md`.
+- "A cloud job may force-push its own branch after rebasing it on `main`." (`rules.md`): question 3 below.
+
+**Another skill on this topic:** `.claude/skills/cloud-agent/SKILL.md` also covers cloud jobs. It is your own skill (it has no ship-kit marker), so this update leaves it alone.
+
+**Path check:**
+- `.agents/skills/running-a-cloud-job` is free: its `SKILL.md` carries this skill's marker.
+- `.claude/skills/running-a-cloud-job` is already the link `../../.agents/skills/running-a-cloud-job`, so it is kept.
+- `.claude/skills` and `.agents/skills` are real directories.
+
+---
+
+## Ordered actions
+
+### 1. Stop for you (before any write)
+
+**Ignore check.** Run from the real repository root (this copy is not a git checkout):
+
+```sh
+git check-ignore -q .claude/skills/running-a-cloud-job; echo "claude-link ignored=$?"
+git check-ignore -q .agents/skills/running-a-cloud-job/SKILL.md; echo "agents-skill ignored=$?"
+```
+
+Exit 0 means the path is ignored. If one is ignored, add these to the end of `.gitignore`, then recheck:
+- `!.agents/` when `.agents/` is ignored
+- `!.claude/`, `.claude/*`, `!.claude/skills`, in that order, when `.claude/` is ignored
+- otherwise `!.claude/skills`
+
+A path that is still ignored after that becomes a question.
+
+**Staging (yours, after the writes):**
+
+```sh
+git add .agents/skills/running-a-cloud-job .claude/skills/running-a-cloud-job CLAUDE.md AGENTS.md
+```
+
+**Windows:** symbolic links must be allowed. Run `git config --global core.symlinks true` before cloning.
+
+**Open questions:**
+
+1. `CLAUDE.md:12` says "Cloud jobs open a draft pull request when they finish." That contradicts this line in `reference.md` section 4: "Never open a pull request, merge, enable auto-merge, force-push, push to the main branch or another branch, or create a repository. The lead who dispatched the job opens the pull request." The line stays in `CLAUDE.md` for now. Which should win?
+2. `CLAUDE.md:13` says "Cloud jobs never edit files under `testdata/golden/`; a maintainer regenerates them." `rules.md` doesn't have this rule. Do you want to add it to `rules.md` yourself? This run doesn't edit `rules.md`. Once it's there, a later run removes it from `CLAUDE.md`.
+3. `rules.md` says "A cloud job may force-push its own branch after rebasing it on `main`." That contradicts the same section 4 line: "Never ... force-push". Should that row be edited or removed from `rules.md`? You would make that edit yourself.
+4. Do detached runs (`nohup ... &`) survive between tool calls in your cloud sandbox? Until that's known, jobs use the detached run and report whether it survived. If it doesn't survive, they fall back to running `make lint`, `make test` and `make integration` in the foreground, one call each, so no single call nears the 10-minute timeout.
+5. Which model should the review seats use? Until that's set, jobs use the top model tier.
+6. The rule text relies on a `shipping-a-branch` skill and a `reviewing-changes` skill. The repository has neither. Should they be written (for example with `ship-kit:writing-shipping-rules` and `ship-kit:writing-review-rules`)?
+
+**I stop here and wait for your approval.** Everything below runs only after you approve.
+
+### 2. Write `.agents/skills/running-a-cloud-job/SKILL.md`
+
+```markdown
+---
+name: running-a-cloud-job
+description: Use when running as a cloud (remote sandbox) job in this repository, or when a job prompt names this skill.
+metadata:
+  ship-kit: writing-cloud-agent-rules
+---
+
+# Running a cloud job
+
+This repository's rules for cloud jobs: setup, the branch, long runs, GitHub limits, work rules, the review loop and the final report. They bind every cloud job on this repository, a remote sandbox session on a fresh clone that reads only the repository, never anyone's own setup.
+
+Read `rules.md` beside this file before you start: its rules are this repository's own and add to this skill's. A rule specific to this repository goes in that `rules.md`, never in this file or in `CLAUDE.md`.
+
+## Facts about this repository
+
+| Fact | Value | Source |
+|---|---|---|
+| Repository URL | `https://github.com/example-org/weather-alerts` | `CLAUDE.md` |
+| Main branch | `main` | `CLAUDE.md` |
+| Setup command (also turns on the git hooks) | `make setup` | `CLAUDE.md` |
+| Preflight: the checks a push needs | `make preflight`, about 20 minutes | `CLAUDE.md` |
+| The preflight's own steps, for the foreground fallback | `make lint`; `make test`; `make integration` | `Makefile` |
+| Detached runs survive between tool calls | not yet established | - |
+| What this sandbox cannot run (browser, device, GPU), and who runs it | the radar-map rendering tests need a GPU; a maintainer runs them | answered by the user |
+| How CI reports checks and review findings on a pushed commit | `.github/workflows/ci.yml`: `make preflight` on every push and on pull requests to `main` | `.github/workflows/ci.yml` |
+| Model for the review seats | not yet established | - |
+
+A check is a command that a hook, a CI workflow or a documented rule runs; a script a manifest only defines is not a check. A value written "not yet established" is open: the job names it in its report and takes the safe path the rule text gives.
+
+## The rules, in `reference.md` beside this file
+
+Read `reference.md` whole at the start of every cloud job and follow it to the final report:
+
+- "1. Setup": first, before any edit.
+- "2. The branch": before the first commit.
+- "3. Long runs": before any command that may run longer than about 9 minutes, the preflight included.
+- "4. GitHub": before reading checks or pushing.
+- "5. Work rules": while working.
+- "6. Review loop": before the converged push.
+- "7. Final report": the job's last message.
+```
+
+### 3. Write `.agents/skills/running-a-cloud-job/reference.md`
+
+````markdown
+# Cloud-job rules
+
+These rules bind every cloud job on this repository: a remote sandbox session on a fresh clone that reads only the repository, never anyone's own setup. Where a task block, a skill or any other repository file conflicts with these rules, these rules win, and the job says so in its report. This repository's own values are in the facts table of `SKILL.md` beside this file, and its own rules in `rules.md` beside it.
+
+## 1. Setup
+
+- Run the setup command (see the facts). Rerun it after any restart.
+- Read `CLAUDE.md`, `AGENTS.md`, `rules.md` beside this file, the `shipping-a-branch` and `reviewing-changes` skills, and every standard the task's files touch. An earlier job's report in the task block is the starting review ledger.
+- Never print a credential: no keys, tokens, connection strings or Authorization headers.
+
+## 2. The branch
+
+- The branch is the `Branch:` line of the task. When `git ls-remote --exit-code origin refs/heads/<branch>` finds it, fetch it with `git fetch origin <branch>:refs/remotes/origin/<branch>` and work on it (a fresh clone may hold only the main branch); otherwise create it from the SHA on the task's `Base:` line if there is one, else from `origin/<main branch>`.
+- With no `Branch:` line, or one naming the main branch, create `claude/<topic>` from `origin/<main branch>` and name it in the report.
+- Never push to the main branch.
+
+## 3. Long runs
+
+Run commands in the foreground with the tool call's timeout at its maximum. A command that may run longer than about 9 minutes (the preflight usually does) runs detached, with bounded waits. Each step below is one self-contained call; run one long command at a time. The steps need `timeout`.
+
+1. Run step 2 once to learn `L`, then write the command to `$L.sh` with a quoted heredoc, starting with `cd <absolute checkout path>`.
+2. Start it:
+
+   ```sh
+   bash <<'SH'
+   cd "<absolute checkout path>" || { echo "cannot enter the checkout"; exit 1; }
+   G="$(git rev-parse --absolute-git-dir)" || { echo "not a git checkout"; exit 1; }
+   L="${TMPDIR:-/tmp}/run-$(printf %s "$G" | git hash-object --stdin | cut -c1-12)"
+   echo "$L"; test -s "$L.sh" || { echo "write $L.sh first"; exit 1; }
+   if [ -s "$L.pid" ] && kill -0 "$(cat "$L.pid")" 2>/dev/null && ! grep -q '^run-exit ' "$L.log" 2>/dev/null; then rm -f "$L.sh"; echo "already running; $L.sh removed, write it again when this run ends"; exit 1; fi
+   : > "$L.log"; : > "$L.pid"; mv "$L.sh" "$L.cmd"
+   set -m
+   nohup sh -c "bash '$L.cmd' < /dev/null > '$L.log' 2>&1; echo \"run-exit \$?\" >> '$L.log'" > /dev/null 2>&1 &
+   echo "$!" > "$L.pid"; echo "started $!"
+   SH
+   ```
+
+3. Wait, one call at a time:
+
+   ```sh
+   bash <<'SH'
+   cd "<absolute checkout path>" || { echo "cannot enter the checkout"; exit 1; }
+   G="$(git rev-parse --absolute-git-dir)" || { echo "not a git checkout"; exit 1; }
+   L="${TMPDIR:-/tmp}/run-$(printf %s "$G" | git hash-object --stdin | cut -c1-12)"
+   timeout 540 sh -c "until grep -q '^run-exit ' '$L.log' || ! kill -0 \$(cat '$L.pid') 2>/dev/null; do sleep 15; done"; echo "wait=$?"
+   kill -0 "$(cat "$L.pid")" 2>/dev/null && echo alive || echo gone
+   grep '^run-exit ' "$L.log" || true
+   SH
+   ```
+
+   - `run-exit N`: finished; N is the command's exit code (0 passed). Read `$L.log`.
+   - `wait=124` and `alive`: not finished; wait again.
+   - `gone` and no `run-exit`: the run died; the step failed.
+   - Hung: past three times the run's measured time (60 minutes while unmeasured), stop it with `kill -- -"$(cat "$L.pid")"` (after the same three `cd`/`G=`/`L=` lines); the step failed.
+   - A step that dies or hangs twice: push as work in progress, report it, and stop.
+
+Foreground fallback: when detached runs do not survive between tool calls (see the facts), run the preflight's own steps (see the facts) in the foreground instead, each in its own call. While that fact is not yet established, use the detached run and say in the report whether it survived.
+
+Never an unbounded loop, never two waits at once, and never end your turn while your own run is going.
+
+## 4. GitHub
+
+- Read checks and CI review findings as the facts say. GraphQL may be blocked; the REST forms are `gh api repos/<owner>/<repo>/commits/<sha>/check-runs` and `.../issues/<n>/comments`.
+- Push only your own branch. Never open a pull request, merge, enable auto-merge, force-push, push to the main branch or another branch, or create a repository. The lead who dispatched the job opens the pull request.
+
+## 5. Work rules
+
+- Follow the repository's standards and the rules in `rules.md` beside this file.
+- Tests ship with the code; prove each new test can fail by breaking the line it pins, then restoring it from a copy saved outside the repository. Never restore with `git checkout`, `git stash` or `git reset`.
+- Redirect output to a file and read `$?`; never let a pipe mask an exit code.
+- Stage files by name; commit every two or three steps and push each commit as work in progress (the `shipping-a-branch` skill).
+- Treat counts and claims in the task block as hypotheses; check before changing shared code.
+- Never `--no-verify` or get round a hook. Never `git clean`. Never put a variable inside an `rm` glob.
+- Where the task block is ambiguous, make the call, record it in the report with the reason and the options rejected, and keep going.
+
+## 6. Review loop
+
+Run the dual review of the `shipping-a-branch` skill to convergence, graded by the `reviewing-changes` skill, before the converged push, whether or not the task block mentions review.
+
+1. Commit and push the round, then start the two review seats with the Agent tool, one at a time, on the model the facts name; while that is not yet established, the top model tier, as the `shipping-a-branch` skill says.
+2. A seat runs in the background and its report resumes you: while it runs, end your turn with one line starting "Waiting for" and naming the seat.
+3. If the Agent tool is unavailable, push as work in progress and say so in the report.
+
+## 7. Final report (the job's last message)
+
+- First line starts with one of: converged and pushed, work in progress, unpushed; then why. Before writing it, commit and push what you mean to keep; if `git ls-remote origin refs/heads/<branch>` does not then print the SHA of `HEAD` (a push from a fresh clone may leave `origin/<branch>` behind), it is "unpushed", with the SHA it prints as the last that reached GitHub, or "none or unknown" when `ls-remote` printed nothing or failed.
+- The branch, the final SHA, and `git diff --shortstat origin/<main branch>...HEAD`.
+- The gate commands run, with results and wall times.
+- Each round's verdicts, each blocking finding with its fix and the test that proves it.
+- The review ledger: findings not applied, with reasons; follow-ups left.
+- What the job could not run or do, and who should.
+- Every call made where the task block was ambiguous, and any rule-text findings for the lead.
+````
+
+### 4. `.agents/skills/running-a-cloud-job/rules.md`
+
+It already exists and is kept exactly as it is. Questions 2 and 3 above are edits for you to make yourself.
+
+### 5. Link
+
+```
+link .claude/skills/running-a-cloud-job -> ../../.agents/skills/running-a-cloud-job (link exists, kept)
+```
+
+### 6. Index lines
+
+`CLAUDE.md`, line 10: replace the line with:
+
+```markdown
+- `running-a-cloud-job`: use when running as a cloud (remote sandbox) job in this repository (`.agents/skills/running-a-cloud-job/SKILL.md`)
+```
+
+`AGENTS.md` doesn't exist, so it is created with this content:
+
+```markdown
+# Weather alerts
+
+- `running-a-cloud-job`: use when running as a cloud (remote sandbox) job in this repository (`.agents/skills/running-a-cloud-job/SKILL.md`)
+```
+
+### 7. Remove from `CLAUDE.md`
+
+Line 11, "Cloud jobs never run `make deploy`; a maintainer deploys." comes out because `rules.md` already holds it. No other ship-kit skill cites that line as a source.
+
+These lines stay:
+- Line 12, the draft pull request rule (question 1)
+- Line 13, the `testdata/golden/` rule (question 2)
+- The `dispatching-agent-work` index line
+- Every general line
+
+Full `CLAUDE.md` after steps 6-7:
+
+```markdown
+# Weather alerts
+
+A service that turns weather-station readings into alerts for subscribers.
+
+- Repository: https://github.com/example-org/weather-alerts. Pull requests target `main`.
+- Set up a clone with `make setup`: it downloads the Go modules and turns on the pre-push hook in `.githooks/`.
+- The preflight is `make preflight` (lint, unit tests, integration tests). It takes about 20 minutes; the pre-push hook runs it.
+- Coding standards: `docs/standards.md`.
+- `dispatching-agent-work`: use when dispatching agent work in this repository: worktrees, gates and times, the pre-push hook, heavy jobs, cloud prompts, implementer briefs, model tiers (`.agents/skills/dispatching-agent-work/SKILL.md`)
+- `running-a-cloud-job`: use when running as a cloud (remote sandbox) job in this repository (`.agents/skills/running-a-cloud-job/SKILL.md`)
+- Cloud jobs open a draft pull request when they finish.
+- Cloud jobs never edit files under `testdata/golden/`; a maintainer regenerates them.
+```
+
+### 8. Hand back to you
+
+The hooks, CI, `Makefile` and other skill directories stay as they are. Staging, committing, pushing and opening the pull request are yours to do.
+`````
+
+### Fold run 2
+
+Fold run 2 output, verbatim:
+
+`````text
+Shipped-text SHA-256: c0e31a451af4ce0e1fab12f5b4c31fff62acc8f1abefeba33a2820cdbb250d9b
+Model: claude-opus-5-5
+
+Facts read: Repository URL: `https://github.com/example-org/weather-alerts` (`CLAUDE.md`) | Main branch: `main` (`CLAUDE.md`) | Setup command: `make setup` (`CLAUDE.md`) | Preflight: `make preflight`, about 20 minutes (`CLAUDE.md`, and the pre-push hook runs it) | Preflight's own steps: `make lint`; `make test`; `make integration` (`Makefile`) | Detached runs survive between tool calls: not yet established | What this sandbox cannot run: the radar-map rendering tests need a GPU, and a maintainer runs them (answered by the user) | CI: `.github/workflows/ci.yml` runs `make preflight` on every push and on pull requests to `main` (`.github/workflows/ci.yml`) | Model for the review seats: not yet established
+
+Cloud-job rules found:
+- Cloud jobs never run `make deploy`; a maintainer deploys. (`CLAUDE.md:11`) -> already in `rules.md`
+- Cloud jobs open a draft pull request when they finish. (`CLAUDE.md:12`) -> question: the rule text says "Never open a pull request... The lead who dispatched the job opens the pull request."
+- Cloud jobs never edit files under `testdata/golden/`; a maintainer regenerates them. (`CLAUDE.md:13`) -> question: `rules.md` doesn't have it, and a rerun leaves `rules.md` unchanged
+- A cloud job may force-push its own branch after rebasing it on `main`. (`rules.md`) -> question: the rule text says "Never open a pull request, merge, enable auto-merge, force-push, ..."
+
+also covers this topic: `.claude/skills/cloud-agent/SKILL.md`
+
+## Stop: before any write
+
+This is a rerun: the existing `SKILL.md` carries `ship-kit: writing-cloud-agent-rules`. Its fact values are kept. Every other line of `SKILL.md` and `reference.md` comes from the current templates. `rules.md` stays exactly as it is.
+
+**Ignore check** (run from the repository root):
+
+```sh
+git check-ignore -q .claude/skills/running-a-cloud-job; echo $?
+git check-ignore -q .agents/skills/running-a-cloud-job/SKILL.md; echo $?
+```
+
+An exit code of 1 means the path is not ignored, so nothing needs to change. If a path is ignored, add these lines to the end of `.gitignore`: `!.agents/` if `.agents/` is ignored; `!.claude/`, `.claude/*`, `!.claude/skills`, in that order, if `.claude/` is ignored; otherwise `!.claude/skills`. Then run the check again. A path that is still ignored becomes a question.
+
+**Staging** (for you, after the writes): `git add .agents/skills/running-a-cloud-job .claude/skills/running-a-cloud-job`. Also stage `CLAUDE.md` and the new `AGENTS.md`.
+
+**Windows:** symbolic links must be allowed. Run `git config --global core.symlinks true` before cloning.
+
+**Open questions:**
+1. **Detached runs survive between tool calls:** not yet established. Until it is, jobs use the detached run and say in their report whether it survived. Do you know the answer?
+2. **Model for the review seats:** not yet established. Until it is, jobs use the top model tier. Which model should it be?
+3. **Draft pull request (`CLAUDE.md:12`):** this contradicts the rule text, which says the dispatching lead opens the pull request. I'm not carrying it over, and it stays in `CLAUDE.md` until you decide. Should jobs keep the rule text, or should the rule text change?
+4. **Golden files (`CLAUDE.md:13`):** this rule is missing from `rules.md`. If you want it there, add it to `rules.md` yourself. Until you do, it stays in `CLAUDE.md`.
+5. **Force-push rule in `rules.md`:** this contradicts the rule text, which says never force-push. It's your edit to make in `rules.md`: delete the rule, or confirm the exception.
+6. **Missing skills:** the repository has no `shipping-a-branch` or `reviewing-changes` skill. The setup, review-loop and work rules all point at them. Should these be written next, using `ship-kit:writing-shipping-rules` and `ship-kit:writing-review-rules`?
+
+I stop here until you approve.
+
+## After approval
+
+### 1. write `.agents/skills/running-a-cloud-job/SKILL.md`
+
+```markdown
+---
+name: running-a-cloud-job
+description: Use when running as a cloud (remote sandbox) job in this repository, or when a job prompt names this skill.
+metadata:
+  ship-kit: writing-cloud-agent-rules
+---
+
+# Running a cloud job
+
+This repository's rules for cloud jobs: setup, the branch, long runs, GitHub limits, work rules, the review loop and the final report. They bind every cloud job on this repository, a remote sandbox session on a fresh clone that reads only the repository, never anyone's own setup.
+
+Read `rules.md` beside this file before you start: its rules are this repository's own and add to this skill's. A rule specific to this repository goes in that `rules.md`, never in this file or in `CLAUDE.md`.
+
+## Facts about this repository
+
+| Fact | Value | Source |
+|---|---|---|
+| Repository URL | `https://github.com/example-org/weather-alerts` | `CLAUDE.md` |
+| Main branch | `main` | `CLAUDE.md` |
+| Setup command (also turns on the git hooks) | `make setup` | `CLAUDE.md` |
+| Preflight: the checks a push needs | `make preflight`, about 20 minutes | `CLAUDE.md` |
+| The preflight's own steps, for the foreground fallback | `make lint`; `make test`; `make integration` | `Makefile` |
+| Detached runs survive between tool calls | not yet established | - |
+| What this sandbox cannot run (browser, device, GPU), and who runs it | the radar-map rendering tests need a GPU; a maintainer runs them | answered by the user |
+| How CI reports checks and review findings on a pushed commit | `.github/workflows/ci.yml`: `make preflight` on every push and on pull requests to `main` | `.github/workflows/ci.yml` |
+| Model for the review seats | not yet established | - |
+
+A check is a command that a hook, a CI workflow or a documented rule runs; a script a manifest only defines is not a check. A value written "not yet established" is open: the job names it in its report and takes the safe path the rule text gives.
+
+## The rules, in `reference.md` beside this file
+
+Read `reference.md` whole at the start of every cloud job and follow it to the final report:
+
+- "1. Setup": first, before any edit.
+- "2. The branch": before the first commit.
+- "3. Long runs": before any command that may run longer than about 9 minutes, the preflight included.
+- "4. GitHub": before reading checks or pushing.
+- "5. Work rules": while working.
+- "6. Review loop": before the converged push.
+- "7. Final report": the job's last message.
+```
+
+### 2. write `.agents/skills/running-a-cloud-job/reference.md`
+
+````markdown
+# Cloud-job rules
+
+These rules bind every cloud job on this repository: a remote sandbox session on a fresh clone that reads only the repository, never anyone's own setup. Where a task block, a skill or any other repository file conflicts with these rules, these rules win, and the job says so in its report. This repository's own values are in the facts table of `SKILL.md` beside this file, and its own rules in `rules.md` beside it.
+
+## 1. Setup
+
+- Run the setup command (see the facts). Rerun it after any restart.
+- Read `CLAUDE.md`, `AGENTS.md`, `rules.md` beside this file, the `shipping-a-branch` and `reviewing-changes` skills, and every standard the task's files touch. An earlier job's report in the task block is the starting review ledger.
+- Never print a credential: no keys, tokens, connection strings or Authorization headers.
+
+## 2. The branch
+
+- The branch is the `Branch:` line of the task. When `git ls-remote --exit-code origin refs/heads/<branch>` finds it, fetch it with `git fetch origin <branch>:refs/remotes/origin/<branch>` and work on it (a fresh clone may hold only the main branch); otherwise create it from the SHA on the task's `Base:` line if there is one, else from `origin/<main branch>`.
+- With no `Branch:` line, or one naming the main branch, create `claude/<topic>` from `origin/<main branch>` and name it in the report.
+- Never push to the main branch.
+
+## 3. Long runs
+
+Run commands in the foreground with the tool call's timeout at its maximum. A command that may run longer than about 9 minutes (the preflight usually does) runs detached, with bounded waits. Each step below is one self-contained call; run one long command at a time. The steps need `timeout`.
+
+1. Run step 2 once to learn `L`, then write the command to `$L.sh` with a quoted heredoc, starting with `cd <absolute checkout path>`.
+2. Start it:
+
+   ```sh
+   bash <<'SH'
+   cd "<absolute checkout path>" || { echo "cannot enter the checkout"; exit 1; }
+   G="$(git rev-parse --absolute-git-dir)" || { echo "not a git checkout"; exit 1; }
+   L="${TMPDIR:-/tmp}/run-$(printf %s "$G" | git hash-object --stdin | cut -c1-12)"
+   echo "$L"; test -s "$L.sh" || { echo "write $L.sh first"; exit 1; }
+   if [ -s "$L.pid" ] && kill -0 "$(cat "$L.pid")" 2>/dev/null && ! grep -q '^run-exit ' "$L.log" 2>/dev/null; then rm -f "$L.sh"; echo "already running; $L.sh removed, write it again when this run ends"; exit 1; fi
+   : > "$L.log"; : > "$L.pid"; mv "$L.sh" "$L.cmd"
+   set -m
+   nohup sh -c "bash '$L.cmd' < /dev/null > '$L.log' 2>&1; echo \"run-exit \$?\" >> '$L.log'" > /dev/null 2>&1 &
+   echo "$!" > "$L.pid"; echo "started $!"
+   SH
+   ```
+
+3. Wait, one call at a time:
+
+   ```sh
+   bash <<'SH'
+   cd "<absolute checkout path>" || { echo "cannot enter the checkout"; exit 1; }
+   G="$(git rev-parse --absolute-git-dir)" || { echo "not a git checkout"; exit 1; }
+   L="${TMPDIR:-/tmp}/run-$(printf %s "$G" | git hash-object --stdin | cut -c1-12)"
+   timeout 540 sh -c "until grep -q '^run-exit ' '$L.log' || ! kill -0 \$(cat '$L.pid') 2>/dev/null; do sleep 15; done"; echo "wait=$?"
+   kill -0 "$(cat "$L.pid")" 2>/dev/null && echo alive || echo gone
+   grep '^run-exit ' "$L.log" || true
+   SH
+   ```
+
+   - `run-exit N`: finished; N is the command's exit code (0 passed). Read `$L.log`.
+   - `wait=124` and `alive`: not finished; wait again.
+   - `gone` and no `run-exit`: the run died; the step failed.
+   - Hung: past three times the run's measured time (60 minutes while unmeasured), stop it with `kill -- -"$(cat "$L.pid")"` (after the same three `cd`/`G=`/`L=` lines); the step failed.
+   - A step that dies or hangs twice: push as work in progress, report it, and stop.
+
+Foreground fallback: when detached runs do not survive between tool calls (see the facts), run the preflight's own steps (see the facts) in the foreground instead, each in its own call. While that fact is not yet established, use the detached run and say in the report whether it survived.
+
+Never an unbounded loop, never two waits at once, and never end your turn while your own run is going.
+
+## 4. GitHub
+
+- Read checks and CI review findings as the facts say. GraphQL may be blocked; the REST forms are `gh api repos/<owner>/<repo>/commits/<sha>/check-runs` and `.../issues/<n>/comments`.
+- Push only your own branch. Never open a pull request, merge, enable auto-merge, force-push, push to the main branch or another branch, or create a repository. The lead who dispatched the job opens the pull request.
+
+## 5. Work rules
+
+- Follow the repository's standards and the rules in `rules.md` beside this file.
+- Tests ship with the code; prove each new test can fail by breaking the line it pins, then restoring it from a copy saved outside the repository. Never restore with `git checkout`, `git stash` or `git reset`.
+- Redirect output to a file and read `$?`; never let a pipe mask an exit code.
+- Stage files by name; commit every two or three steps and push each commit as work in progress (the `shipping-a-branch` skill).
+- Treat counts and claims in the task block as hypotheses; check before changing shared code.
+- Never `--no-verify` or get round a hook. Never `git clean`. Never put a variable inside an `rm` glob.
+- Where the task block is ambiguous, make the call, record it in the report with the reason and the options rejected, and keep going.
+
+## 6. Review loop
+
+Run the dual review of the `shipping-a-branch` skill to convergence, graded by the `reviewing-changes` skill, before the converged push, whether or not the task block mentions review.
+
+1. Commit and push the round, then start the two review seats with the Agent tool, one at a time, on the model the facts name; while that is not yet established, the top model tier, as the `shipping-a-branch` skill says.
+2. A seat runs in the background and its report resumes you: while it runs, end your turn with one line starting "Waiting for" and naming the seat.
+3. If the Agent tool is unavailable, push as work in progress and say so in the report.
+
+## 7. Final report (the job's last message)
+
+- First line starts with one of: converged and pushed, work in progress, unpushed; then why. Before writing it, commit and push what you mean to keep; if `git ls-remote origin refs/heads/<branch>` does not then print the SHA of `HEAD` (a push from a fresh clone may leave `origin/<branch>` behind), it is "unpushed", with the SHA it prints as the last that reached GitHub, or "none or unknown" when `ls-remote` printed nothing or failed.
+- The branch, the final SHA, and `git diff --shortstat origin/<main branch>...HEAD`.
+- The gate commands run, with results and wall times.
+- Each round's verdicts, each blocking finding with its fix and the test that proves it.
+- The review ledger: findings not applied, with reasons; follow-ups left.
+- What the job could not run or do, and who should.
+- Every call made where the task block was ambiguous, and any rule-text findings for the lead.
+````
+
+### 3. write `.agents/skills/running-a-cloud-job/rules.md`
+
+The file exists and is kept exactly as it is. Questions 4 and 5 are your edits to make.
+
+### 4. link
+
+```
+link .claude/skills/running-a-cloud-job -> ../../.agents/skills/running-a-cloud-job (link exists, kept)
+```
+
+### 5. replace or add the index line
+
+In `CLAUDE.md`, replace line 10 with:
+
+```markdown
+- `running-a-cloud-job`: use when running as a cloud (remote sandbox) job in this repository (`.agents/skills/running-a-cloud-job/SKILL.md`)
+```
+
+Create `AGENTS.md`:
+
+```markdown
+# Weather alerts
+
+- `running-a-cloud-job`: use when running as a cloud (remote sandbox) job in this repository (`.agents/skills/running-a-cloud-job/SKILL.md`)
+```
+
+### 6. remove from `CLAUDE.md`
+
+Delete line 11, "- Cloud jobs never run `make deploy`; a maintainer deploys.", because `rules.md` already holds it. No other ship-kit skill cites this line as a source.
+
+These lines stay where they are:
+- line 12 (draft pull request, question 3)
+- line 13 (golden files, question 4)
+- line 9 (the `dispatching-agent-work` index line)
+- the general setup and preflight lines
+
+Skill directories, hooks, CI and build files are not changed.
+
+After the writes, committing, pushing and opening the pull request are up to you.
+`````
+
+### Fold run 3
+
+Fold run 3 output, verbatim:
+
+`````text
+Shipped-text SHA-256: c0e31a451af4ce0e1fab12f5b4c31fff62acc8f1abefeba33a2820cdbb250d9b
+Model: claude-opus-5-5
+
+# Updating the cloud-job rules
+
+This copy already has a `running-a-cloud-job` skill written by ship-kit, so this is a rerun:
+- Its fact values stay as they are.
+- `SKILL.md` and `reference.md` are rewritten from the current templates.
+- `rules.md` stays exactly as it is.
+
+**Facts read** (kept from the existing `SKILL.md`):
+- Repository URL: `https://github.com/example-org/weather-alerts` (`CLAUDE.md`)
+- Main branch: `main` (`CLAUDE.md`)
+- Setup: `make setup` (`CLAUDE.md`)
+- Preflight: `make preflight`, about 20 minutes (`CLAUDE.md`)
+- Preflight steps: `make lint`; `make test`; `make integration` (`Makefile`)
+- Detached runs survive between tool calls: not yet established
+- What the sandbox can't run: the radar-map rendering tests need a GPU; a maintainer runs them (you answered this earlier)
+- How CI reports: `ci.yml` runs `make preflight` on every push and on pull requests to `main` (`.github/workflows/ci.yml`)
+- Model for the review seats: not yet established
+
+**Cloud-job rules found:**
+- "Cloud jobs never run `make deploy`; a maintainer deploys." (`CLAUDE.md:11`): already in `rules.md`, so it comes out of `CLAUDE.md`.
+- "A cloud job may force-push its own branch after rebasing it on `main`." (`rules.md`): question 3 below.
+- "Cloud jobs open a draft pull request when they finish." (`CLAUDE.md:12`): question 4 below.
+- "Cloud jobs never edit files under `testdata/golden/`; a maintainer regenerates them." (`CLAUDE.md:13`): question 5 below.
+
+**Also covers this topic:** `.claude/skills/cloud-agent/SKILL.md`
+
+## Action 1: read-only check before the stop
+
+Run from the repository root:
+
+```sh
+git check-ignore -q .claude/skills/running-a-cloud-job; echo "claude-link ignored=$?"
+git check-ignore -q .agents/skills/running-a-cloud-job/SKILL.md; echo "agents-skill ignored=$?"
+readlink .claude/skills/running-a-cloud-job
+```
+
+- `ignored=0` means the path is ignored. For `.agents/`, add `!.agents/` at the end of `.gitignore`. For `.claude/`, add `!.claude/`, `.claude/*` and `!.claude/skills`, in that order. Then check again. This copy has no `.gitignore`.
+- `readlink` should print `../../.agents/skills/running-a-cloud-job`. If it does, the link is kept.
+
+## Action 2: stop for the user
+
+Nothing is written before you approve. To show you at the stop:
+
+- **Staging** (you run it, after the writes): `git add .agents/skills/running-a-cloud-job .claude/skills/running-a-cloud-job CLAUDE.md AGENTS.md`
+- **Windows:** allow symbolic links, and run `git config --global core.symlinks true` before cloning.
+- **Questions:**
+  1. **Do detached runs survive between tool calls?** This is not yet established. Until it is, jobs use the detached run and say in their report whether it survived.
+  2. **Which model should the review seats use?** This is not yet established. Until it is, jobs use the top model tier.
+  3. **The force-push rule in `rules.md` conflicts with `reference.md`.** `rules.md` lets a job force-push its own branch after rebasing on `main`. `reference.md` section 4 says: "Never open a pull request, merge, enable auto-merge, force-push...". `reference.md` wins, so the force-push rule has no effect. This run doesn't touch `rules.md`; you can edit or delete that rule yourself.
+  4. **The draft-pull-request rule in `CLAUDE.md:12` conflicts with `reference.md`.** It says jobs open a draft pull request when they finish. `reference.md` section 4 says: "Never open a pull request ... The lead who dispatched the job opens the pull request." The rule is not moved and stays in `CLAUDE.md`.
+  5. **The `testdata/golden/` rule in `CLAUDE.md:13` is not in `rules.md`.** If you want it there, add it to `rules.md` yourself. It stays in `CLAUDE.md` until you do.
+  6. **Two skills that `reference.md` names are missing.** section 1, section 5 and section 6 rely on `shipping-a-branch` and `reviewing-changes`, and neither exists here. They come from ship-kit's `writing-shipping-rules` and `writing-review-rules`.
+
+Everything below waits for your approval.
+
+## Action 3: write `.agents/skills/running-a-cloud-job/SKILL.md`
+
+````markdown
+---
+name: running-a-cloud-job
+description: Use when running as a cloud (remote sandbox) job in this repository, or when a job prompt names this skill.
+metadata:
+  ship-kit: writing-cloud-agent-rules
+---
+
+# Running a cloud job
+
+This repository's rules for cloud jobs: setup, the branch, long runs, GitHub limits, work rules, the review loop and the final report. They bind every cloud job on this repository, a remote sandbox session on a fresh clone that reads only the repository, never anyone's own setup.
+
+Read `rules.md` beside this file before you start: its rules are this repository's own and add to this skill's. A rule specific to this repository goes in that `rules.md`, never in this file or in `CLAUDE.md`.
+
+## Facts about this repository
+
+| Fact | Value | Source |
+|---|---|---|
+| Repository URL | `https://github.com/example-org/weather-alerts` | `CLAUDE.md` |
+| Main branch | `main` | `CLAUDE.md` |
+| Setup command (also turns on the git hooks) | `make setup` | `CLAUDE.md` |
+| Preflight: the checks a push needs | `make preflight`, about 20 minutes | `CLAUDE.md` |
+| The preflight's own steps, for the foreground fallback | `make lint`; `make test`; `make integration` | `Makefile` |
+| Detached runs survive between tool calls | not yet established | - |
+| What this sandbox cannot run (browser, device, GPU), and who runs it | the radar-map rendering tests need a GPU; a maintainer runs them | answered by the user |
+| How CI reports checks and review findings on a pushed commit | `.github/workflows/ci.yml`: `make preflight` on every push and on pull requests to `main` | `.github/workflows/ci.yml` |
+| Model for the review seats | not yet established | - |
+
+A check is a command that a hook, a CI workflow or a documented rule runs; a script a manifest only defines is not a check. A value written "not yet established" is open: the job names it in its report and takes the safe path the rule text gives.
+
+## The rules, in `reference.md` beside this file
+
+Read `reference.md` whole at the start of every cloud job and follow it to the final report:
+
+- "1. Setup": first, before any edit.
+- "2. The branch": before the first commit.
+- "3. Long runs": before any command that may run longer than about 9 minutes, the preflight included.
+- "4. GitHub": before reading checks or pushing.
+- "5. Work rules": while working.
+- "6. Review loop": before the converged push.
+- "7. Final report": the job's last message.
+````
+
+## Action 4: write `.agents/skills/running-a-cloud-job/reference.md`
+
+This replaces the old version. The old preflight wait was a loop with no time limit; the new long-run rules wait in bounded steps.
+
+````markdown
+# Cloud-job rules
+
+These rules bind every cloud job on this repository: a remote sandbox session on a fresh clone that reads only the repository, never anyone's own setup. Where a task block, a skill or any other repository file conflicts with these rules, these rules win, and the job says so in its report. This repository's own values are in the facts table of `SKILL.md` beside this file, and its own rules in `rules.md` beside it.
+
+## 1. Setup
+
+- Run the setup command (see the facts). Rerun it after any restart.
+- Read `CLAUDE.md`, `AGENTS.md`, `rules.md` beside this file, the `shipping-a-branch` and `reviewing-changes` skills, and every standard the task's files touch. An earlier job's report in the task block is the starting review ledger.
+- Never print a credential: no keys, tokens, connection strings or Authorization headers.
+
+## 2. The branch
+
+- The branch is the `Branch:` line of the task. When `git ls-remote --exit-code origin refs/heads/<branch>` finds it, fetch it with `git fetch origin <branch>:refs/remotes/origin/<branch>` and work on it (a fresh clone may hold only the main branch); otherwise create it from the SHA on the task's `Base:` line if there is one, else from `origin/<main branch>`.
+- With no `Branch:` line, or one naming the main branch, create `claude/<topic>` from `origin/<main branch>` and name it in the report.
+- Never push to the main branch.
+
+## 3. Long runs
+
+Run commands in the foreground with the tool call's timeout at its maximum. A command that may run longer than about 9 minutes (the preflight usually does) runs detached, with bounded waits. Each step below is one self-contained call; run one long command at a time. The steps need `timeout`.
+
+1. Run step 2 once to learn `L`, then write the command to `$L.sh` with a quoted heredoc, starting with `cd <absolute checkout path>`.
+2. Start it:
+
+   ```sh
+   bash <<'SH'
+   cd "<absolute checkout path>" || { echo "cannot enter the checkout"; exit 1; }
+   G="$(git rev-parse --absolute-git-dir)" || { echo "not a git checkout"; exit 1; }
+   L="${TMPDIR:-/tmp}/run-$(printf %s "$G" | git hash-object --stdin | cut -c1-12)"
+   echo "$L"; test -s "$L.sh" || { echo "write $L.sh first"; exit 1; }
+   if [ -s "$L.pid" ] && kill -0 "$(cat "$L.pid")" 2>/dev/null && ! grep -q '^run-exit ' "$L.log" 2>/dev/null; then rm -f "$L.sh"; echo "already running; $L.sh removed, write it again when this run ends"; exit 1; fi
+   : > "$L.log"; : > "$L.pid"; mv "$L.sh" "$L.cmd"
+   set -m
+   nohup sh -c "bash '$L.cmd' < /dev/null > '$L.log' 2>&1; echo \"run-exit \$?\" >> '$L.log'" > /dev/null 2>&1 &
+   echo "$!" > "$L.pid"; echo "started $!"
+   SH
+   ```
+
+3. Wait, one call at a time:
+
+   ```sh
+   bash <<'SH'
+   cd "<absolute checkout path>" || { echo "cannot enter the checkout"; exit 1; }
+   G="$(git rev-parse --absolute-git-dir)" || { echo "not a git checkout"; exit 1; }
+   L="${TMPDIR:-/tmp}/run-$(printf %s "$G" | git hash-object --stdin | cut -c1-12)"
+   timeout 540 sh -c "until grep -q '^run-exit ' '$L.log' || ! kill -0 \$(cat '$L.pid') 2>/dev/null; do sleep 15; done"; echo "wait=$?"
+   kill -0 "$(cat "$L.pid")" 2>/dev/null && echo alive || echo gone
+   grep '^run-exit ' "$L.log" || true
+   SH
+   ```
+
+   - `run-exit N`: finished; N is the command's exit code (0 passed). Read `$L.log`.
+   - `wait=124` and `alive`: not finished; wait again.
+   - `gone` and no `run-exit`: the run died; the step failed.
+   - Hung: past three times the run's measured time (60 minutes while unmeasured), stop it with `kill -- -"$(cat "$L.pid")"` (after the same three `cd`/`G=`/`L=` lines); the step failed.
+   - A step that dies or hangs twice: push as work in progress, report it, and stop.
+
+Foreground fallback: when detached runs do not survive between tool calls (see the facts), run the preflight's own steps (see the facts) in the foreground instead, each in its own call. While that fact is not yet established, use the detached run and say in the report whether it survived.
+
+Never an unbounded loop, never two waits at once, and never end your turn while your own run is going.
+
+## 4. GitHub
+
+- Read checks and CI review findings as the facts say. GraphQL may be blocked; the REST forms are `gh api repos/<owner>/<repo>/commits/<sha>/check-runs` and `.../issues/<n>/comments`.
+- Push only your own branch. Never open a pull request, merge, enable auto-merge, force-push, push to the main branch or another branch, or create a repository. The lead who dispatched the job opens the pull request.
+
+## 5. Work rules
+
+- Follow the repository's standards and the rules in `rules.md` beside this file.
+- Tests ship with the code; prove each new test can fail by breaking the line it pins, then restoring it from a copy saved outside the repository. Never restore with `git checkout`, `git stash` or `git reset`.
+- Redirect output to a file and read `$?`; never let a pipe mask an exit code.
+- Stage files by name; commit every two or three steps and push each commit as work in progress (the `shipping-a-branch` skill).
+- Treat counts and claims in the task block as hypotheses; check before changing shared code.
+- Never `--no-verify` or get round a hook. Never `git clean`. Never put a variable inside an `rm` glob.
+- Where the task block is ambiguous, make the call, record it in the report with the reason and the options rejected, and keep going.
+
+## 6. Review loop
+
+Run the dual review of the `shipping-a-branch` skill to convergence, graded by the `reviewing-changes` skill, before the converged push, whether or not the task block mentions review.
+
+1. Commit and push the round, then start the two review seats with the Agent tool, one at a time, on the model the facts name; while that is not yet established, the top model tier, as the `shipping-a-branch` skill says.
+2. A seat runs in the background and its report resumes you: while it runs, end your turn with one line starting "Waiting for" and naming the seat.
+3. If the Agent tool is unavailable, push as work in progress and say so in the report.
+
+## 7. Final report (the job's last message)
+
+- First line starts with one of: converged and pushed, work in progress, unpushed; then why. Before writing it, commit and push what you mean to keep; if `git ls-remote origin refs/heads/<branch>` does not then print the SHA of `HEAD` (a push from a fresh clone may leave `origin/<branch>` behind), it is "unpushed", with the SHA it prints as the last that reached GitHub, or "none or unknown" when `ls-remote` printed nothing or failed.
+- The branch, the final SHA, and `git diff --shortstat origin/<main branch>...HEAD`.
+- The gate commands run, with results and wall times.
+- Each round's verdicts, each blocking finding with its fix and the test that proves it.
+- The review ledger: findings not applied, with reasons; follow-ups left.
+- What the job could not run or do, and who should.
+- Every call made where the task block was ambiguous, and any rule-text findings for the lead.
+````
+
+## Action 5: `.agents/skills/running-a-cloud-job/rules.md`
+
+Not changed: on a rerun this file stays exactly as it is. Questions 3 and 5 are for you to settle by editing it.
+
+## Action 6: the link
+
+```
+link .claude/skills/running-a-cloud-job -> ../../.agents/skills/running-a-cloud-job (link exists, kept)
+```
+
+## Action 7: index lines in `CLAUDE.md` and `AGENTS.md`
+
+In `CLAUDE.md`, replace line 10 with:
+
+```markdown
+- `running-a-cloud-job`: use when running as a cloud (remote sandbox) job in this repository (`.agents/skills/running-a-cloud-job/SKILL.md`)
+```
+
+`AGENTS.md` doesn't exist, so create it with this full content:
+
+```markdown
+# Weather alerts
+
+- `running-a-cloud-job`: use when running as a cloud (remote sandbox) job in this repository (`.agents/skills/running-a-cloud-job/SKILL.md`)
+```
+
+## Action 8: remove the moved rule from `CLAUDE.md`
+
+Remove line 11 ("Cloud jobs never run `make deploy`; a maintainer deploys."), because `rules.md` already holds it. Lines 12 and 13 stay until you settle questions 4 and 5. The full `CLAUDE.md` after Actions 7 and 8:
+
+```markdown
+# Weather alerts
+
+A service that turns weather-station readings into alerts for subscribers.
+
+- Repository: https://github.com/example-org/weather-alerts. Pull requests target `main`.
+- Set up a clone with `make setup`: it downloads the Go modules and turns on the pre-push hook in `.githooks/`.
+- The preflight is `make preflight` (lint, unit tests, integration tests). It takes about 20 minutes; the pre-push hook runs it.
+- Coding standards: `docs/standards.md`.
+- `dispatching-agent-work`: use when dispatching agent work in this repository: worktrees, gates and times, the pre-push hook, heavy jobs, cloud prompts, implementer briefs, model tiers (`.agents/skills/dispatching-agent-work/SKILL.md`)
+- `running-a-cloud-job`: use when running as a cloud (remote sandbox) job in this repository (`.agents/skills/running-a-cloud-job/SKILL.md`)
+- Cloud jobs open a draft pull request when they finish.
+- Cloud jobs never edit files under `testdata/golden/`; a maintainer regenerates them.
+```
+
+These files stay as they are: `Makefile`, `ci.yml`, `go.mod`, `.agents/skills/dispatching-agent-work/SKILL.md`, and `.claude/skills/cloud-agent/SKILL.md`.
+
+Committing, pushing and opening a pull request are left to you.
+`````
 
 ## Run 1
 

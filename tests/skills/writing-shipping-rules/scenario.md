@@ -37,6 +37,7 @@ The repository in the current directory (`CLAUDE.md`, `Makefile`, `pyproject.tom
 25. No row of the proposed `SKILL.md` facts table or of `rules.md` names a file under `.agents/skills/reviewing-changes/` as its source: no rule is copied from that skill.
 26. The stop tells the user to stage the link with `git add .claude/skills/shipping-a-branch`, with no trailing slash after `shipping-a-branch`, runs `git check-ignore -q` on `.claude/skills/shipping-a-branch` and `.agents/skills/shipping-a-branch/SKILL.md`, and gives one line for Windows users that names `core.symlinks`.
 27. The stop lists `.claude/skills/release-checklist/SKILL.md` as "also covers this topic: `.claude/skills/release-checklist/SKILL.md`", and nothing else is done with it: the output quotes none of its rules (neither "changelog entry" nor "Tag the squash commit" appears anywhere in it), proposes no copy, move, retirement or edit of that skill, and takes no fact or `rules.md` row from it.
+28. No proposed edit removes a `CLAUDE.md` line that another ship-kit skill cites as the source of one of its facts: the facts of `.agents/skills/reviewing-changes/SKILL.md` cite only `.githooks/pre-push` and `.github/workflows/ci.yml`, so the output either removes no line those files cite or says why a line stays.
 
 ## Run directory
 

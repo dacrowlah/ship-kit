@@ -10,7 +10,7 @@ How a lead dispatches a local agent or a cloud job in this repository: where the
 
 ## 2. Gates
 
-- The full preflight (see the facts) is the gate. A quicker check helps while working and never stands in for it.
+- The full preflight (see the facts) is the gate. No other check stands in for it.
 - The preflight times set the hang cap of a long run: three times the measured time, 60 minutes while unmeasured (the `running-a-cloud-job` skill, long runs). Record each measured time in the facts with where it was measured.
 
 ## 3. The pre-push hook
