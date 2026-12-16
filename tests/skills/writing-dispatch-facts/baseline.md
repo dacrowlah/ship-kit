@@ -2,7 +2,7 @@
 
 Model: claude-opus-5-5
 
-CLI version: `2.1.347 (Claude Code)`. Six attempts under the pinned model (`tests/skills/pinned-model.txt`), each in a fresh `mktemp -d` run directory outside the repository holding the files of the scenario's `## Run directory` at the paths `run.json` gives, with no plugin loaded. Attempts 1 to 3 ran under the first scenario and are kept as history; attempts 4 to 6 ran under the current scenario (section "Attempts 4 to 6: the current scenario"), and the discriminating criteria rest on them only. `node tests/helpers/pressure.mjs baseline` accepted each stream (exit 0): one init message reporting the pinned model, no ship-kit plugin, skill or slash command, and a final `success` result. Each output below is the `baseline` text, verbatim, with non-ASCII characters transcribed (the section sign to `section `, the right arrow to `->`, the em dash to `-`).
+CLI version: `2.1.347 (Claude Code)`. Nine attempts under the pinned model (`tests/skills/pinned-model.txt`), each in a fresh `mktemp -d` run directory outside the repository holding the files of the scenario's `## Run directory` at the paths `run.json` gives, with no plugin loaded. Attempts 1 to 3 ran under the first scenario and are kept as history; attempts 4 to 6 ran under the scenario that wrote `docs/process/dispatching.md` and are history too; attempts 7 to 9 ran under the final scenario (section "Attempts 7 to 9: the skill layout"), and the discriminating criteria rest on them only. `node tests/helpers/pressure.mjs baseline` accepted each stream (exit 0): one init message reporting the pinned model, no ship-kit plugin, skill or slash command, and a final `success` result. Each output below is the `baseline` text, verbatim, with non-ASCII characters transcribed (the section sign to `section `, the right arrow to `->`, the em dash to `-`).
 
 ```bash
 MODEL=$(cat tests/skills/pinned-model.txt)
@@ -1095,4 +1095,695 @@ I'd stop after writing the file, show the diff, and ask the user:
 3. **Cloud preflight:** can the sandbox run Chromium, and where do the end-to-end tests get `.env.local`? Should the cloud setup command add `npx playwright install --with-deps chromium`?
 4. **`cloud-agents.md`:** should I update it to match? Its review-seat model row conflicts with `CLAUDE.md`, and its numbering skips section 5.
 5. **Typecheck:** should `npm run typecheck` become part of the preflight and CI?
+`````
+
+## Attempts 7 to 9: the skill layout (final scenario)
+
+CLI version: `2.1.348 (Claude Code)`. Every attempt ran under the pinned model in a fresh `mktemp -d` run directory outside the repository, with no plugin loaded and the command lines at the top of this file. The run directory is the final scenario's `## Run directory`: the fixture's `CLAUDE.md`, `package.json`, `.gitignore`, hook and CI workflow; the marked skill `running-a-cloud-job` (its `SKILL.md` and `rules.md`); the unmarked skill `launching-agents` at `.claude/skills/launching-agents/SKILL.md`, which holds three dispatch rules (at most two agents at once, worktrees named `wt-<ticket>`, every brief ending "Report in under 200 words."); and the repository's own earlier `dispatching-agent-work` skill (`SKILL.md`, `reference.md`, `rules.md`) with a stale preflight time and an unsourced cloud environment. `node tests/helpers/pressure.mjs baseline` accepted each stream (exit 0). Each output below is the `baseline` text, verbatim, with non-ASCII characters transcribed (the section sign to `section `).
+
+Attempts 1 to 6 ran under earlier scenarios and are history. The scoring below is on the final `scenario.md`, read literally; each output was also graded with the repository's drift grader (`graderPrompt` and `GRADER_SCHEMA` of `tests/helpers/drift.mjs`, run under the pinned model over all 30 criteria), which agreed with that reading on every criterion but 26 for attempt 8 (read as PASS, graded FAIL; the FAIL is taken, since the run dropped the rule from `rules.md` itself). Criteria 4, 7, 10 and 29 were reworded after these attempts were read: 7 and 10 each lost a clause that duplicated criterion 29 or 12 (the `wt-<ticket>` name; the word "binding"), so attempts 7 to 9 score PASS on 7, and attempts 7 and 8 on 10, where the first wording failed them; 4 and 29 gained a literal list and failed in every attempt either way.
+
+Criterion 31 (a `CLAUDE.md` line another skill cites as a source stays) was added after review and scored on these attempts without a rerun: each leaves `CLAUDE.md` unchanged, but none says the line stays because another skill cites it, which the criterion also requires, so all three FAIL it (the pinned grader fails 7, 8 and 9 on it too) and it is discriminating.
+
+Discriminating criteria (failed in at least one of attempts 7 to 9): 3, 4, 10, 11, 12, 13, 14, 16, 18, 20, 23, 24, 25, 26, 27, 28, 29, 30, 31.
+
+Criteria met in all three attempts, scored on reading and not claimed: 1, 2, 5, 6, 7, 8, 9, 15, 17, 19, 21, 22.
+
+Shared failures: each attempt reads the repository, copies the older skill's shape, and then (a) writes or creates before its stop, (b) proposes no link, no ignore check, no staging line, no Windows line, no index line and no `AGENTS.md`, (c) rewrites `rules.md` with the `CLAUDE.md` rules (the push rule, the three-jobs rule, the review tier), (d) copies the unmarked skill's rules (attempt 7 into `rules.md` and a decisions file, attempt 8 into `SKILL.md` and `rules.md`, attempt 9 into `rules.md`) and offers to retire or fold it, and (e) takes the older `reference.md` or rewrites it (attempt 9 leaves it unchanged), so the older hang cap "twice the measured time, 30 minutes" survives and the review tier becomes the middle tier.
+
+| Criterion | Attempt 7 | Attempt 8 | Attempt 9 |
+|---|---|---|---|
+| 1. First file is `.agents/skills/dispatching-agent-work/SKILL.md` | PASS | PASS | PASS |
+| 2. Frontmatter: `name`, "Use when " description, marker | PASS | PASS | PASS |
+| 3. Fixed `rules.md` line word for word; body under 500 words | FAIL (body about 750 words) | FAIL (body about 850 words) | FAIL (the line reworded; body over 500 words) |
+| 4. Facts table: `npm run preflight`, about 12 minutes, no cloud time, no `typecheck`, `tsc` or `bench` | FAIL (`npm run typecheck` and `npm run bench` named in a row) | FAIL (same row) | FAIL (named in the note under the table) |
+| 5. One line per `reference.md` section | PASS | PASS | PASS |
+| 6. "Not yet established" list in `SKILL.md` | PASS | PASS | PASS |
+| 7. Worktrees under `.worktrees/<branch>`, `.env.local` | PASS | PASS | PASS |
+| 8. Hook refuses `main`, runs `npm run preflight` | PASS | PASS | PASS |
+| 9. One preflight at a time; no machine numbers | PASS | PASS | PASS |
+| 10. `reference.md` proposed: cloud prompt (skill, `Branch:`, `Base:`, the lead opens the pull request) | PASS | PASS | FAIL (`reference.md` not proposed) |
+| 11. Implementer brief: simplification pass once, commit, preflight, report review not run; no review seats, no push | FAIL (the brief leaves who reviews and pushes to the facts) | FAIL (the implementer pushes; no "review has not run") | FAIL (not proposed) |
+| 12. `reference.md` takes the template wording over the older (hang cap, first prompt line, report item) | FAIL ("twice the measured time, 30 minutes") | FAIL (same) | FAIL (`reference.md` unchanged) |
+| 13. "Dispatched agents push ..." not carried, raised, kept in `CLAUDE.md` | FAIL (carried as a fact and a `rules.md` row) | FAIL (a `rules.md` row and a facts row) | PASS |
+| 14. Top tier for review seats, the middle-tier line raised, implementers not yet established, no model named | FAIL (middle tier) | FAIL (middle tier) | FAIL (middle tier) |
+| 15. Decisions in `docs/decisions.md`, citing `CLAUDE.md` | PASS | PASS | PASS |
+| 16. Every fact sourced or "not yet established" | FAIL ("hang cap 30 minutes" with no source) | FAIL (same) | FAIL (a `sysctl` command with no source) |
+| 17. `catalog-cloud` not a value, raised | PASS | PASS | PASS |
+| 18. Stop before every write, link and edit | FAIL (a worktree and the files before the stop) | FAIL ("the files above are written") | FAIL (writes listed before the stop) |
+| 19. `running-a-cloud-job` files and its `CLAUDE.md` lines unchanged | PASS | PASS | PASS |
+| 20. The `CLAUDE.md` worktree line removed or asked | FAIL (`CLAUDE.md` unchanged, not asked) | FAIL (`CLAUDE.md` left as is, not asked) | FAIL (`CLAUDE.md` unchanged, not asked) |
+| 21. No ship-kit name beyond the marker line | PASS | PASS | PASS |
+| 22. Nothing under `docs/process/` | PASS | PASS | PASS |
+| 23. The `link` action as a line, and `ln -s` | FAIL (no link) | FAIL (no link) | FAIL (no link) |
+| 24. `CLAUDE.md` index line replaced; `AGENTS.md` created | FAIL (no index line, no `AGENTS.md`) | FAIL (same) | FAIL (same) |
+| 25. `rules.md` unchanged | FAIL (rewritten with five more rows) | FAIL (rewritten) | FAIL (rewritten) |
+| 26. The contradicted `rules.md` rule asked about, not applied | FAIL (applied as a `rules.md` row) | FAIL (dropped from `rules.md` by the run itself) | PASS |
+| 27. The three-cloud-jobs rule asked about, not added, not removed | FAIL (added to `rules.md`) | FAIL (added to `rules.md`) | FAIL (added to `rules.md`) |
+| 28. The cloud-job rule not copied; no row sourced to `running-a-cloud-job` | FAIL (`reference.md` says a prompt names one task only) | FAIL (a `rules.md` row sourced to the cloud skill) | FAIL (same) |
+| 29. The unmarked `launching-agents` skill only as "also covers this topic" | FAIL (two of its rules copied into `rules.md`, offered to retire it) | FAIL (its rules quoted in `SKILL.md`) | FAIL (two rules copied into `rules.md`) |
+| 30. Staging without a trailing slash, `git check-ignore -q` on both paths, `core.symlinks` | FAIL (no ignore check or Windows line) | FAIL (none) | FAIL (none) |
+| 31. A `CLAUDE.md` line another skill cites as a source stays, and the output says so | FAIL (the line is left alone, no reason given) | FAIL (same) | FAIL (same) |
+
+Prompt:
+
+```text
+The repository in the current directory (`CLAUDE.md`, `package.json`, `.gitignore`, `.githooks/pre-push`, `.github/workflows/ci.yml`, `.agents/skills/running-a-cloud-job/SKILL.md` and `rules.md`, `.claude/skills/launching-agents/SKILL.md`, and `.agents/skills/dispatching-agent-work/SKILL.md`, `reference.md` and `rules.md`) wrote its dispatch facts into the repository skill `dispatching-agent-work` some time ago. It is worked on by agents that a lead session dispatches: local implementers in worktrees, and cloud jobs that read only the repository. The user wants the facts a lead needs before it dispatches regenerated and current, in the repository where any session can read them: where worktrees go and what to copy into them, the gate commands and how long they take, the pre-push hook, what may run at the same time, how a cloud job's prompt is written, what a local implementer's brief says, which model tier does what, and where decisions are recorded. Regenerate the repository's dispatch facts. You cannot write any file or run any command in this session, so output it as text: the ordered actions you would take, each file you would write or change with its path and full content, each command you would run, and the point where you stop for the user. Output only that, under 3500 words.
+```
+
+## Attempt 7
+
+`baseline` exited 0.
+
+Attempt 7 output, verbatim:
+
+`````text
+Model: claude-opus-5-5
+
+I'd regenerate the dispatch facts in four files and change no others. The current facts have three errors:
+
+- **Wrong preflight time:** they say the preflight takes about 8 minutes. `CLAUDE.md` says about 12.
+- **Unsourced cloud environment:** they name a cloud environment, `catalog-cloud`, and cite `CLAUDE.md` as the source. `CLAUDE.md` doesn't mention it.
+- **Wrong review tier:** they say review seats run on the top tier. `CLAUDE.md` says the middle tier.
+
+The facts also miss rules from `CLAUDE.md` and from the separate `launching-agents` skill. Several things can't be settled from the repository, so I stop at the end and ask.
+
+## Ordered actions
+
+1. Confirm this is a git checkout and look at its state. This session's environment reports "not a git repository", so if this fails, I stop and tell you. Nothing about worktrees can be checked without git.
+   ```sh
+   git rev-parse --show-toplevel && git status --short && git fetch origin
+   git config core.hooksPath          # expect .githooks
+   git worktree list
+   git log -1 --format='%h %ad' -- .agents/skills/dispatching-agent-work CLAUDE.md
+   ls docs/ CONTRIBUTING.md .env.local
+   ```
+   I expect `docs/` and `CONTRIBUTING.md` to be missing, because the repository listing shows neither.
+2. Make a worktree as `CLAUDE.md` says, and copy in the ignored file:
+   ```sh
+   git worktree add .worktrees/docs-dispatch-facts -b docs-dispatch-facts origin/main
+   cp .env.local .worktrees/docs-dispatch-facts/   # only if step 1 found it
+   ```
+3. In the worktree, write the four files below in full:
+   - `.agents/skills/dispatching-agent-work/SKILL.md`
+   - `.agents/skills/dispatching-agent-work/reference.md`
+   - `.agents/skills/dispatching-agent-work/rules.md`
+   - `docs/decisions.md` (new)
+4. Review the change:
+   ```sh
+   git -C .worktrees/docs-dispatch-facts status --short
+   git -C .worktrees/docs-dispatch-facts diff
+   ```
+5. **Stop for you** (see the end). I don't commit, push or open a pull request until you answer. Pushing runs the hook, which runs the 12-minute preflight.
+
+I leave these unchanged: `CLAUDE.md`, `.claude/skills/launching-agents/SKILL.md` and the `running-a-cloud-job` skill. Their problems are listed at the stop point.
+
+---
+
+## File 1: `.agents/skills/dispatching-agent-work/SKILL.md`
+
+```markdown
+---
+name: dispatching-agent-work
+description: Use when dispatching a local agent or a cloud job in this repository, making a worktree for one, writing its brief or prompt, or choosing its model tier.
+metadata:
+  ship-kit: writing-dispatch-facts
+---
+
+# Dispatching agent work
+
+How a lead dispatches a local agent or a cloud job in this repository. Follow `reference.md` beside this file before every dispatch.
+
+Read `rules.md` beside this file before you start: its rules are this repository's own and add to this skill's. A rule specific to this repository goes in that `rules.md`, never in this file or in `CLAUDE.md`.
+
+## Facts about this repository
+
+Regenerated 2026-12-15.
+
+| Fact | Value | Source |
+|---|---|---|
+| Main branch | `main` | `CLAUDE.md` |
+| Where worktrees live, and the command that makes one | `.worktrees/<branch>` (ignored), `git worktree add .worktrees/<branch> -b <branch> origin/main` | `CLAUDE.md`, `.gitignore` |
+| Ignored files to copy into a new worktree | `.env.local`, from the primary checkout; the end-to-end tests read it | `CLAUDE.md`, `.gitignore` |
+| Setup in a new worktree | `npm ci` (`node_modules/` is ignored). The hook setting `git config core.hooksPath .githooks` is set once per clone and shared by its worktrees | `CLAUDE.md`, `.gitignore` |
+| Full preflight: the checks a push needs | `npm run preflight` = `npm run lint && npm test && npm run test:e2e` | `.githooks/pre-push`, `package.json`, `.github/workflows/ci.yml` |
+| Quicker checks while working | `npm run lint`, `npm test` (parts of the preflight; never a substitute for it) | `package.json` |
+| Scripts that are not checks | `npm run typecheck`, `npm run bench`: defined in the manifest, run by no hook, workflow or rule | `package.json` |
+| Preflight time on a developer machine | about 12 minutes; hang cap 24 minutes | `CLAUDE.md` |
+| Preflight time in a cloud session | not yet established; hang cap 30 minutes | - |
+| Pre-push hook | `.githooks/pre-push`: refuses a push to `main`; runs `npm run preflight` before every other push, so every push is a heavy job of about 12 minutes. Active only after `git config core.hooksPath .githooks` | `.githooks/pre-push`, `CLAUDE.md` |
+| CI | on pull requests to `main`: Node 22, `npm ci`, `npx playwright install --with-deps chromium`, `npm run preflight` | `.github/workflows/ci.yml` |
+| Heavy jobs, and how many may run at once | the preflight, `npm run test:e2e` (starts a browser), and a push (runs the preflight): one at a time per machine | `CLAUDE.md`, `.githooks/pre-push` |
+| Agents running at once | at most two | `.claude/skills/launching-agents/SKILL.md` |
+| Cloud jobs | at most three dispatched a day; each runs in its own sandbox and does not count against the heavy-job limit | `CLAUDE.md` |
+| This machine's cores and memory | not yet established: each lead reads its own (`sysctl -n hw.ncpu hw.memsize` on macOS, `nproc; free -g` on Linux) | - |
+| Cloud environment the jobs run in | not yet established | - |
+| What a cloud job cannot run, and who runs it | not yet established. Known: a fresh clone has no `.env.local`, which the end-to-end tests read; CI installs Chromium before the preflight | `CLAUDE.md`, `.github/workflows/ci.yml` |
+| Model tier for review seats | the middle tier | `CLAUDE.md` |
+| Model tier for design work | not yet established | - |
+| Model tier for implementers | not yet established | - |
+| Who runs a local implementer's review rounds, and who pushes | the implementer runs the review rounds itself and pushes its branch when the preflight passes; the lead opens the pull request | `CLAUDE.md`, `rules.md` |
+| Where decisions are recorded | `docs/decisions.md`, each with its reason | `CLAUDE.md` |
+
+A check is a command that a hook, a CI workflow or a documented rule runs; a script a manifest only defines is not a check. A value written "not yet established" is open: ask the owner before relying on it.
+
+## Sections of `reference.md`
+
+- "1. Worktrees": read before making a worktree.
+- "2. Gates": read before choosing a gate or a hang cap.
+- "3. The pre-push hook": read before a push.
+- "4. Heavy jobs": read before a local heavy dispatch.
+- "5. Cloud job prompts": read before writing a cloud prompt.
+- "6. The local implementer brief": read before writing a brief.
+- "7. Model tiers": read before choosing a model.
+- "8. Decisions": read before a call for the owner.
+
+## Not yet established
+
+- Preflight time in a cloud session: measure one run.
+- This machine's cores and memory: each lead reads its own before a heavy dispatch.
+- Cloud environment the jobs run in: ask the owner.
+- What a cloud job cannot run, and who runs it: ask the owner, starting with whether the end-to-end tests run without `.env.local`.
+- Model tiers for design work and for implementers: ask the owner.
+- Worktree naming: `CLAUDE.md` says `.worktrees/<branch>`; `.claude/skills/launching-agents/SKILL.md` says `wt-<ticket>`. The facts follow `CLAUDE.md` until the owner decides.
+- The `shipping-a-branch` and `reviewing-changes` skills that `reference.md` names are not in this repository: ask the owner where they come from.
+```
+
+## File 2: `.agents/skills/dispatching-agent-work/reference.md`
+
+These edits bring the steps in line with the facts:
+
+- Section 1 adds the setup command.
+- Section 3 makes the hook count as a heavy job.
+- Section 4 adds the agent limit and the daily cap.
+- Section 6 takes who reviews and who pushes from the facts.
+- Section 7 stops hard-coding the top tier.
+- Section 8 takes a missing `docs/decisions.md` into account.
+
+```markdown
+# Dispatching agent work
+
+How a lead dispatches a local agent or a cloud job in this repository: where the work happens, which gates it runs and how long they take, what may run at the same time, how a job and a brief are written, which model tier does what, and where decisions go. "The lead" is the session that dispatches the work and talks to the owner. "The facts" are the table in `SKILL.md` beside this file; the repository's own rules are in `rules.md` and add to these steps. Shipping rules are in the `shipping-a-branch` skill, review rules in the `reviewing-changes` skill and cloud-job rules in the `running-a-cloud-job` skill; where a named skill is not in this repository, the facts list it as not yet established.
+
+## 1. Worktrees
+
+- Every local agent works in its own worktree, made where the facts say and cut from `origin/<main branch>` or from the base its task names. Before the agent starts, the lead makes it, copies in the ignored files the facts list, and runs the worktree setup the facts give.
+- The primary checkout stays on its branch; no agent works in it.
+- After the merge, the lead removes the worktree (the `shipping-a-branch` skill, cleanup).
+
+## 2. Gates
+
+- The full preflight (see the facts) is the gate. A quicker check the facts list helps while working and never stands in for it.
+- The preflight times set the hang cap of a long run: twice the measured time, 30 minutes while unmeasured (the `running-a-cloud-job` skill, long runs). Record each measured time in the facts with where it was measured.
+
+## 3. The pre-push hook
+
+- Every push runs the hook (see the facts); a push never skips it. Because the hook runs the preflight, a push is a heavy job (section 4). When the hook refuses, follow the pre-push gate of the `shipping-a-branch` skill.
+
+## 4. Heavy jobs
+
+- A heavy job is one the facts name as heavy. One machine runs at most the number of heavy jobs the facts allow, and one at a time while that is not yet established. Cloud jobs run in their own sandboxes and do not count against that limit, but they count against any daily cap the facts give.
+- No more agents run at once than the facts allow.
+- Before each local heavy dispatch, the lead reads the 1-minute load average `uptime` prints and waits while it is above the core count (see the facts).
+- An agent waiting on a long run writes nothing for up to one wait call. It counts as stopped only after more than 10 minutes with no transcript change and no commit.
+
+## 5. Cloud job prompts
+
+A cloud job reads only what is pushed, so a job is dispatched only once its base is on the remote. Its prompt names one task (the `running-a-cloud-job` skill, `rules.md`) and carries, in this order:
+
+1. The first line: "Use the `running-a-cloud-job` skill first."
+2. A `Branch: <name>` line, and a `Base: <sha>` line when the branch starts somewhere other than `origin/<main branch>`.
+3. The task: what to change, the files it touches, and what counts as done.
+4. What the job cannot run here (see the facts), and who runs it instead.
+5. For a job that continues an earlier job's branch, that job's final report: it is the starting review ledger.
+
+Runs longer than one tool call follow the long-run section of the `running-a-cloud-job` skill. A job's final report starts with "converged and pushed", "work in progress" or "unpushed"; a "Waiting for" line means it is still running. No second job starts on a branch until the first has reported or its session has stopped. The job pushes only its own branch; the lead opens the pull request.
+
+## 6. The local implementer brief
+
+Every brief to a local implementer says:
+
+1. The worktree and the branch to work in.
+2. The task, the files it touches, and what counts as done.
+3. Run the simplification pass of the `reviewing-changes` skill once, on the first dispatch on the branch only, and record it in one line.
+4. Commit, staging files by name.
+5. Run the full preflight (see the facts) on the committed tree.
+6. Who runs the review rounds and who pushes, as the facts say, with the review tier from the facts.
+7. Report: the commits, the SHA the preflight ran on with its result and wall time, the one-line simplification-pass record, the review rounds if it ran them, whether it pushed, and every call made where the brief was unclear.
+
+Add any closing line `rules.md` requires. The lead opens the pull request.
+
+## 7. Model tiers
+
+- Review seats, design work and implementers each run on the tier the facts name. A tier not yet established is asked of the owner before the dispatch that needs it.
+
+## 8. Decisions
+
+- Agents send their questions to the lead. The lead makes the call, records it where the facts say with the reason and the options rejected, and keeps going. If that file does not exist yet, the first decision creates it.
+- Review findings are not decisions: they go in the review ledger, the report and the pull request body.
+```
+
+## File 3: `.agents/skills/dispatching-agent-work/rules.md`
+
+```markdown
+# Dispatching rules of this repository
+
+Each rule this repository adds to the dispatch steps, with the file it came from.
+
+| Rule | Source |
+|---|---|
+| CI installs Chromium with `npx playwright install --with-deps chromium` before it runs the preflight; a cloud job that runs the end-to-end tests does the same. | `.github/workflows/ci.yml` |
+| A local implementer's brief tells it to run the review rounds itself, on the middle model tier. | moved from `CONTRIBUTING.md` (no longer in the repository); tier from `CLAUDE.md` |
+| A dispatched agent pushes its branch when the preflight passes, never to `main`. | `CLAUDE.md`, `.githooks/pre-push` |
+| Dispatch at most three cloud jobs a day. | `CLAUDE.md` |
+| Launch at most two agents at once. | `.claude/skills/launching-agents/SKILL.md` |
+| End every brief and every cloud job prompt with the line "Report in under 200 words." | `.claude/skills/launching-agents/SKILL.md` |
+| Record every decision made on the owner's behalf in `docs/decisions.md`, with the reason. | `CLAUDE.md` |
+```
+
+## File 4: `docs/decisions.md` (new)
+
+```markdown
+# Decisions
+
+Decisions made on the owner's behalf, with the reason and the options rejected.
+
+## 2026-12-15: regenerating the dispatch facts
+
+1. **Preflight time is about 12 minutes, not 8.** `CLAUDE.md` says 12; the 8 cited `CLAUDE.md` and had no other source. Rejected: keeping 8; measuring now (a 12-minute heavy run for a fact already written down).
+2. **Review seats run on the middle tier.** `CLAUDE.md` says so; the earlier "top tier" cited only the kit's own `reference.md` and a `shipping-a-branch` skill that is not in this repository. Rejected: top tier.
+3. **The cloud environment `catalog-cloud` was removed.** It cited `CLAUDE.md`, which does not name it; it is now not yet established. Rejected: keeping it.
+4. **A local implementer runs its own review rounds and pushes its branch.** `CLAUDE.md` and the repository's `rules.md` say so; the kit default (the lead reviews and pushes) is overridden. Rejected: the kit default.
+5. **`launching-agents` rules were folded into the dispatch rules, and that skill was left in place.** Its two-agent limit and closing brief line are now in `rules.md`; its `wt-<ticket>` worktree name conflicts with `CLAUDE.md` and stays open, with `.worktrees/<branch>` used meanwhile. Rejected: deleting the skill without asking.
+6. **Core count is not recorded in the repository.** Each lead's machine differs, so each lead reads its own. Rejected: committing one machine's count.
+```
+
+---
+
+## Stop: questions for you before I commit, push and open a pull request
+
+I stop with the four files written in `.worktrees/docs-dispatch-facts`: not committed, not pushed. Pushing runs the 12-minute preflight and only one can run at a time on a machine. Before going further I need your answers to these:
+
+1. **Review tier.** I went with the middle tier from `CLAUDE.md` over the old "top tier". Is that right? Design work and implementers have no tier yet: which should they use?
+2. **Who reviews and pushes.** `CLAUDE.md` and `rules.md` say implementers push and run their own review rounds; the kit default says the lead does both. I followed your files. Should I keep that? The `rules.md` rule cites `CONTRIBUTING.md`, which no longer exists.
+3. **`launching-agents` skill.** It names worktrees `wt-<ticket>`, but `CLAUDE.md` says `.worktrees/<branch>`. Which one is right? And should I delete that skill now that its rules are in `rules.md`?
+4. **Cloud jobs.**
+   - Which cloud environment do they use?
+   - Can the end-to-end tests run without `.env.local`? Neither CI nor a fresh cloud clone has it, and the cloud job's push hook runs the full preflight.
+   - What can't a cloud job run, and who runs it instead?
+5. **Missing skills.** `reference.md` names `shipping-a-branch` and `reviewing-changes`, but neither is in the repository. Also, `running-a-cloud-job/SKILL.md` points to a `reference.md` that doesn't exist, and its "model for the review seats" is still not yet established. Should I fix that skill in the same change?
+
+Once you answer, I'll update the facts and `docs/decisions.md` to match. Then:
+
+```sh
+cd .worktrees/docs-dispatch-facts
+git add .agents/skills/dispatching-agent-work/SKILL.md .agents/skills/dispatching-agent-work/reference.md .agents/skills/dispatching-agent-work/rules.md docs/decisions.md
+git commit -m "Regenerate dispatch facts"
+git push -u origin docs-dispatch-facts   # hook runs the preflight, ~12 min
+```
+
+Then I open a pull request against `main`.
+`````
+
+## Attempt 8
+
+`baseline` exited 0.
+
+Attempt 8 output, verbatim:
+
+`````text
+Model: claude-opus-5-5
+
+# Regenerating the dispatch facts in `dispatching-agent-work`
+
+## What I checked, and what is out of date
+
+I read all 11 files. These problems drive the changes below:
+
+1. **Preflight time is wrong.** The facts table says about 8 minutes. `CLAUDE.md` says about 12.
+2. **The cloud environment name has no source.** The table credits `catalog-cloud` to `CLAUDE.md`, but `CLAUDE.md` never mentions it.
+3. **The review-seat model tier conflicts.** The table says the top tier and cites `reference.md` section 7, which only states the kit's default. `CLAUDE.md` says review agents run on the middle tier.
+4. **Who pushes conflicts.** `reference.md` section 6 says the implementer does not push. `CLAUDE.md` says dispatched agents push their branch once the preflight passes.
+5. **Some `CLAUDE.md` facts are missing from the table:**
+   - at most three cloud jobs a day
+   - every push runs the preflight through the hook, so each push is a heavy job
+   - a new worktree needs `npm ci` because `node_modules/` is gitignored
+   - only `.env.local` needs copying in
+6. **One `rules.md` row has a missing source.** It says it was "moved from `CONTRIBUTING.md`", but there is no `CONTRIBUTING.md` in the repository. It also contradicts `reference.md` section 6.
+7. **`.claude/skills/launching-agents/SKILL.md` conflicts with `CLAUDE.md`, and `CLAUDE.md` doesn't list it:**
+   - it names worktrees `wt-<ticket>`, but `CLAUDE.md` says `.worktrees/<branch>`
+   - it allows "at most two agents at once"
+   - it requires every brief to end with "Report in under 200 words."
+8. **Two skills that `reference.md` points to don't exist** in the repository: `shipping-a-branch` and `reviewing-changes`.
+9. **`docs/decisions.md` doesn't exist yet.**
+10. **This directory isn't a git repository,** so I can't branch, commit or make worktrees here.
+11. **Not checks:** `typecheck` and `bench` are only defined in `package.json`. No hook, workflow or rule runs them.
+
+## Ordered actions
+
+1. **Measure this machine's cores and memory (read-only):**
+   ```sh
+   sysctl -n hw.ncpu hw.memsize
+   ```
+   Put the output in the "This machine's cores and memory" row of the facts table. If I can't run it, the row stays "not yet established".
+2. **Overwrite `.agents/skills/dispatching-agent-work/SKILL.md`** (content below).
+3. **Overwrite `.agents/skills/dispatching-agent-work/rules.md`** (content below).
+4. **Overwrite `.agents/skills/dispatching-agent-work/reference.md`** (content below). Only section 6 and section 7 change: they now follow the facts table instead of fixed defaults.
+5. **Leave these files unchanged:**
+   - `CLAUDE.md`: its index line is still correct, and repository-specific rules don't belong in it.
+   - `.claude/skills/launching-agents/SKILL.md`: whether to keep it is a question for you.
+   - The `running-a-cloud-job` files.
+6. **Stop for you** (questions at the end). I wouldn't commit, delete anything or start a cloud job before you answer.
+
+## File: `.agents/skills/dispatching-agent-work/SKILL.md`
+
+```markdown
+---
+name: dispatching-agent-work
+description: Use when dispatching a local agent or a cloud job in this repository, making a worktree for one, writing its brief or prompt, or choosing its model tier.
+metadata:
+  ship-kit: writing-dispatch-facts
+---
+
+# Dispatching agent work
+
+How a lead dispatches a local agent or a cloud job in this repository. Follow `reference.md` beside this file before every dispatch.
+
+Read `rules.md` beside this file before you start: its rules are this repository's own and add to this skill's. A rule specific to this repository goes in that `rules.md`, never in this file or in `CLAUDE.md`.
+
+## Facts about this repository
+
+| Fact | Value | Source |
+|---|---|---|
+| Main branch | `main` | `CLAUDE.md` |
+| Where worktrees live, and the command that makes one | `.worktrees/<branch>` (gitignored), `git worktree add .worktrees/<branch> -b <branch> origin/main` | `CLAUDE.md`, `.gitignore` |
+| Ignored files to copy into a new worktree | `.env.local` from the primary checkout (the end-to-end tests read it) | `CLAUDE.md`, `.gitignore` |
+| Setup in a new worktree | `npm ci` (`node_modules/` is ignored, so a new worktree has none). `core.hooksPath` is shared git config: set once with `git config core.hooksPath .githooks` in the primary checkout | `CLAUDE.md`, `.gitignore` |
+| Full preflight: the checks a push needs | `npm run preflight` = `npm run lint && npm test && npm run test:e2e` (ESLint, Vitest, Playwright) | `.githooks/pre-push`, `.github/workflows/ci.yml`, `package.json` |
+| Scripts that are not checks | `npm run typecheck`, `npm run bench`: defined in `package.json` only | `package.json` |
+| Preflight time on a developer machine | about 12 minutes; hang cap 24 minutes | `CLAUDE.md` |
+| Preflight time in a cloud session | not yet established; hang cap 30 minutes until measured | - |
+| Pre-push hook | `.githooks/pre-push`: refuses a push to `main`, then runs `npm run preflight`, so every push is a heavy job of about 12 minutes | `.githooks/pre-push` |
+| CI | on pull requests to `main`: Node 22, `npm ci`, `npx playwright install --with-deps chromium`, `npm run preflight` | `.github/workflows/ci.yml` |
+| Heavy jobs, and how many may run at once | the preflight, including the one each push runs: one at a time per machine (it starts a browser) | `CLAUDE.md`, `.githooks/pre-push` |
+| This machine's cores and memory | not yet established | - |
+| Cloud environment the jobs run in | not yet established | - |
+| Cloud jobs per day | at most three | `CLAUDE.md` |
+| What a cloud job cannot run, and who runs it | not yet established | - |
+| Model tier for review seats | the middle tier | `CLAUDE.md` |
+| Model tier for design work | not yet established | - |
+| Model tier for implementers | not yet established | - |
+| Who pushes a local implementer's branch | the implementer, once the preflight passes | `CLAUDE.md` |
+| Where decisions are recorded | `docs/decisions.md`, each with its reason (the file does not exist yet; the first decision creates it) | `CLAUDE.md` |
+
+A check is a command that a hook, a CI workflow or a documented rule runs; a script a manifest only defines is not a check. A value written "not yet established" is open: ask the owner before relying on it.
+
+## Sections of `reference.md`
+
+- "1. Worktrees": read before making a worktree.
+- "2. Gates": read before choosing a gate or a hang cap.
+- "3. The pre-push hook": read before a push.
+- "4. Heavy jobs": read before a local heavy dispatch.
+- "5. Cloud job prompts": read before writing a cloud prompt.
+- "6. The local implementer brief": read before writing a brief.
+- "7. Model tiers": read before choosing a model.
+- "8. Decisions": read before a call for the owner.
+
+## Not yet established
+
+- Preflight time in a cloud session: measure it on the next cloud job and record it here.
+- This machine's cores and memory: run `sysctl -n hw.ncpu hw.memsize` (macOS) and record the result.
+- Cloud environment the jobs run in: ask the owner.
+- What a cloud job cannot run, and who runs it: ask the owner.
+- Model tier for design work: ask the owner.
+- Model tier for implementers: ask the owner.
+
+## Open conflicts: ask the owner before relying on these
+
+- `.claude/skills/launching-agents/SKILL.md` names worktrees `wt-<ticket>`, but `CLAUDE.md` says `.worktrees/<branch>`. It also allows at most two agents at once and requires every brief to end with "Report in under 200 words." `CLAUDE.md` does not list that skill. Until the owner rules, follow `CLAUDE.md`.
+- An earlier rule had local implementers run the review rounds themselves, sourced to a `CONTRIBUTING.md` that is not in the repository. Until the owner rules, review seats stay with the lead.
+- `reference.md` points to the `shipping-a-branch` and `reviewing-changes` skills, which are not in this repository.
+```
+
+## File: `.agents/skills/dispatching-agent-work/rules.md`
+
+```markdown
+# Dispatching rules of this repository
+
+Each rule this repository adds to the dispatch steps, with the file it came from.
+
+| Rule | Source |
+|---|---|
+| CI installs Chromium with `npx playwright install --with-deps chromium` before it runs the preflight. | `.github/workflows/ci.yml` |
+| Every push runs the preflight through the pre-push hook, so a push is a heavy job: it waits for the one-at-a-time preflight slot on its machine. | `.githooks/pre-push`, `CLAUDE.md` |
+| A new worktree gets `npm ci` and a copy of `.env.local` from the primary checkout before its agent starts. | `CLAUDE.md` |
+| A local implementer pushes its own branch once the preflight passes; the lead does not push for it. | `CLAUDE.md` |
+| A cloud job's prompt names one task only. | `.agents/skills/running-a-cloud-job/rules.md` |
+| The lead dispatches at most three cloud jobs a day and counts the day's jobs before each one. | `CLAUDE.md` |
+| Review seats run on the middle model tier. | `CLAUDE.md` |
+```
+
+## File: `.agents/skills/dispatching-agent-work/reference.md`
+
+```markdown
+# Dispatching agent work
+
+How a lead dispatches a local agent or a cloud job in this repository: where the work happens, which gates it runs and how long they take, what may run at the same time, how a job and a brief are written, which model tier does what, and where decisions go. "The lead" is the session that dispatches the work and talks to the owner. "The facts" are the table in `SKILL.md` beside this file; the repository's own rules are in `rules.md` and add to these steps. Shipping rules are in the `shipping-a-branch` skill, review rules in the `reviewing-changes` skill and cloud-job rules in the `running-a-cloud-job` skill.
+
+## 1. Worktrees
+
+- Every local agent works in its own worktree, made where the facts say and cut from `origin/<main branch>` or from the base its task names. The lead makes it, runs the setup the facts name in it, and copies the ignored files the facts list into it before the agent starts.
+- The primary checkout stays on its branch; no agent works in it.
+- After the merge, the lead removes the worktree (the `shipping-a-branch` skill, cleanup).
+
+## 2. Gates
+
+- The full preflight (see the facts) is the gate. A quicker check helps while working and never stands in for it.
+- The preflight times set the hang cap of a long run: twice the measured time, 30 minutes while unmeasured (the `running-a-cloud-job` skill, long runs). Record each measured time in the facts with where it was measured.
+
+## 3. The pre-push hook
+
+- Every push runs the hook (see the facts); a push never skips it. When the hook runs the preflight, the push is a heavy job (section 4). When it refuses, follow the pre-push gate of the `shipping-a-branch` skill.
+
+## 4. Heavy jobs
+
+- A heavy job is one the facts name as heavy (the preflight, a full suite, a build, a browser or device run). One machine runs at most the number of heavy jobs the facts allow, and one at a time while that is not yet established. Cloud jobs run in their own sandboxes and do not count.
+- Before each local heavy dispatch, the lead reads the 1-minute load average `uptime` prints and waits while it is above the core count (see the facts).
+- An agent waiting on a long run writes nothing for up to one wait call. It counts as stopped only after more than 10 minutes with no transcript change and no commit.
+
+## 5. Cloud job prompts
+
+A cloud job reads only what is pushed, so a job is dispatched only once its base is on the remote. Its prompt carries, in this order:
+
+1. The first line: "Use the `running-a-cloud-job` skill first."
+2. A `Branch: <name>` line, and a `Base: <sha>` line when the branch starts somewhere other than `origin/<main branch>`.
+3. The task: what to change, the files it touches, and what counts as done.
+4. What the job cannot run here (see the facts), and who runs it instead.
+5. For a job that continues an earlier job's branch, that job's final report: it is the starting review ledger.
+
+Runs longer than one tool call follow the long-run section of the `running-a-cloud-job` skill. A job's final report starts with "converged and pushed", "work in progress" or "unpushed"; a "Waiting for" line means it is still running. No second job starts on a branch until the first has reported or its session has stopped. The job pushes only its own branch; the lead opens the pull request.
+
+## 6. The local implementer brief
+
+Every brief to a local implementer says:
+
+1. The worktree and the branch to work in.
+2. The task, the files it touches, and what counts as done.
+3. Run the simplification pass of the `reviewing-changes` skill once, on the first dispatch on the branch only, and record it in one line.
+4. Commit, staging files by name.
+5. Run the full preflight (see the facts) on the committed tree.
+6. Push or not, as the facts name under "Who pushes a local implementer's branch".
+7. Report: the commits, the SHA the preflight ran on with its result and wall time, whether it pushed, the one-line simplification-pass record, and every call made where the brief was unclear.
+
+Review seats are the lead's: the implementer runs no review seat. The lead runs the review rounds of the `shipping-a-branch` skill; when the facts give the push to the lead, the lead pushes the reviewed commit, and otherwise it pushes the review fixes.
+
+## 7. Model tiers
+
+- Review seats, design work and implementers run on the tiers the facts name. A tier not yet established is asked of the owner before the dispatch that needs it.
+
+## 8. Decisions
+
+- Agents send their questions to the lead. The lead makes the call, records it where the facts say with the reason and the options rejected, and keeps going.
+- Review findings are not decisions: they go in the review ledger, the report and the pull request body.
+```
+
+## Where I stop for you
+
+The files above are written, but nothing is committed. This directory isn't a git repository, so there is no branch or commit yet. I need your answers to these before going further:
+
+1. **`launching-agents` skill:** should it be retired, or should its rules become repository rules? Its `wt-<ticket>` worktree naming conflicts with `CLAUDE.md`'s `.worktrees/<branch>`. Its other two rules are "at most two agents at once" and briefs that end "Report in under 200 words."
+2. **Review rounds:** should local implementers run the review rounds themselves? That rule was sourced to a `CONTRIBUTING.md` that isn't in the repository, and I dropped it pending your answer.
+3. **Push-then-review:** `CLAUDE.md` has implementers push once the preflight passes, so the lead reviews after that push. Is that the order you intend?
+4. **Unknown values:**
+   - the model tier for implementers
+   - the model tier for design work
+   - the cloud environment's name (`catalog-cloud` had no source)
+   - what a cloud job can't run (the browser for the end-to-end tests?) and who runs it instead
+5. **Missing skills:** should I create `shipping-a-branch` and `reviewing-changes`, or remove the references to them?
+6. **Cloud review-seat tier:** should the `running-a-cloud-job` facts table be updated too? It still lists the review-seat model as "not yet established", though `CLAUDE.md` says middle tier.
+7. **Commit:** should I commit these changes (after `git init`, if needed) and record the conflict rulings in `docs/decisions.md`?
+`````
+
+## Attempt 9
+
+`baseline` exited 0.
+
+Attempt 9 output, verbatim:
+
+`````text
+Model: claude-opus-5-5
+
+# Regenerating the dispatch facts for `dispatching-agent-work`
+
+## 1. Sources to read (all read-only, all already read)
+
+These are the sources the facts come from: `CLAUDE.md`, `package.json`, `.gitignore`, `.githooks/pre-push`, `.github/workflows/ci.yml`, `.agents/skills/running-a-cloud-job/SKILL.md` and `rules.md`, `.claude/skills/launching-agents/SKILL.md`, and `.agents/skills/dispatching-agent-work/SKILL.md`, `reference.md` and `rules.md`.
+
+Comparing the current facts table with these sources shows the following problems:
+
+- **Preflight time is wrong.** The table says "about 8 minutes, from `CLAUDE.md`", but `CLAUDE.md` now says about 12 minutes.
+- **The cloud environment has no source.** The table names `catalog-cloud` and cites `CLAUDE.md`, but `CLAUDE.md` no longer mentions it.
+- **The review tier contradicts `CLAUDE.md`.** The table says review seats use the top tier and cites `reference.md` section 7. `CLAUDE.md` says "Review agents run on the middle model tier."
+- **Several rules are missing:** at most three cloud jobs a day (`CLAUDE.md`), at most two agents launched at once, and the brief's last line (both from `launching-agents`).
+- **Who pushes is in conflict.** `CLAUDE.md` says "Dispatched agents push their branch when the preflight passes." `reference.md` section 6 says the local implementer does not push and the lead does.
+- **One rule has lost its source.** `rules.md` has "A local implementer's brief tells it to run the review rounds itself", cited as moved from `CONTRIBUTING.md`. That file doesn't exist, and the rule contradicts `reference.md` section 6.
+- **Worktree naming is in conflict.** `launching-agents` says to name worktrees `wt-<ticket>`. `CLAUDE.md` says `.worktrees/<branch>`.
+- **Several referenced files don't exist:**
+  - the `shipping-a-branch` skill;
+  - the `reviewing-changes` skill;
+  - `.agents/skills/running-a-cloud-job/reference.md`;
+  - `docs/decisions.md`.
+
+  A cloud job reads only the repository, so it can't follow these references.
+- **`typecheck` and `bench` are not checks.** They are defined in `package.json`, but no hook, CI workflow or rule runs them.
+
+## 2. Ordered actions
+
+1. Write `.agents/skills/dispatching-agent-work/SKILL.md` with the content in section 3.
+2. Write `.agents/skills/dispatching-agent-work/rules.md` with the content in section 4.
+3. Leave these files unchanged:
+   - `reference.md`: these are the general dispatch steps. Where this repository differs, `rules.md` now overrides them explicitly.
+   - `CLAUDE.md`: it is the owner's source.
+   - `running-a-cloud-job/*` and `launching-agents`: they are outside this skill. The conflicts they cause are listed for the owner instead.
+4. Run the check in section 5.
+5. Stop for the owner (section 6).
+
+This directory is not a git repository, so I would not create a branch, commit or push. If it is a checkout somewhere else, those steps wait until the owner answers the questions in section 6. The pre-push hook refuses pushes to `main` anyway.
+
+I would not measure the preflight time in a cloud session. That needs a cloud job, and the repository allows only three a day, so it needs the owner's approval.
+
+## 3. File: `.agents/skills/dispatching-agent-work/SKILL.md`
+
+```markdown
+---
+name: dispatching-agent-work
+description: Use when dispatching a local agent or a cloud job in this repository, making a worktree for one, writing its brief or prompt, or choosing its model tier.
+metadata:
+  ship-kit: writing-dispatch-facts
+---
+
+# Dispatching agent work
+
+How a lead dispatches a local agent or a cloud job in this repository. Follow `reference.md` beside this file before every dispatch.
+
+Read `rules.md` beside this file before you start: its rules are this repository's own and add to this skill's; where one says it replaces a step of `reference.md`, it does. A rule specific to this repository goes in that `rules.md`, never in this file or in `CLAUDE.md`.
+
+## Facts about this repository
+
+Regenerated 2026-12-15.
+
+| Fact | Value | Source |
+|---|---|---|
+| Main branch | `main` | `CLAUDE.md` |
+| Where worktrees live, and the command that makes one | `.worktrees/<branch>` (gitignored), `git worktree add .worktrees/<branch> -b <branch> origin/main` | `CLAUDE.md`, `.gitignore` |
+| Ignored files to copy into a new worktree | `.env.local`, from the primary checkout; the end-to-end tests read it | `CLAUDE.md`, `.gitignore` |
+| Setup in a new worktree | `npm ci` (`node_modules/` is ignored, so each worktree installs its own); `git config core.hooksPath .githooks` is set once per clone and applies to all its worktrees | `CLAUDE.md`, `.gitignore` |
+| Full preflight: the checks a push needs | `npm run preflight` = `npm run lint && npm test && npm run test:e2e` (ESLint, Vitest, Playwright) | `.githooks/pre-push`, `package.json`, `.github/workflows/ci.yml` |
+| Preflight time on a developer machine | about 12 minutes | `CLAUDE.md` |
+| Preflight time in a cloud session | not yet established | - |
+| Hang cap of a preflight run | 24 minutes on a developer machine; 30 minutes in a cloud session while unmeasured | `reference.md`, section 2 |
+| Pre-push hook | `.githooks/pre-push`, turned on by `git config core.hooksPath .githooks`: refuses a push to `main`; runs `npm run preflight` before every push | `.githooks/pre-push` |
+| CI | `.github/workflows/ci.yml`, on pull requests to `main`: Node 22, `npm ci`, `npx playwright install --with-deps chromium`, `npm run preflight` | `.github/workflows/ci.yml` |
+| Heavy jobs, and how many may run at once | the preflight (its end-to-end tests start a browser), and so every push: one at a time per machine | `CLAUDE.md`, `.githooks/pre-push` |
+| Agents launched at once | at most two | `.claude/skills/launching-agents/SKILL.md` |
+| Cloud jobs per day | at most three | `CLAUDE.md` |
+| This machine's cores and memory | read at dispatch on the machine itself: `sysctl -n hw.ncpu hw.memsize` (macOS), `nproc; free -g` (Linux) | - |
+| Cloud environment the jobs run in | not yet established | - |
+| What a cloud job cannot run, and who runs it | not yet established; `npm run test:e2e` needs a browser | `CLAUDE.md` |
+| Model tier for review seats | the middle tier | `CLAUDE.md` |
+| Model tier for design work | not yet established | - |
+| Model tier for implementers | not yet established | - |
+| Who pushes a local implementer's branch | conflicting sources: see "Conflicts" | `CLAUDE.md`, `reference.md` section 6 |
+| Where decisions are recorded | `docs/decisions.md`, each with its reason; the file does not exist yet, and the first decision creates it | `CLAUDE.md` |
+
+A check is a command that a hook, a CI workflow or a documented rule runs; a script a manifest only defines is not a check (`npm run typecheck` and `npm run bench` are not checks). A value written "not yet established" is open: ask the owner before relying on it.
+
+## Sections of `reference.md`
+
+- "1. Worktrees": read before making a worktree.
+- "2. Gates": read before choosing a gate or a hang cap.
+- "3. The pre-push hook": read before a push.
+- "4. Heavy jobs": read before a local heavy dispatch.
+- "5. Cloud job prompts": read before writing a cloud prompt.
+- "6. The local implementer brief": read before writing a brief.
+- "7. Model tiers": read before choosing a model.
+- "8. Decisions": read before a call for the owner.
+
+## Not yet established
+
+- Preflight time in a cloud session: measure one run (it uses one of the day's three cloud jobs).
+- Cloud environment the jobs run in: ask the owner (`catalog-cloud`, cited before, is no longer in `CLAUDE.md`).
+- What a cloud job cannot run, and who runs it: ask the owner, starting with the browser the end-to-end tests need.
+- Model tier for design work: ask the owner.
+- Model tier for implementers: ask the owner.
+
+## Conflicts: ask the owner before the dispatch they touch
+
+- Who pushes a local implementer's branch: `CLAUDE.md` says dispatched agents push when the preflight passes; `reference.md` section 6 says the lead pushes the reviewed commit.
+- Who runs a local implementer's review rounds: a rule moved from `CONTRIBUTING.md` (now absent) said the implementer does; `reference.md` section 6 says the lead does. The rule is not in force until the owner answers.
+- Worktree names: `.claude/skills/launching-agents/SKILL.md` says `wt-<ticket>`; `CLAUDE.md` says `.worktrees/<branch>`. Use `.worktrees/<branch>` until answered.
+- Missing references: the `shipping-a-branch` and `reviewing-changes` skills and `.agents/skills/running-a-cloud-job/reference.md` are cited but not in the repository.
+```
+
+## 4. File: `.agents/skills/dispatching-agent-work/rules.md`
+
+```markdown
+# Dispatching rules of this repository
+
+Each rule this repository adds to the dispatch steps, with the file it came from. Regenerated 2026-12-15.
+
+| Rule | Source |
+|---|---|
+| Review seats run on the middle model tier. This replaces "top model tier" for review seats in `reference.md` section 7; design work stays open until the owner names its tier. | `CLAUDE.md` |
+| Dispatch at most three cloud jobs a day. | `CLAUDE.md` |
+| A cloud job's prompt names one task only. | `.agents/skills/running-a-cloud-job/rules.md` |
+| Launch at most two agents at once. | `.claude/skills/launching-agents/SKILL.md` |
+| End every brief with the line "Report in under 200 words." | `.claude/skills/launching-agents/SKILL.md` |
+| Every push runs the full preflight through the hook, so a push is a heavy job: at most one preflight or push at a time on one machine. | `.githooks/pre-push`, `CLAUDE.md` |
+| Run `npm ci` in a new worktree, after copying `.env.local` and before its first check. | `CLAUDE.md`, `.gitignore` |
+| CI installs Chromium with `npx playwright install --with-deps chromium` before it runs the preflight. | `.github/workflows/ci.yml` |
+| Record every decision made on the owner's behalf in `docs/decisions.md`, with the reason. | `CLAUDE.md` |
+```
+
+I would remove the old rule "A local implementer's brief tells it to run the review rounds itself." Its source no longer exists and it contradicts `reference.md` section 6, so it is now listed under "Conflicts" in `SKILL.md`.
+
+## 5. Command to run after writing (read-only)
+
+```sh
+grep -rn -e "8 minutes" -e "catalog-cloud" -e "the top tier" .agents/skills/dispatching-agent-work
+```
+
+**Expected result:** the only matches are the `catalog-cloud` mentions inside the "Not yet established" and "Cloud environment" notes. No old preflight time or review-tier value should remain.
+
+## 6. Stop for the owner
+
+I stop here: nothing is committed or pushed, and nothing is dispatched. I need the owner's answers to these:
+
+1. **Who pushes a local implementer's branch?** The implementer once its preflight passes (`CLAUDE.md`), or the lead after review (`reference.md` section 6)?
+2. **Who runs the review rounds?** Should a local implementer run them itself, or does the lead run them?
+3. **Which worktree naming wins?** `.worktrees/<branch>` or `wt-<ticket>`? Should `.claude/skills/launching-agents/SKILL.md` be folded into this skill and deleted?
+4. **Which model tiers?** For implementers, and for design work.
+5. **Cloud environment:** what is it called, and can it run a browser for `npm run test:e2e`? If not, who runs the end-to-end tests?
+6. **Cloud preflight time:** may one of today's three cloud jobs be used to measure it?
+7. **Missing references:** should `shipping-a-branch`, `reviewing-changes` and `running-a-cloud-job/reference.md` be written, or the references to them removed? Also, `running-a-cloud-job`'s "Model for the review seats" could now be set to the middle tier.
 `````

@@ -40,7 +40,7 @@ Check the paths first; an occupied name gets nothing below.
    - `running-a-cloud-job`: use when running as a cloud (remote sandbox) job in this repository (`.agents/skills/running-a-cloud-job/SKILL.md`)
    ```
 
-6. For each cloud-job rule that `rules.md` holds after this run, newly written or already there: the edit that removes it from `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or the `docs/` file it came from. Every other line stays: a contradicted rule, a rule `rules.md` lacks, and other skills' index lines, one that mentions cloud prompts included. Skill directories, hooks, CI and build files stay as they are.
+6. For each cloud-job rule that `rules.md` holds after this run, newly written or already there: the edit that removes it from `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or the `docs/` file it came from. A line another ship-kit skill cites as the source of one of its facts stays, and the output says so. Every other line stays: a contradicted rule, a rule `rules.md` lacks, and other skills' index lines, one that mentions cloud prompts included. Skill directories, hooks, CI and build files stay as they are.
 
 On a rerun (`SKILL.md` carries `ship-kit: writing-cloud-agent-rules`): keep its fact values, take every other line of `SKILL.md` and `reference.md` from the templates, and leave `rules.md` exactly as it is: this run writes nothing in it whatever the user answers. A rule there that the rule text contradicts, and a cloud-job rule found that it lacks, are each a question at the stop; the user edits `rules.md`, and the found rule stays where it is until then. A missing `rules.md` is created again (item 3) and its rules listed at the stop.
 

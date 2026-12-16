@@ -32,7 +32,7 @@ Check the paths first; an occupied name gets nothing below.
    - `reviewing-changes`: use when reviewing a change in this repository, or answering a review of your own change (`.agents/skills/reviewing-changes/SKILL.md`)
    ```
 
-6. For each rule this run writes into a new `rules.md`, or that an existing `rules.md` already holds: the edit that removes it from `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or the `docs/` file it came from. Index lines of other skills, every skill directory, hooks, CI and build files stay as they are.
+6. For each rule this run writes into a new `rules.md`, or that an existing `rules.md` already holds: the edit that removes it from `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or the `docs/` file it came from. A line another ship-kit skill cites as the source of one of its facts stays, and the output says so. Index lines of other skills, every skill directory, hooks, CI and build files stay as they are.
 
 On a rerun (`SKILL.md` carries `ship-kit: writing-review-rules`): keep its fact values, take every other line from the templates, and leave `rules.md` as it is; a rule there the template contradicts, and a rule found that belongs there, are questions at the stop: the user edits `rules.md`, and this run writes nothing in it whatever the answer. A missing `rules.md` is created again and its rules listed at the stop.
 

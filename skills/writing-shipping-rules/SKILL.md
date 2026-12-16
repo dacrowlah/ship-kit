@@ -31,7 +31,7 @@ Record:
    - `shipping-a-branch`: use before the first commit on a branch, before a push or a pull request, when CI fails or posts review findings, and before a merge (`.agents/skills/shipping-a-branch/SKILL.md`)
    ```
 
-6. For each rule now carried by the skill (a fact, `reference.md`'s text or a `rules.md` row) that step 1 found in `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or a `docs/` file: the edit that removes it there. Index lines other writers own stay, and a rule not carried stays. Skills, hooks, CI and build files stay as they are.
+6. For each rule now carried by the skill (a fact, `reference.md`'s text or a `rules.md` row) that step 1 found in `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or a `docs/` file: the edit that removes it there. Index lines other writers own stay, and a rule not carried stays. A line another ship-kit skill cites as the source of one of its facts stays, and the output says so. Skills, hooks, CI and build files stay as they are.
 
 ## 3. Stop for the user
 
