@@ -3751,7 +3751,7 @@ building any mechanism ship-kit provides.
 | D18 declared cost that is not | Costs stated are only relative (the change-class workflow is cheap; side-by-side doubles review for a bounded window). |
 | D19 standard departed silently | Each departure from CLAUDE.md is amended in PR 1.1 with its reason: the naming rule (R13), the side-effect rule (R14), the plugin-root rule (F8). |
 | D20 history in the specification | None; no changelog or version narrative. |
-| D21 applied only to an empty repository | Each artifact a skill writes into a repository states what happens where its path or topic is already taken (17.8 "Occupied paths" and "The repository's own skills"), and a later repository rule goes in the skill's `rules.md`. |
+| D21 applied only to an empty repository | Each artifact a skill writes into a repository states what happens where its path or topic is already taken (17.8 "Occupied paths" and "The repository's own skills"), and a later repository rule goes in the skill's `rules.md`; setup shows a diff of every file against the working tree before it writes (19.3 steps 5 and 6). |
 
 ### 24.2 Against CLAUDE.md
 

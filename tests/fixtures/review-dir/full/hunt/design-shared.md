@@ -171,8 +171,8 @@ Not an instance: a statement of the current design that mentions a rejected alte
 
 ### D21. Applied only to an empty repository [generic]
 
-Mechanism: A design that creates files, skills or rules in a repository is checked only against a repository that has none of them, so it never says what happens where they already exist.
+Mechanism: A design whose output is written into repositories it does not own or cannot see at design time (users' or adopting repositories, any repository a shipped tool or skill runs in) is checked only against a repository that has none of the artifacts it creates, so it never says what happens where they already exist.
 
 Look for: apply the design to a repository that already has the artifacts it would create (existing files at its paths, skills on its topics, rules it would write): what collides, what exists twice, and where does the next rule go.
 
-Not an instance: a design that states, for each artifact it creates, what it does when the path or the topic is already taken, and where a later rule is added.
+Not an instance: a design that states, for each artifact it creates, what it does when the path or the topic is already taken, and where a later rule is added; a design that writes only into its own repository, at paths a reviewer can confirm are free.
