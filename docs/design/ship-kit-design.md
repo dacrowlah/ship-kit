@@ -54,7 +54,7 @@ points at the section that implements it and the test that pins it.
 | R5 | "dual review (general + adversarial) as required checks" | 6, 10 | `tests/review/aggregate.test.mjs`; caller gate test (21.1) |
 | R6 | "shadow-then-promote per seat" | 10 | `tests/review/plan.test.mjs` (enforced output from base config) |
 | R7 | "Mining skill with two targets sharing one method (two passes; mutation != incident; name the defect's existing and fixing commits; cluster by mechanism; amend before add)" | 18 | pressure test `tests/skills/mining-defect-shapes/` |
-| R8 | "New repos bootstrap with the 20 generic design shapes and a method-only adversarial list." | 9 | `tests/setup/render.test.mjs` (fresh install hunt-list files) |
+| R8 | "New repos bootstrap with the 20 generic design shapes and a method-only adversarial list." The count is 21 since the owner approved a further shape ("yes, queue the worked-example gate and hunt-list entry", 2026-12-15, plan ruling 44). | 9 | `tests/setup/render.test.mjs` (fresh install hunt-list files) |
 | R9 | "Out of scope: hub invariant test suites, mechanical red/green replay." | not built | none; nothing in this design depends on either |
 | R10 | Releases 1 to 6 as listed in the brief, "each its own PR sequence" | 22 | release checklist (22.8) |
 | R11 | "Both adopting repos migrate from their hand-built copies (design the migration, including running old and new checks side by side and switching required-check names)." | 23 | migration exit criteria (23.1, 23.2) |
@@ -245,7 +245,7 @@ every script through its interpreter (`node ...`, `bash ...`) using
 | `review/contract/output.md` | the seat output contract, both modes | 6.4 |
 | `review/contract/design-doc.md` | design-doc mode instructions and severity rule | 8.3 |
 | `review/contract/untrusted-data.md` | how seats treat priors, rebuttals, PR text | 20 |
-| `review/hunt-lists/design-shared.md` | the 20 generic design shapes, ids `D1`..`D20` | 9 |
+| `review/hunt-lists/design-shared.md` | the 21 generic design shapes, ids `D1`..`D21` | 9 |
 | `review/hunt-lists/code-shared.md` | the adversarial METHOD plus shared code shapes `S1`.. (none at launch) | 9 |
 
 ### 4.5 Templates (rendered into adopting repos)
@@ -1099,7 +1099,7 @@ fixed at "more than 3 complete review runs"; it is a constant in
 
 | List | Location | Ids | Owner |
 |---|---|---|---|
-| Shared design shapes (20 generic) | plugin `review/hunt-lists/design-shared.md` | `D1`..`D20` | ship-kit |
+| Shared design shapes (21 generic) | plugin `review/hunt-lists/design-shared.md` | `D1`..`D21` | ship-kit |
 | Adversarial METHOD + shared code shapes | plugin `review/hunt-lists/code-shared.md` | `S1`.. | ship-kit |
 | Repo design shapes | repo `review.huntLists.design` | `RD1`.. | adopting repo |
 | Repo code shapes | repo `review.huntLists.code` | `R1`.. | adopting repo |
@@ -1132,7 +1132,7 @@ the edit takes effect after merge.
 ### 9.3 Bootstrap
 
 Setup writes both repo files as seeds containing only their header and
-format pointer. A fresh repo therefore hunts the 20 shared design shapes
+format pointer. A fresh repo therefore hunts the 21 shared design shapes
 and the shared METHOD with zero repo-specific code shapes, which is the
 owner's bootstrap (R8). The shared code list ships with its METHOD and no
 shapes; shapes enter it only by promotion (18.6).
@@ -3698,7 +3698,7 @@ inside the adversarial prompt, and a design hunt list in a repo skill.
 
 | Step | Change (a PR in that repo unless noted) | Exit criterion |
 |---|---|---|
-| M1 | `/ship-kit:setup` at 0.2.0: config with its runner labels and `bootWorkflow`, its spec and plan dirs, new check names (defaults), both seats `required`; its code shapes moved to `.ship-kit/hunt-lists/code.md` as `R` ids and its design list reduced to repo-only shapes (the 20 generic ones now come from the plugin); the manual steps in 19.3 step 8 except adding required contexts | on the first PR after M1 merges, the new checks run beside the old; branch protection unchanged |
+| M1 | `/ship-kit:setup` at 0.2.0: config with its runner labels and `bootWorkflow`, its spec and plan dirs, new check names (defaults), both seats `required`; its code shapes moved to `.ship-kit/hunt-lists/code.md` as `R` ids and its design list reduced to repo-only shapes (the 21 generic ones now come from the plugin); the manual steps in 19.3 step 8 except adding required contexts | on the first PR after M1 merges, the new checks run beside the old; branch protection unchanged |
 | M2 | Observe | 5 consecutive PRs where the new gate's verdict matches the old, or differs in a way the owner judges correct |
 | M3 | Branch protection or ruleset (admin action, not a PR): add the new contexts and remove the old in one change | `required-checks.mjs` (16.3) reads back only the new names |
 | M4 | Delete the old workflows, their scripts and tests, and its repo copies of the design-review and mining skills | the next PR shows only ship-kit checks |
@@ -3727,7 +3727,7 @@ building any mechanism ship-kit provides.
 
 ## 24. Self-check
 
-### 24.1 Against the 20 design shapes
+### 24.1 Against the 21 design shapes
 
 | Shape | Check against this document |
 |---|---|
@@ -3751,6 +3751,7 @@ building any mechanism ship-kit provides.
 | D18 declared cost that is not | Costs stated are only relative (the change-class workflow is cheap; side-by-side doubles review for a bounded window). |
 | D19 standard departed silently | Each departure from CLAUDE.md is amended in PR 1.1 with its reason: the naming rule (R13), the side-effect rule (R14), the plugin-root rule (F8). |
 | D20 history in the specification | None; no changelog or version narrative. |
+| D21 applied only to an empty repository | Each artifact a skill writes into a repository states what happens where its path or topic is already taken (17.8 "Occupied paths" and "The repository's own skills"), and a later repository rule goes in the skill's `rules.md`. |
 
 ### 24.2 Against CLAUDE.md
 
