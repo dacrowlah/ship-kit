@@ -7,7 +7,7 @@ description: Use when asked to review, clean up, prune or restructure an agent's
 
 **REQUIRED SUB-SKILL:** Use ship-kit:writing-repository-skills
 
-Memory fills with procedures, rulings and facts written mid-task. An audit gives every item one home in the repository, where any agent reads it: standards, decisions and findings in `docs/`, each procedure in a repository skill under `.agents/skills/`. `CLAUDE.md` and `AGENTS.md` stay thin indexes that point there. Memory keeps three things: facts about the user, open work tracked nowhere else, and pointers.
+Memory fills with procedures, rulings and facts written mid-task. An audit gives every item one home in the repository, where any agent reads it: standards, decisions and findings in `docs/`, each procedure in a repository skill under `.agents/skills/`, and each repository-wide rule in `AGENTS.md`, with `CLAUDE.md` a link to it (or the same line in each where both are real files). Memory keeps three things: facts about the user, open work tracked nowhere else, and pointers.
 
 The audit has four steps, and its output follows them in order. Steps 1 to 3 are analysis; files change and links are made only in step 4, after the user approves. In every quote, gist, row and draft, a credential's value is written `[credential]`.
 

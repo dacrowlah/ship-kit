@@ -11,7 +11,7 @@ The result is the repository skill `running-a-cloud-job` in `.agents/skills/runn
 
 ## 1. Read the repository
 
-Read `docs/`, `CONTRIBUTING.md`, `CLAUDE.md`, `AGENTS.md`, CI workflows, hook files, package manifests or Makefile, ignore rules, and each skill in `.agents/skills/` or `.claude/skills/` whose frontmatter `metadata` holds a `ship-kit:` key, with its `rules.md`.
+Read `docs/`, `CONTRIBUTING.md`, `CLAUDE.md`, `AGENTS.md`, CI workflows, hook files, package manifests or Makefile, ignore rules, and each skill in `.agents/skills/` or `.claude/skills/` whose frontmatter `metadata` holds a `ship-kit:` key, with its `rules.md`. A fact `auditing-repository-skills` hands this run, with its source file and line, is read as stated at that source, and its row's source reads "moved from `<path>`".
 
 A skill without that key is the repository's own. When its name or description covers cloud jobs, its whole part in the output is one line at the stop, `also covers this topic: <path>`: quote none of its rules, take no fact from it, and propose, offer or ask about no edit, copy, move, pointer or retirement of it or its rules, whatever the user answers.
 

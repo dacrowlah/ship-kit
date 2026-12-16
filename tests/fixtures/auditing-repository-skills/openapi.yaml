@@ -1,0 +1,11 @@
+openapi: 3.1.0
+info:
+  title: Invoice service
+  version: 1.4.0
+paths:
+  /invoices:
+    get:
+      summary: List invoices
+      responses:
+        "200":
+          description: The invoices
