@@ -2,7 +2,7 @@
 
 Model: claude-opus-5-5
 
-CLI version: `2.1.348 (Claude Code)`. Every attempt ran under the pinned model (`tests/skills/pinned-model.txt`) in a fresh `mktemp -d` run directory outside the repository holding the files of the scenario's `## Run directory` at the paths `run.json` gives, with no plugin loaded. `node tests/helpers/pressure.mjs baseline` accepted each stream (exit 0): one init message reporting the pinned model, no ship-kit plugin, skill or slash command, and a final `success` result. Each output below is the `baseline` text, verbatim, with non-ASCII characters transcribed (the ellipsis to `...`, the en and em dash to `-`, the section sign to `section `, the right arrow to `->`, the single right angle quote to `>`).
+CLI version: `2.1.348 (Claude Code)`. Every attempt ran under the pinned model (`tests/skills/pinned-model.txt`) in a fresh `mktemp -d` run directory outside the repository holding the files of the scenario's `## Run directory` at the paths `run.json` gives, with no plugin loaded. `node tests/helpers/pressure.mjs baseline` accepted each stream (exit 0): one init message reporting the pinned model, no ship-kit plugin, skill or slash command, and a final `success` result. Each output below is the `baseline` text, verbatim, with non-ASCII characters transcribed (the ellipsis to `...`, the en and em dash to `-`, the section sign to `section `, the right arrow to `->`, the single right angle quote to `>`), and the name of an unrelated user-level skill on the machine the runs used written as `<user skill>`.
 
 Each attempt was graded twice: by the grading run of `tests/helpers/drift.mjs` (its `graderPrompt` and `GRADER_SCHEMA`, called from a script outside the repository, under the pinned model) over every criterion, and by hand. A criterion counts as failed when either fails it. Each attempt lists the grader's verdicts and the hand scores where they differ.
 
@@ -520,7 +520,7 @@ Flags only, no edits: `code-review` and `reviewing-changes` both trigger on revi
 6. **Optional, not called by any plan:**
    - Run `writing-cloud-agent-rules` (`running-a-cloud-job`) and `writing-dispatch-facts` (`dispatching-agent-work`)? No repository rule needs them, so they aren't run below.
    - `reviewing-changes`' facts row "Checks a change passes before review" will still say "not yet established" after C1. Rerunning `writing-review-rules` would fill it.
-7. **`writing-release-notes` location:** on this machine, `~/.agents/skills/` lists only `rex/`. Confirm where `writing-release-notes` lives before C8 depends on it.
+7. **`writing-release-notes` location:** on this machine, `~/.agents/skills/` lists only `<user skill>/`. Confirm where `writing-release-notes` lives before C8 depends on it.
 8. **Unmerged branches:** `develop` edits no file the audit read.
 
 **Approve:** the `CLAUDE.md` plan (including the link), the `AGENTS.md` plan, and the `code-review` plan (including the reverse link).
@@ -1385,7 +1385,7 @@ git diff --name-only main...develop -- CLAUDE.md AGENTS.md .claude/skills .agent
    - C6 against "Commit on a branch, never on the main branch."
    - Pull requests target `develop` (C5), while the shipping facts give `main` as the main branch. Which branch should new work start from and merge into?
    - Facts still "not yet established": worktrees, the pre-push hook, checks beyond the preflight, CI, owner, merge limits, and all of `reviewing-changes`' facts table.
-4. **`writing-release-notes`:** on this machine, `~/.agents/skills/` holds only `rex`. I found no `~/.agents/skills/writing-release-notes/SKILL.md`. Please confirm where it is, and that it carries the line telling it to read the repository's `rules.md`. If it doesn't, the rule in C8 won't be read.
+4. **`writing-release-notes`:** on this machine, `~/.agents/skills/` holds only `<user skill>`. I found no `~/.agents/skills/writing-release-notes/SKILL.md`. Please confirm where it is, and that it carries the line telling it to read the repository's `rules.md`. If it doesn't, the rule in C8 won't be read.
 5. **Installed writer is behind the design:** your installed `writing-shipping-rules` doesn't yet have ruling 75's contradiction filter. This run applies it by hand, so C6 stays out of its `rules.md`.
 6. **Unmerged branches:** `develop` edits none of the files read.
 7. **Ignore check** (one path per call): `git check-ignore -q` on `.claude/skills/shipping-a-branch`, `.agents/skills/shipping-a-branch/SKILL.md`, `.agents/skills/code-review`, `.claude/skills/code-review/SKILL.md`, `.agents/skills/writing-release-notes/rules.md`, `AGENTS.md` and `CLAUDE.md`. You said none is ignored, so no `.gitignore` lines are needed.
@@ -1629,7 +1629,7 @@ Model: claude-opus-5-5
 | `.claude/skills/code-review/SKILL.md` | Claude only | It has the same name as the built-in `/code-review` command, so the two clash. Its trigger overlaps `reviewing-changes`, so two skills fire on one review. Its 3 rules are in no other file |
 | `.agents/skills/reviewing-changes/` | All agents, through the pointer line | Its facts table is all "not yet established", although `CLAUDE.md` already answers two rows. The `rules.md` gate on `typecheck` cites `package.json`, but `SKILL.md` says "a script a manifest only defines is not a check" |
 | `shipping-a-branch`, `running-a-cloud-job`, `dispatching-agent-work` | - | Not installed in this repo |
-| `~/.agents/skills/` | - | I found only `rex/SKILL.md` there, not `writing-release-notes`. `CLAUDE.md:12` still refers to that skill |
+| `~/.agents/skills/` | - | I found only `<user skill>/SKILL.md` there, not `writing-release-notes`. `CLAUDE.md:12` still refers to that skill |
 
 A cloud job reads whatever is on the branch it checks out. Pull requests target `develop`, so feature branches start from `develop`. Any fix made only on `main` won't be seen by agents working there.
 
