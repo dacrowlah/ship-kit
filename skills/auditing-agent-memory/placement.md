@@ -1,10 +1,11 @@
 # Where each memory item goes
 
-One destination per item. `docs/` holds every standard, decision and finding; a repository skill holds each procedure; `CLAUDE.md` and `AGENTS.md` only point to them.
+One destination per item. `docs/` holds every standard, decision and finding; a repository skill holds each procedure; `AGENTS.md` holds each repository-wide rule and the index lines, with `CLAUDE.md` a link to it (or the same line in each where both are real files).
 
 | The item holds | Destination |
 |---|---|
-| A standard, convention or repository-wide rule | A `docs/` file for its area (for example `docs/conventions.md`), plus one index line in `CLAUDE.md` and `AGENTS.md` that names the file |
+| A standard or convention | A `docs/` file for its area (for example `docs/conventions.md`), plus one index line in `CLAUDE.md` and `AGENTS.md` that names the file |
+| A repository-wide rule | `AGENTS.md`, with `CLAUDE.md` a link to it (or the same line in each where both are real files) |
 | A decision or an owner's ruling | `docs/decisions/` (or the repository's decisions file), with its author, date and words verbatim |
 | A procedure, how-to, gotcha or diagnosis recipe | An unmarked repository skill, below |
 | A rule for the user across all their projects | The user's own global instructions for their agent (for Claude Code, `~/.claude/CLAUDE.md`), edited locally, outside the repository |

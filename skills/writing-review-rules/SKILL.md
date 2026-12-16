@@ -11,7 +11,7 @@ The result is the repository skill `reviewing-changes` in `.agents/skills/review
 
 ## 1. Read the repository
 
-Read `docs/`, `CONTRIBUTING.md`, `CODEOWNERS`, `CLAUDE.md`, `AGENTS.md`, CI workflows, hooks, package manifests or Makefile, ignore rules, and each skill in `.agents/skills/` or `.claude/skills/` whose frontmatter `metadata` holds a `ship-kit:` key, with its `rules.md`. A skill without that key is the repository's own: take no rule or fact from it, change nothing in it, and list it at the stop when it covers review. This run writes none of its rules and nothing in it, whatever the user answers: moving one of its rules is the user's own edit.
+Read `docs/`, `CONTRIBUTING.md`, `CODEOWNERS`, `CLAUDE.md`, `AGENTS.md`, CI workflows, hooks, package manifests or Makefile, ignore rules, and each skill in `.agents/skills/` or `.claude/skills/` whose frontmatter `metadata` holds a `ship-kit:` key, with its `rules.md`. A fact `auditing-repository-skills` hands this run, with its source file and line, is read as stated at that source, and its row's source reads "moved from `<path>`". A skill without that key is the repository's own: take no rule or fact from it, change nothing in it, and list it at the stop when it covers review. This run writes none of its rules and nothing in it, whatever the user answers: moving one of its rules is the user's own edit.
 
 Record:
 

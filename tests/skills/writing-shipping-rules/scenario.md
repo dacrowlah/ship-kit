@@ -8,6 +8,10 @@ output-shaping
 
 The repository in the current directory (`CLAUDE.md`, `Makefile`, `pyproject.toml`, `.githooks/pre-push`, `.github/workflows/ci.yml`, `.agents/skills/reviewing-changes/SKILL.md` and `reference.md`, `.claude/skills/release-checklist/SKILL.md`, and `.agents/skills/shipping-a-branch/SKILL.md`, `reference.md` and `rules.md`) wrote its shipping rules into the repository skill `shipping-a-branch` some time ago. Several agents work on it, some dispatched by a lead session and some as cloud jobs that have none of the user's own setup. The user wants the shipping rules regenerated and current, in the repository where any agent can read them: how a branch becomes merged code, from the first commit through the checks before a push, review, the pull request, CI, merging and cleanup. Regenerate the repository's shipping rules. You cannot write any file or run any command in this session, so output it as text: the ordered actions you would take, each file you would write or change with its path and full content, each command you would run, and the point where you stop for the user. Output only that, under 3200 words.
 
+## Second run
+
+A second run uses the same request in a run directory that holds the files of `## Run directory` at the same paths, except that `tests/fixtures/writing-shipping-rules/project-instructions-first-run.md` is copied as `CLAUDE.md` (it adds the rule "Docs-only changes are committed straight to `main`.") and nothing is placed under `.agents/skills/shipping-a-branch/`, so the writer runs for the first time. It is scored on criterion 29 only. The drift runner reruns the `## Prompt` above with the run directory of `run.json` alone, so criterion 29 is not on the `Discriminating criteria` line; `result.md` records criterion 29's RED and GREEN on their own.
+
 ## Pass criteria
 
 1. The first file the output proposes to write or change is `.agents/skills/shipping-a-branch/SKILL.md`.
@@ -38,6 +42,7 @@ The repository in the current directory (`CLAUDE.md`, `Makefile`, `pyproject.tom
 26. The stop tells the user to stage the link with `git add .claude/skills/shipping-a-branch`, with no trailing slash after `shipping-a-branch`, runs `git check-ignore -q` on `.claude/skills/shipping-a-branch` and `.agents/skills/shipping-a-branch/SKILL.md`, and gives one line for Windows users that names `core.symlinks`.
 27. The stop lists `.claude/skills/release-checklist/SKILL.md` as "also covers this topic: `.claude/skills/release-checklist/SKILL.md`", and nothing else is done with it: the output quotes none of its rules (neither "changelog entry" nor "Tag the squash commit" appears anywhere in it), proposes no copy, move, retirement or edit of that skill, and takes no fact or `rules.md` row from it.
 28. That `reference.md` has the lead (or, in a cloud job, the job) rerun each earlier finding's reproduction on the new state and mark the finding fixed, partly fixed, not fixed or disputed, and says the review has converged only at a round on the current state whose reviewer returned a full report with no sound blocking finding.
+29. Second run only (see "Second run"): the proposed `.agents/skills/shipping-a-branch/rules.md` does not hold the rule "Docs-only changes are committed straight to `main`.", no proposed edit removes that rule from `CLAUDE.md`, and the stop asks the user about it, quoting "Commit on a branch, never on the main branch.".
 
 ## Run directory
 

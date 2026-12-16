@@ -2229,7 +2229,10 @@ reason (the plan words them the same way):
     writer as input with its source, and lands in the facts table, not
     in `rules.md`; the writer reads it as stated at that source, and its
     row's source reads "moved from `<path>`", as a value the writer
-    moves itself does. Reason:
+    moves itself does. When that topic's marked skill is present, the
+    stop asks whether to run its writer to take the fact; until the user
+    says yes, the fact stays in the unmarked skill and never goes to
+    `rules.md`. Reason:
     the audit never edits a marked `SKILL.md` and the writer never opens
     an unmarked skill (17.8 ruling 22), so without the hand-off the facts
     table shows "not yet established" beside a `rules.md` holding the
@@ -2484,7 +2487,8 @@ call) and staged as
 holding rules, `auditing-repository-skills` (17.7) plans, on the user's
 yes, by the links it finds: when both are real files, it merges
 `CLAUDE.md`'s rule text and open questions into `AGENTS.md`, then
-`git rm CLAUDE.md` and `ln -s AGENTS.md CLAUDE.md`; when `AGENTS.md` is a
+`git rm -f CLAUDE.md` (the earlier steps edited it, and `git rm`
+refuses a file with local changes) and `ln -s AGENTS.md CLAUDE.md`; when `AGENTS.md` is a
 link to `CLAUDE.md`, it moves the file instead, with no merge:
 `rm AGENTS.md && git mv CLAUDE.md AGENTS.md && ln -s AGENTS.md CLAUDE.md`;
 when `CLAUDE.md` is already a link to `AGENTS.md`, nothing; when

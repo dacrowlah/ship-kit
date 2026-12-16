@@ -1,6 +1,6 @@
 ---
 name: shipping-a-branch
-description: Use before the first commit on a branch, before a push or a pull request, when CI fails or posts review findings, and before a merge in this repository.
+description: Use when making the first commit on a branch, pushing, opening a pull request or merging in this repository, or when CI fails or posts review findings.
 metadata:
   ship-kit: writing-shipping-rules
 ---
