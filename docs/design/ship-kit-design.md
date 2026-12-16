@@ -2543,15 +2543,19 @@ In the home directory the parent rule covers `~/.claude`,
 `~/.claude/skills`, `~/.agents` and `~/.agents/skills`: when
 `~/.claude/skills` is exactly the link `../.agents/skills` (or the
 reverse) the two are one, the name is judged by its `SKILL.md` alone and
-no home link is made; any other link there occupies every name. The name
-is occupied in the home directory by an existing
-`~/.agents/skills/<name>/SKILL.md` or anything at `~/.claude/skills/<name>`
-but the exact link, and in a repository by `.agents/skills/<name>/SKILL.md`
-or a `.claude/skills/<name>` that is not the exact link. The agents
-resolve two skills of one name differently (the table below), so a name
-the current repository occupies gets no global skill, no home link and no
-`rules.md` in that run. An occupied name is shown at the stop for the user
-to settle by hand. An existing `rules.md` is kept; a rule for it is a
+no home link is made; any other link there holds every name. The home
+directory holds the name when `~/.agents/skills/<name>/SKILL.md` exists or
+anything is at `~/.claude/skills/<name>` but the exact link: that name (an
+existing global skill, ship-kit's or the user's) gets no new global skill
+and no home link, its `SKILL.md` is shown at the stop (one without the
+fixed line is a question there), and the repository still gets its
+`rules.md`, created once and never edited on a rerun. A repository
+occupies the name with `.agents/skills/<name>/SKILL.md` or a
+`.claude/skills/<name>` that is not the exact link. The agents resolve
+two skills of one name differently (the table below), so a name the
+current repository occupies gets no global skill, no home link and no
+`rules.md` in that run, and is shown at the stop for the user to settle
+by hand. An existing `rules.md` is kept; a rule for it is a
 question at the stop. When a repository's skill directories are one, the
 ignore check and the staging name `rules.md` under the real directory and
 the linked parent itself, as for any skill.

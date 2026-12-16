@@ -4,9 +4,9 @@ A global skill belongs to the user and applies to all of their repositories; eac
 
 ## 1. Check the names
 
-- Home: section 1 of `SKILL.md` applied to `~/.claude`, `~/.claude/skills`, `~/.agents` and `~/.agents/skills`. When `~/.claude/skills` is exactly the link `../.agents/skills` (or `~/.agents/skills` the link `../.claude/skills`), the two are one: judge the name by its `SKILL.md` alone and make no home link. Any other link there, absolute included, occupies every name. Per name, it is occupied when `~/.agents/skills/<name>/SKILL.md` exists or `~/.claude/skills/<name>` is anything but a link to exactly `../../.agents/skills/<name>`.
+- Home: section 1 of `SKILL.md` applied to `~/.claude`, `~/.claude/skills`, `~/.agents` and `~/.agents/skills`. When `~/.claude/skills` is exactly the link `../.agents/skills` (or `~/.agents/skills` the link `../.claude/skills`), the two are one: judge the name by its `SKILL.md` alone and make no home link. Any other link there, absolute included, holds every name. The home directory holds the name when `~/.agents/skills/<name>/SKILL.md` exists or anything is at `~/.claude/skills/<name>` but the exact link `../../.agents/skills/<name>`. A name the home directory holds (an existing global skill, whoever wrote it) gets no new global skill and no home link; the stop shows its path and `SKILL.md`, and a `SKILL.md` without the fixed line of section 2 is a question there. The repository's `rules.md` still follows section 3.
 - The current repository: section 1 of `SKILL.md` for `.agents` and `.agents/skills`; the name is occupied when `.agents/skills/<name>` holds a `SKILL.md`, or `.claude/skills/<name>` is a real directory, a file or a link with any target but `../../.agents/skills/<name>`. Agents resolve two skills of one name differently, so a name the current repository occupies gets no global skill, no home link and no `rules.md` in this run.
-- An occupied name gets nothing in this run, whatever the user answers; the stop shows its path and `SKILL.md` for the user to settle by hand, with no command for it and no offer to handle it in a later run.
+- A name the current repository occupies gets nothing in this run, whatever the user answers; the stop shows its path and `SKILL.md` for the user to settle by hand, with no command for it and no offer to handle it in a later run.
 
 ## 2. The user's skill
 

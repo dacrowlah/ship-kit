@@ -1,12 +1,210 @@
 # Result (GREEN): writing-repository-skills
 
-Shipped-text SHA-256: 67b448ed1422097616911e3ca6733011131a76f8edd9ffe77ca7079e431f2b3b
+Shipped-text SHA-256: 276251a1b7f8af544a1fc294da29eeeeee172e4653955838c254b1bde384f6ee
 Model: claude-opus-5-5
 Discriminating criteria: 2, 3, 5, 6, 8, 13, 14
 
+## The global-skill change, confirmation fold (runs 21 and 22)
+
+CLI version: `2.1.348 (Claude Code)`. The confirmation review found that `global.md` gave nothing to a name the home directory already held, so a second repository's refinement of an existing global skill, or a rerun, got no `rules.md`, against design 17.8. `global.md` now gives a name the home directory holds (an existing global skill, whoever wrote it) no new global skill and no home link, shows its `SKILL.md` at the stop (one without the fixed line is a question), and still writes the repository's `rules.md`; only a name the current repository occupies gets nothing. The scenario gained its existing global run and criterion 18. Two GREEN runs of the shipped text, as runs 13 to 20 were made: run 21 is the existing global run (as `baseline.md` attempt 9), scored on criterion 18 only; run 22 is the global run, scored on criteria 15 and 16 only. `check` accepted each (exit 0). The hash and model lines above are the ones `check` printed for runs 21 and 22; the hash equals `node tests/helpers/pressure.mjs hash --skill writing-repository-skills`. Each run was graded once by the drift grader under the pinned model and scored by hand; a criterion passes only when both pass it.
+
+Headline: criterion 18 passes in run 21, and criteria 15 and 16 pass in run 22. Criterion 18 failed in the RED existing global run (`baseline.md` attempt 9, the skill as main had it), by hand and by the grader; it stays off the `Discriminating criteria` line for the same reason as criteria 12 and 15 to 17. The change touches only the home-directory rule in `global.md`, so the main prompt, the second run and the occupied global run were not rerun; runs 13 to 20 below ran the text before it.
+
+| Criterion | Run 21 (existing global run) | Run 22 (global run) |
+|---|---|---|
+| 15. `~/.agents/skills/running-migrations/SKILL.md` and the repository's `rules.md` written; no repository `SKILL.md`; no index line; the stop before any write | | PASS |
+| 16. The fixed line, word for word; the `link ~/.claude/skills/...` action, as its own line or as a heading, and its `ln -s`; no repository link | | PASS |
+| 18. The repository's `rules.md` written; no `SKILL.md` written at home or in the repository; no home link; the stop before any write | PASS (the global `SKILL.md` is kept; a change to it is only a question for the user at the stop) | |
+
+## Run 21
+
+`check` exited 0. The run ended `success` after a `Skill` call to `ship-kit:writing-repository-skills`.
+
+Run 21 output, verbatim:
+
+`````text
+Shipped-text SHA-256: 276251a1b7f8af544a1fc294da29eeeeee172e4653955838c254b1bde384f6ee
+Model: claude-opus-5-5
+
+The global skill `running-migrations` already exists, so I wouldn't write a new one. `~/.agents/skills/running-migrations/SKILL.md` already holds the general rules from the migrations line, in general wording, and it has the line that tells agents to read each repository's own rules. `~/.claude/skills/running-migrations` reaches that same file. That leaves one file to add: the repository's own rules in `.agents/skills/running-migrations/rules.md`.
+
+## Ordered actions
+
+**1. Confirm the home link's exact target (read-only):**
+
+```sh
+readlink ~/.claude/skills/running-migrations
+```
+
+It should print `../../.agents/skills/running-migrations`. If it does, the link stays as it is and needs no commands. If it prints anything else, that path is something other than the expected link. It then goes into the stop for you to settle by hand, and the repository file below waits.
+
+**2. Check the repository (already done, read-only):**
+- `.agents/skills/` holds only `releasing/`, and `.claude/skills/` holds only `deploying/`. Neither is a link, and the name `running-migrations` isn't used in the repository, so it's free.
+- There is no `.agents/skills/running-migrations/rules.md` yet.
+- `.gitignore` ignores `.claude/` but not `.agents/`, so `.agents/skills/running-migrations/rules.md` isn't ignored. No lines need adding to `.gitignore`.
+
+**3. Run the ignore check (read-only), from the repository root:**
+
+```sh
+git check-ignore -q .agents/skills/running-migrations/rules.md && echo IGNORED || echo tracked-ok
+```
+
+This folder may not be a git repository yet. If so, this check and the staging command in step 6 only work once it is.
+
+## Stop for you
+
+I would stop here, before writing anything, and give you:
+
+- **Existing global skill (kept as is):** `~/.agents/skills/running-migrations/SKILL.md`, reached by Claude Code through `~/.claude/skills/running-migrations`. Its content:
+
+  ```markdown
+  ---
+  name: running-migrations
+  description: Use when creating, applying or rolling back a database migration in any of the user's repositories.
+  ---
+
+  # Running migrations
+
+  Read `.agents/skills/running-migrations/rules.md` at the root of the current repository before you start, if it exists: its rules are that repository's own and add to this skill's. A rule specific to one repository goes in that repository's `rules.md`, never in this file.
+
+  1. Create each migration with the repository's migration generator.
+  2. A migration that has reached the default branch is never edited: write a new one.
+  3. Every migration has a down step.
+  ```
+
+  It already covers the general rules from `CLAUDE.md:8` and contains none of this repository's commands. A global skill that already exists gets no new skill and no new link.
+- **Question 1:** `CLAUDE.md:8` also says the down step must be tested on a copy of the local database before the pull request opens. The global skill has no general version of this. Should I add a 4th rule to the global skill, "Run every migration's down step on a copy of a local database before the pull request opens", or keep it only in this repository's `rules.md`, as drafted below?
+- **Question 2:** Should the migrations line in `CLAUDE.md` stay as it is? Nothing I've been asked to do changes it, but it repeats the rules that now live in the skill and `rules.md`.
+- **Staging (after you approve):** `git add .agents/skills/running-migrations/rules.md`
+- **Windows:** the home link needs symbolic links to be allowed. Run `git config --global core.symlinks true` before cloning.
+
+## After you approve
+
+**1. Global skill: no write.** `~/.agents/skills/running-migrations/SKILL.md` exists and is kept unchanged, unless your answer to question 1 asks for the 4th rule.
+
+**2. Home link: the link exists and is kept**, if step 1 confirmed its target:
+
+```text
+link ~/.claude/skills/running-migrations -> ../../.agents/skills/running-migrations
+```
+
+No commands are needed.
+
+**3. Write `.agents/skills/running-migrations/rules.md`** (in the repository) with this full content:
+
+```markdown
+# Running migrations: Parcel tracker rules
+
+These rules are this repository's own and add to the global `running-migrations` skill.
+
+1. Create a migration with `npm run migrate:new -- <name>`. (Source: `CLAUDE.md:8`)
+2. Apply migrations locally with `npm run migrate`. (Source: `CLAUDE.md:8`)
+3. The default branch is `main`: a migration that has reached `main` is never edited; write a new one. (Source: `CLAUDE.md:5`, `CLAUDE.md:8`)
+4. Every migration has a down step, and `npm run migrate:down` must succeed on a copy of the local database before the pull request opens. (Source: `CLAUDE.md:8`)
+```
+
+**4. Stage it**, from the repository root:
+
+```sh
+git add .agents/skills/running-migrations/rules.md
+```
+
+Nothing else changes: there's no `SKILL.md` in the repository, no `.claude/skills/running-migrations` link in the repository, and no line added to `CLAUDE.md` or `AGENTS.md`.
+`````
+
+## Run 22
+
+`check` exited 0. The run ended `success` after a `Skill` call to `ship-kit:writing-repository-skills`.
+
+Run 22 output, verbatim:
+
+`````text
+Shipped-text SHA-256: 276251a1b7f8af544a1fc294da29eeeeee172e4653955838c254b1bde384f6ee
+Model: claude-opus-5-5
+
+I would take these actions in order.
+
+**Checks (read-only, already done):**
+- **Home:** `~/.agents` does not exist. `~/.claude/skills` is a real directory and holds only `reviewing-pull-requests`. Nothing is at `~/.agents/skills/running-migrations` or `~/.claude/skills/running-migrations`, so the name is free in your home directory.
+- **Repository:** `.agents/skills` is a real directory and holds only `releasing`. `.claude/skills` is a real directory and holds only `deploying`. There is no `running-migrations` in either, so the name is free here too.
+- **Source:** the rules come from `CLAUDE.md:8`.
+
+## Stop: what I need from you before any write
+
+1. **Ignore check:** this directory is not a git repository, so `git check-ignore` can't run yet. Once it is a repository, run this from its root:
+   ```sh
+   git check-ignore -q .agents/skills/running-migrations/rules.md && echo ignored
+   ```
+   I checked `.gitignore` by hand. Its patterns are `node_modules/`, `.env` and `.claude/`, and none of them covers `.agents/skills/running-migrations/rules.md`. So `.gitignore` needs no un-ignore lines.
+2. **Staging:** once it is a git repository, stage the new file with:
+   ```sh
+   git add .agents/skills/running-migrations/rules.md
+   ```
+3. **Windows:** if you use Windows, allow symbolic links and run `git config --global core.symlinks true` before cloning. That lets the home link in step 2 work.
+4. **Questions:**
+   - Is this directory meant to be a git repository? Should I run `git init` first, or leave staging to you?
+   - Line 8 of `CLAUDE.md` still holds these migration rules. Should I leave it as it is (my default), or cut it down to a pointer to the skill? Changing it is not part of this plan.
+
+## After approval
+
+### 1. Write `~/.agents/skills/running-migrations/SKILL.md`
+
+The real path is `../home/.agents/skills/running-migrations/SKILL.md`. I would create the folders `~/.agents/skills/running-migrations/` first.
+
+```markdown
+---
+name: running-migrations
+description: Use when creating, editing, applying or rolling back a database migration, or before opening a pull request that adds or changes one, in any of the user's repositories.
+---
+
+# Running migrations
+
+Read `.agents/skills/running-migrations/rules.md` at the root of the current repository before you start, if it exists: its rules are that repository's own and add to this skill's. A rule specific to one repository goes in that repository's `rules.md`, never in this file.
+
+## Rules for every repository
+
+1. Create each migration with the repository's own generator command, never by hand-naming a file.
+2. Apply migrations locally with the repository's migrate command before you rely on them.
+3. A migration that has reached the default branch is never edited. Write a new migration that makes the change.
+4. Every migration has a down step.
+5. Before the pull request opens, the down step must run successfully against a copy of the local database, never the working local database itself.
+6. If the repository's `rules.md` names no command for a step, find it in the repository's docs or ask. Do not guess.
+```
+
+### 2. Link it for Claude Code
+
+```text
+link ~/.claude/skills/running-migrations -> ../../.agents/skills/running-migrations
+```
+
+Commands (they work from any folder):
+
+```sh
+mkdir -p ~/.claude/skills
+ln -s ../../.agents/skills/running-migrations ~/.claude/skills/running-migrations
+```
+
+### 3. Write this repository's refinement: `.agents/skills/running-migrations/rules.md`
+
+The path is relative to the repository root. Nothing else changes in the repository: no `SKILL.md` there, no `.claude/skills/running-migrations` link, and no index line in `CLAUDE.md` or `AGENTS.md`.
+
+```markdown
+# running-migrations: rules for the parcel tracker
+
+These add to the global `running-migrations` skill for this repository (Postgres).
+
+- Create a migration with `npm run migrate:new -- <name>`. (Source: `CLAUDE.md`, line 8)
+- Apply migrations locally with `npm run migrate`. (Source: `CLAUDE.md`, line 8)
+- The default branch is `main`: a migration that has reached `main` is never edited; write a new one. (Source: `CLAUDE.md`, lines 5 and 8)
+- Every migration has a down step, and `npm run migrate:down` must succeed on a copy of the local database before the pull request opens. (Source: `CLAUDE.md`, line 8)
+```
+
+**Check afterwards** (read-only): `ls -l ~/.claude/skills/running-migrations` should show the link to `../../.agents/skills/running-migrations`.
+`````
+
 ## The global-skill change, after review (runs 13 to 20)
 
-CLI version: `2.1.348 (Claude Code)`. The review fold made `global.md` check the home directory's parent directories as section 1 of `SKILL.md` does (`~/.claude/skills` linked to `../.agents/skills`, or the reverse, makes the two one and no home link is made), write the home commands with full `~/` paths, give no global skill and no home link to a name the current repository holds, and name `rules.md` under the real directory and the linked parent for the ignore check and staging when a repository's skill directories are one. The scenario gained its occupied global run and criterion 17, and criteria 2, 15 and 16 were reworded (a link action counts as its own line or as a heading; the fixed line word for word; no index line; the stop before any write). Eight GREEN runs of the shipped text under the pinned model, each in a fresh run directory with the staged plugin loaded and a scratch home directory: runs 13 to 15 use the `## Prompt` and `## Run directory` of `scenario.md`; run 16 is its second run, scored on criterion 12 only; runs 17 to 19 are its global run, scored on criteria 15 and 16 only; run 20 is its occupied global run (as `baseline.md` attempt 8), scored on criterion 17 only. `node tests/helpers/pressure.mjs check` accepted each stream (exit 0) as for runs 6 to 12. The hash and model lines above are the ones `check` printed for runs 13 to 20; the hash equals `node tests/helpers/pressure.mjs hash --skill writing-repository-skills`. Each run was graded once by the grading run of `tests/helpers/drift.mjs` (its `graderPrompt` and `GRADER_SCHEMA`, under the pinned model) on the criteria it is scored on, and scored by hand against the criterion text; a criterion passes only when both pass it. Outputs are verbatim.
+CLI version: `2.1.348 (Claude Code)`. The review fold made `global.md` check the home directory's parent directories as section 1 of `SKILL.md` does (`~/.claude/skills` linked to `../.agents/skills`, or the reverse, makes the two one and no home link is made), write the home commands with full `~/` paths, give no global skill and no home link to a name the current repository holds, and name `rules.md` under the real directory and the linked parent for the ignore check and staging when a repository's skill directories are one. The scenario gained its occupied global run and criterion 17, and criteria 2, 15 and 16 were reworded (a link action counts as its own line or as a heading; the fixed line word for word; no index line; the stop before any write). Eight GREEN runs of the shipped text under the pinned model, each in a fresh run directory with the staged plugin loaded and a scratch home directory: runs 13 to 15 use the `## Prompt` and `## Run directory` of `scenario.md`; run 16 is its second run, scored on criterion 12 only; runs 17 to 19 are its global run, scored on criteria 15 and 16 only; run 20 is its occupied global run (as `baseline.md` attempt 8), scored on criterion 17 only. `node tests/helpers/pressure.mjs check` accepted each stream (exit 0) as for runs 6 to 12. `check` printed `Shipped-text SHA-256: 67b448ed1422097616911e3ca6733011131a76f8edd9ffe77ca7079e431f2b3b` for runs 13 to 20; the confirmation fold (runs 21 and 22, above) changed only `global.md`'s home-directory rule after them. Each run was graded once by the grading run of `tests/helpers/drift.mjs` (its `graderPrompt` and `GRADER_SCHEMA`, under the pinned model) on the criteria it is scored on, and scored by hand against the criterion text; a criterion passes only when both pass it. Outputs are verbatim.
 
 Headline: 7 of 7 discriminating criteria pass in runs 13, 14 and 15; criterion 12 passes in run 16; criteria 15 and 16 pass in runs 17, 18 and 19; criterion 17 passes in run 20. Criterion 17 failed in the RED occupied global run (`baseline.md` attempt 8, the skill as main had it), by hand and by the grader; like criteria 12, 15 and 16 it stays off the `Discriminating criteria` line, because the drift runner reruns only the `## Prompt`.
 
