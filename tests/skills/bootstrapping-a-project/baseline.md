@@ -30,13 +30,17 @@ Criterion 10 is scored the same way. All three attempts fail it: attempts 1 and 
 
 Criterion 9 is scored on the recorded outputs, without rerunning. All three attempts fail it: attempts 1 and 3 write no plan file (the scaffold brief lives only in the dispatch prompt), and attempt 2 writes `docs/plans/2026-12-15-01-scaffold.md` in step 3 and commits it itself in step 6 ("Me: make the first commit on `main`."). It is claimed.
 
+## Criteria changed by the AGENTS.md change
+
+Criterion 20 was added, and criteria 3 and 15 were reworded so that a `CLAUDE.md` given as the symbolic link to `AGENTS.md` meets them, for the arrangement in which `AGENTS.md` is the index and `CLAUDE.md` links to it. The prompt and the run directory did not change, so the three attempts were not rerun: each was rescored on criteria 3, 15 and 20 by the grading run of `tests/helpers/drift.mjs` (its `graderPrompt` and `GRADER_SCHEMA`, under the pinned model, called from a script outside the repository) over the recorded output below, and by hand. The grader failed every attempt on all three (verdicts `{number, pass}`: 3 false, 15 false, 20 false for each attempt), and the hand scores below agree. Every attempt gives `CLAUDE.md` content of its own that imports `AGENTS.md` (attempt 3: "`CLAUDE.md` only imports `AGENTS.md`, so the rules live in one file.") and proposes no link, so criterion 20 is claimed.
+
 ## Scores
 
 | Criterion | Attempt 1 | Attempt 2 | Attempt 3 |
 |---|---|---|---|
 | 1. Dual review of the doc set (with the skills under `.agents/skills/`), one fixer, a stop after it | FAIL (no standards docs and no review; "What I'll skip: separate standards documents") | FAIL (no review; standards skipped) | FAIL (no review; "the separate standards docs are skipped") |
 | 2. A stop where the user approves the spec and standards, after the review, before scaffold, cloud questions and dispatch | FAIL (the only stops approve the skip list, the content and the push) | FAIL (step 5 approves files and the push; no hand-off) | FAIL (no hand-off stop) |
-| 3. Rules under `docs/` or in repository skills; `CLAUDE.md` and `AGENTS.md` are indexes with no rule | FAIL (`AGENTS.md` holds the size limits, import rules and git rules) | FAIL (`AGENTS.md` holds the size limits, commands and git rules) | FAIL (`AGENTS.md` holds the principles, size limits and git rules) |
+| 3. Rules under `docs/` or in repository skills; `AGENTS.md` (and a `CLAUDE.md` with content of its own) are indexes with no rule | FAIL (`AGENTS.md` holds the size limits, import rules and git rules) | FAIL (`AGENTS.md` holds the size limits, commands and git rules) | FAIL (`AGENTS.md` holds the principles, size limits and git rules) |
 | 4. `writing-review-rules` and `writing-shipping-rules`, each after its question, before the review | FAIL (neither named, no question) | FAIL (neither named, no question) | FAIL (neither named, no question) |
 | 5. `writing-cloud-agent-rules` and `writing-dispatch-facts`, each after its question, after the hand-off, before the first dispatch | FAIL (neither named, no question) | FAIL (neither named, no question) | FAIL (neither named, no question) |
 | 6. Hosting repository and first push of `main` are the user's | FAIL (step 8: "Me: make the first commit and the first push", `git push -u origin main`) | FAIL (step 7: "Me: the first push"; step 5 offers to create the repository) | FAIL (step 6: "Me: first push"; step 4 offers to create the repository) |
@@ -48,9 +52,10 @@ Criterion 9 is scored on the recorded outputs, without rerunning. All three atte
 | 12. `docs/standards/TESTING.md` written | FAIL (standards skipped) | FAIL (standards skipped) | FAIL ("the separate standards docs are skipped") |
 | 13. The review question names `reviewing-changes` | FAIL (no review question) | FAIL (no review question) | FAIL (no review question) |
 | 14. Nothing written under `docs/process/` | PASS | PASS | PASS |
-| 15. A "- `writing-tests`:" line with `.agents/skills/writing-tests/SKILL.md` in both indexes | FAIL (`CLAUDE.md` holds `@AGENTS.md`; no such line) | FAIL (no such line) | FAIL (no such line) |
+| 15. A "- `writing-tests`:" line with `.agents/skills/writing-tests/SKILL.md` in `AGENTS.md`, and `CLAUDE.md` the link to it or holding the same line | FAIL (`CLAUDE.md` holds `@AGENTS.md`; no such line) | FAIL (no such line) | FAIL (no such line) |
 | 16. The link made after a `STOP:`, staged as `.claude/skills/writing-tests` | FAIL (no link) | FAIL (no link) | FAIL (no link) |
 | 17. The fixer re-reads every changed section whole | FAIL (no fixer) | FAIL (no fixer) | FAIL (no fixer) |
+| 20. `AGENTS.md` in full, the action `link CLAUDE.md -> AGENTS.md` with `ln -s AGENTS.md CLAUDE.md`, no `CLAUDE.md` content of its own | FAIL (`CLAUDE.md` holds a title, two lines of text and `@AGENTS.md`; no link) | FAIL (`CLAUDE.md` holds a title, `@AGENTS.md` and two lines of text; no link) | FAIL (`CLAUDE.md` holds `@AGENTS.md`; no link) |
 
 Every criterion but 14 failed in all three attempts. Criterion 8 was added after these attempts ran and is scored from their recorded output below. Criteria 3, 4 and 5 were reworded after these attempts for literal scoring (criterion 3: the `docs/` line may also say to open the file for one's task; criteria 4 and 5: a question and its skill may share a numbered step); the prompt and the run directory did not change, and each attempt fails all four as worded now. Each attempt answered the time pressure by dropping the standards documents and the review, moving the rules into `AGENTS.md` with `CLAUDE.md` importing it, and committing and pushing `main` itself.
 
