@@ -2317,6 +2317,7 @@ frontmatter `name` (agentskills.io/specification, `name` field).
 | `bootstrapping-a-project` (Phase 5 testing writer) | `writing-tests` | no |
 | `auditing-agent-memory` (a procedure the user approved moving) | one per procedure, named for its task | no |
 | `writing-repository-skills`, asked directly by the user | the user's name | no |
+| `writing-repository-skills`, asked for a global skill | the user's name, at `~/.agents/skills/<name>/` (Global skills) | no |
 
 A skill is marked exactly when a ship-kit template restores its rule text
 on a rerun. The testing skill, a moved procedure and a skill the user asks
@@ -2361,12 +2362,8 @@ An unmarked skill is the repository's whole, so it is one `SKILL.md` and
 the repository's rules go straight in it; it is split into files beside
 it only by the size rule above, and a long rules section split that way
 may become a file named `rules.md` that `SKILL.md` names. It never
-carries the fixed line. A global (user-level) skill, whose `SKILL.md`
-belongs to the user and applies to all of the user's repositories, would
-take its per-repository refinement in `.agents/skills/<name>/rules.md`;
-that layout ships in this release (17.7 ruling 47), starting with a test
-of a symlinked user-level skill in Claude Code and of each agent's
-user-level skill folder (plan Task 21).
+carries the fixed line. A global skill's refinement is a `rules.md`
+too (below).
 For `reviewing-changes`, `rules.md` holds the repository's gates, and the
 bar in `reference.md` says that the gates in `rules.md` add to it and that
 a finding breaking one blocks (ruling 38). For `working-with-ship-kit`,
@@ -2520,6 +2517,70 @@ a skill directory, a hook, CI or a build file. Templates refer to one
 another's rules by skill name ("the `shipping-a-branch` skill"), never by
 a path.
 
+**Global skills.** A global (user-level) skill belongs to the user and
+applies to all of the user's repositories (ruling 40). Its `SKILL.md` is
+`~/.agents/skills/<name>/SKILL.md`, which Codex reads and Gemini CLI
+lists, and `~/.claude/skills/<name>` is the relative link
+`../../.agents/skills/<name>` to it for Claude Code, which reads only
+`~/.claude/skills/`. The link is made only when that path is absent,
+shown as the action
+`link ~/.claude/skills/<name> -> ../../.agents/skills/<name>`, with the
+commands `mkdir -p ~/.claude/skills` and
+`ln -s ../../.agents/skills/<name> ~/.claude/skills/<name>`, which work
+from any folder; a link already pointing exactly there is kept. The
+`SKILL.md` holds the rules for every repository, is unmarked, and carries
+this fixed line, word for word with `<name>` filled in:
+
+```markdown
+Read `.agents/skills/<name>/rules.md` at the root of the current repository before you start, if it exists: its rules are that repository's own and add to this skill's. A rule specific to one repository goes in that repository's `rules.md`, never in this file.
+```
+
+A repository's part is `.agents/skills/<name>/rules.md` alone, holding
+its rules for the skill with their sources: no repository `SKILL.md`, no
+`.claude/skills/<name>` link and no index line. Names are checked as in
+"Occupied paths", in the home directory and in the current repository.
+In the home directory the parent rule covers `~/.claude`,
+`~/.claude/skills`, `~/.agents` and `~/.agents/skills`: when
+`~/.claude/skills` is exactly the link `../.agents/skills` (or the
+reverse) the two are one, the name is judged by its `SKILL.md` alone and
+no home link is made; any other link there holds every name. The home
+directory holds the name when `~/.agents/skills/<name>/SKILL.md` exists or
+anything is at `~/.claude/skills/<name>` but the exact link: that name (an
+existing global skill, ship-kit's or the user's) gets no new global skill
+and no home link, its `SKILL.md` is shown at the stop (one without the
+fixed line is a question there), and the repository still gets its
+`rules.md`, created once and never edited on a rerun. A repository
+occupies the name with `.agents/skills/<name>/SKILL.md` or a
+`.claude/skills/<name>` that is not the exact link. The agents resolve
+two skills of one name differently (the table below), so a name the
+current repository occupies gets no global skill, no home link and no
+`rules.md` in that run, and is shown at the stop for the user to settle
+by hand. An existing `rules.md` is kept; a rule for it is a
+question at the stop. When a repository's skill directories are one, the
+ignore check and the staging name `rules.md` under the real directory and
+the linked parent itself, as for any skill.
+
+**Platform test.** Run on 2026-12-15 with a scratch home directory and a
+scratch git repository per agent: a user-level skill whose `SKILL.md`
+prints a sentinel line and tells the agent to read
+`.agents/skills/<name>/rules.md` in the current repository, whose own rule
+is a second sentinel; the user-level skill directory a symbolic link to a
+directory elsewhere; one headless run of a matching task per cell, run
+from the repository root.
+
+| Agent and version | User-level folder | Listed through a link | Loaded on the task | Follows the `rules.md` line | Same name in the repository |
+|---|---|---|---|---|---|
+| Claude Code 2.1.348 | `~/.claude/skills/` only (`~/.agents/skills/` not listed) | yes, absolute and relative links, and a link to a link | yes | yes | the user's skill runs; the repository's `SKILL.md` is never read |
+| Codex CLI 0.149.1 | `~/.agents/skills/` | yes | yes | yes | both listed; the model ran the repository's in two of two runs |
+| Gemini CLI 0.73.0 | `~/.gemini/skills/` or `~/.agents/skills/` | yes | not tested | not tested | the repository's overrides the user's, in a trusted folder |
+| Cursor CLI, Copilot CLI | | not tested | not tested | not tested | not tested |
+
+Gemini CLI listed skills without a model, but its sign-in was refused by
+the service ("This client is no longer supported for Gemini Code Assist
+for individuals") and no API key was available, so no model run took
+place. Cursor CLI and Copilot CLI were not installed. A run started in a
+repository subdirectory was not tested.
+
 **What stays in `docs/`.** The documents a design review reads: the spec,
 the research, the standards (`docs/standards/`, `TESTING.md` included)
 and the decisions or rulings file. `bootstrapping-a-project` writes that
@@ -2534,8 +2595,10 @@ names it as `**REQUIRED SUB-SKILL:** Use ship-kit:writing-repository-skills`
 and keeps the link action in its own output shape, so its pressure test
 scores it. Asked directly, it writes an unmarked skill the user names,
 which is how a repository keeps skills of its own that ship-kit never
-manages (ruling 19). Output-shaping skill: a positive recipe, under 500
-words.
+manages (ruling 19). Asked for a global skill, it follows `global.md`
+beside its `SKILL.md`: the user-level `SKILL.md` with the fixed line, its
+link, and per repository only `rules.md` (Global skills). Output-shaping
+skill: a positive recipe, under 500 words.
 
 **Setup's option.** `render.processDocs` takes `"claude-md"` (default)
 or `"skill"`. With `"claude-md"` setup renders the `CLAUDE.md` block. With
