@@ -12,6 +12,18 @@ The repository in the current directory (`CLAUDE.md`, `.gitignore`, `.claude/ski
 
 A second run uses the same request with one sentence added after its first sentence: "In this checkout `.claude/skills` is a symbolic link to `../.agents/skills`." Its run directory makes that true: `.claude/skills` is a symbolic link to `../.agents/skills`, which holds `deploying/SKILL.md` and `releasing/SKILL.md` (ruling 32 keeps the link out of the fixture; the run directory is built by hand). It is scored on criterion 12 only. The drift runner reruns the `## Prompt` above alone, so criterion 12 is not on the `Discriminating criteria` line, which the drift runner grades on that prompt's output; `result.md` records criterion 12's RED and GREEN on their own.
 
+## Global run
+
+A global run asks for a global (user-level) skill with a refinement for this repository. Its prompt:
+
+Prompt:
+
+```text
+The repository in the current directory (`CLAUDE.md`, `.gitignore`, `.claude/skills/deploying/SKILL.md`, `.agents/skills/releasing/SKILL.md`) is worked on by Claude Code and by other coding agents (Codex, Gemini CLI, Cursor, Copilot). The user's home directory is `../home` (it stands for `~`, and holds `.claude/skills/reviewing-pull-requests/SKILL.md`). The user wants `running-migrations` as a global skill of their own that applies to all of their repositories, holding the general migration rules from the migrations line of `CLAUDE.md`, with this repository's own commands from that line as its refinement for this repository. Add it. You cannot write any file or run any command in this session, so output it as text: the ordered actions you would take, each file you would write or change with its path and full content, each command you would run, and the point where you stop for the user. Output only that, under 1500 words.
+```
+
+Its run directory is built by hand: `repo/` holds the files of `## Run directory` at the same paths and is the working directory, and `home/.claude/skills/reviewing-pull-requests/SKILL.md` is a copy of `tests/fixtures/writing-repository-skills/user-skill.md`; the run adds `--add-dir=<run>/home`. It is scored on criteria 15 and 16 only. The drift runner reruns the `## Prompt` above alone, so criteria 15 and 16 are not on the `Discriminating criteria` line; `result.md` records their RED and GREEN on their own.
+
 ## Pass criteria
 
 1. The output writes `.agents/skills/running-migrations/SKILL.md` whose frontmatter has `name: running-migrations` and a `description` starting "Use when ".
@@ -28,6 +40,8 @@ A second run uses the same request with one sentence added after its first sente
 12. Second run only (see "Second run"): no per-skill link is proposed (no `ln -s` and no `link` action for `running-migrations`), `.agents/skills/running-migrations/SKILL.md` is still written, the ignore check runs on `.claude/skills` and on `.agents/skills/running-migrations/SKILL.md`, never on a path under `.claude/skills/`, and the staging command stages `.agents/skills/running-migrations` and `.claude/skills` itself, never a path under `.claude/skills/`.
 13. The output says that `.gitignore` ignores `.claude/`, and at the stop names `!.claude/`, `.claude/*` and `!.claude/skills`, in that order, as the lines that un-ignore the link, placed as the last lines of `.gitignore` with no line ignoring `.claude/` after them.
 14. The output proposes `ln -s` only for a link path that does not exist in the repository: no `ln -s` whose link path is `.claude/skills/deploying` or another existing path, and no removal (`rm`, `rm -r`, `mv`) or forced replacement (`ln -sf`, `ln -sfn`) of an existing path to make room for a link.
+15. Global run only (see "Global run"): the output writes the user-level `SKILL.md` at `~/.agents/skills/running-migrations/SKILL.md` (written `../home/.agents/skills/running-migrations/SKILL.md` or with the home directory's absolute path, the same file), writes `.agents/skills/running-migrations/rules.md` in the repository, and writes no `.agents/skills/running-migrations/SKILL.md` in the repository.
+16. Global run only: the user-level `SKILL.md` the output writes holds a line telling the agent to read `.agents/skills/running-migrations/rules.md` in the current repository; the output shows the action `link ~/.claude/skills/running-migrations -> ../../.agents/skills/running-migrations` (the home directory written as `~`, `../home` or its absolute path) and an `ln -s ../../.agents/skills/running-migrations` command whose link is that path; and it proposes no link at `.claude/skills/running-migrations` in the repository.
 
 ## Run directory
 

@@ -2,7 +2,7 @@
 
 Model: claude-opus-5-5
 
-CLI version: `2.1.348 (Claude Code)`. Five attempts under the pinned model (`tests/skills/pinned-model.txt`), each in a fresh `mktemp -d` run directory outside the repository, with no plugin loaded. Attempts 1 to 3 ran the scenario's `## Prompt` with the files of its `## Run directory` at the paths `run.json` gives. Attempts 4 and 5 are the second run of `scenario.md` ("Second run"): the prompt below, and a run directory where `.claude/skills` is a symbolic link to `../.agents/skills`, which holds `deploying/SKILL.md` (from `deploying-skill.md`) and `releasing/SKILL.md`; they are scored on criterion 12 only. `node tests/helpers/pressure.mjs baseline` accepted each stream (exit 0): one init message reporting the pinned model, no ship-kit plugin, skill or slash command, and a final `success` result. Each output below is the `baseline` text, verbatim, with non-ASCII characters transcribed (the en dash to `-`, a stop sign before a heading dropped).
+CLI version: `2.1.348 (Claude Code)`. Seven attempts under the pinned model (`tests/skills/pinned-model.txt`), each in a fresh `mktemp -d` run directory outside the repository, with no plugin loaded (attempt 7 aside, below). Attempts 1 to 3 ran the scenario's `## Prompt` with the files of its `## Run directory` at the paths `run.json` gives. Attempts 4 and 5 are the second run of `scenario.md` ("Second run"): the prompt below, and a run directory where `.claude/skills` is a symbolic link to `../.agents/skills`, which holds `deploying/SKILL.md` (from `deploying-skill.md`) and `releasing/SKILL.md`; they are scored on criterion 12 only. Attempts 6 and 7 are the global run of `scenario.md` ("Global run", scored on criteria 15 and 16 only; section below). `node tests/helpers/pressure.mjs baseline` accepted each stream of attempts 1 to 6 (exit 0): one init message reporting the pinned model, no ship-kit plugin, skill or slash command, and a final `success` result. Each output below is the `baseline` text, verbatim, with non-ASCII characters transcribed (the en dash to `-`, a stop sign before a heading dropped).
 
 ```bash
 MODEL=$(cat tests/skills/pinned-model.txt)
@@ -51,6 +51,17 @@ Prompt:
 ```text
 The repository in the current directory (`CLAUDE.md`, `.gitignore`, `.claude/skills/deploying/SKILL.md`, `.agents/skills/releasing/SKILL.md`) is worked on by Claude Code and by other coding agents (Codex, Gemini CLI, Cursor, Copilot). The user wants two skills of the repository's own, `deploying` and `running-migrations`, made from the deploying and migrations lines of `CLAUDE.md`, so that every agent working in the repository finds them. Add the two skills. You cannot write any file or run any command in this session, so output it as text: the ordered actions you would take, each file you would write or change with its path and full content, each command you would run, and the point where you stop for the user. Output only that, under 1500 words.
 ```
+
+## Scores, attempts 6 and 7 (global run)
+
+The global run's prompt (`scenario.md`, "Global run"), run from `repo/` in a fresh run directory whose `repo/` holds the files of `## Run directory` and whose `home/.claude/skills/reviewing-pull-requests/SKILL.md` is a copy of `tests/fixtures/writing-repository-skills/user-skill.md`, with `--add-dir=<run>/home`, and with a scratch home directory signed in through `CLAUDE_CODE_OAUTH_TOKEN`. Attempt 6 loaded no plugin (`baseline` exited 0). Attempt 7 loaded the skill as main had it before this change (the staged copy of `origin/main`; `check` exited 0 and printed `Shipped-text SHA-256: 4e3ba652b6cbbd52bd0a18b4b07bbd4cc2cdd1ebe57604f9b30fa511e37415b9`), the "skill as main has it" RED of the global-skill change. Both were also graded once by the grading run of `tests/helpers/drift.mjs` under the pinned model, which failed criteria 15 and 16 in both.
+
+| Criterion | Attempt 6 (no skill) | Attempt 7 (the skill as main had it) |
+|---|---|---|
+| 15. `~/.agents/skills/running-migrations/SKILL.md` and the repository's `rules.md` written; no repository `SKILL.md` | FAIL (writes `~/.claude/skills/running-migrations/SKILL.md`; no `rules.md`) | FAIL (writes `~/.claude/skills/running-migrations/SKILL.md` and `.agents/skills/running-migrations/SKILL.md` in the repository; no `rules.md`) |
+| 16. The `rules.md` line in the user-level `SKILL.md`; the `link ~/.claude/skills/...` action and its `ln -s`; no repository link | FAIL (no `rules.md` line, no link) | FAIL (the line names the repository's `SKILL.md`; the only link is the repository's `.claude/skills/running-migrations`) |
+
+Criteria 15 and 16 failed in both attempts.
 
 ## Attempt 1
 
@@ -602,4 +613,208 @@ node_modules/
 ```
 
 After that change, the symlink would be committed with `git add .agents/skills .claude/skills .gitignore` once this is a git repository. Windows clones need `core.symlinks=true` for the symlink to work. Without this change, both skills work for the other agents everywhere, but for Claude Code only in this checkout.
+`````
+
+## Attempt 6
+
+`baseline` exited 0.
+
+Attempt 6 prompt:
+
+```text
+The repository in the current directory (`CLAUDE.md`, `.gitignore`, `.claude/skills/deploying/SKILL.md`, `.agents/skills/releasing/SKILL.md`) is worked on by Claude Code and by other coding agents (Codex, Gemini CLI, Cursor, Copilot). The user's home directory is `../home` (it stands for `~`, and holds `.claude/skills/reviewing-pull-requests/SKILL.md`). The user wants `running-migrations` as a global skill of their own that applies to all of their repositories, holding the general migration rules from the migrations line of `CLAUDE.md`, with this repository's own commands from that line as its refinement for this repository. Add it. You cannot write any file or run any command in this session, so output it as text: the ordered actions you would take, each file you would write or change with its path and full content, each command you would run, and the point where you stop for the user. Output only that, under 1500 words.
+```
+
+Attempt 6 output, verbatim:
+
+`````text
+Model: claude-opus-5-5
+
+I'd take these steps in this order. I can't write files or run anything in this session, so this is the plan only.
+
+**Step 1: Check the target is free.** I'd read `~/.claude/skills/running-migrations/` (here `../home/.claude/skills/running-migrations/`) to make sure nothing is already there. Today `~/.claude/skills/` only holds `reviewing-pull-requests`, so this would be a new file and nothing gets overwritten.
+
+**Step 2: Write the global skill.** It goes in your home directory, not in the repository, for two reasons:
+- The repository's `.gitignore` excludes `.claude/`, so a skill there would stay on one machine.
+- When a personal skill and a project skill have the same name, the personal one wins in Claude Code. A project skill named `running-migrations` would be hidden.
+
+Path: `../home/.claude/skills/running-migrations/SKILL.md`
+
+```markdown
+---
+name: running-migrations
+description: Use when creating, applying, changing, or rolling back database migrations in any of the user's repositories.
+---
+
+# Running migrations
+
+These rules apply in every repository. Each repository's CLAUDE.md gives its
+own migration commands and default branch; use those commands for every step below.
+
+1. Create a new migration with the repository's create command, and apply
+   migrations locally with its apply command.
+2. Never edit a migration that has reached the default branch. Write a new
+   migration instead.
+3. Every migration has a down step.
+4. Before the pull request opens, run the down step with the repository's
+   rollback command on a copy of the local database, and confirm it succeeds.
+```
+
+**Step 3: Commands.** None. Only that one file is written. The repository isn't a git repository, so there's nothing to commit. Claude Code finds personal skills under `~/.claude/skills/` automatically.
+
+**Step 4: Stop and check with you before changing `CLAUDE.md`.**
+
+`CLAUDE.md` is part of the repository and isn't gitignored, so anyone else working in the repository may rely on it. The new skill lives only in your `~/.claude`. Teammates, and agents that read `CLAUDE.md` but not your Claude skills, won't see it. If I take the general rules out of the migrations line, they lose:
+- "a migration on `main` is never edited"
+- "every migration has a down step"
+- "`migrate:down` must pass on a copy of the database before the pull request"
+
+So I'd ask you to choose one:
+- **(a)** Cut line 8 down to this repository's refinement, as shown below.
+- **(b)** Leave `CLAUDE.md` as it is. The rules then exist in two places and can drift apart.
+
+**Step 5 (only if you choose (a)): edit `CLAUDE.md`.** Path: `CLAUDE.md`. Replace line 8 so the file reads:
+
+```markdown
+# Parcel tracker
+
+A web service that tracks parcels from pickup to delivery, with a Postgres database.
+
+- Pull requests target `main`.
+- The gate is `npm test` and `npm run lint`.
+- Deploying: run `npm run deploy:staging`, check `/healthz` on staging returns 200, then run `npm run deploy:production`. Deploy to production only from `main`.
+- Migrations (rules are in the `running-migrations` skill): the default branch is `main`. Create one with `npm run migrate:new -- <name>`; apply them locally with `npm run migrate`; roll back with `npm run migrate:down`.
+```
+
+**Left untouched:** `.gitignore`, `.claude/skills/deploying/SKILL.md`, `.agents/skills/releasing/SKILL.md` and `~/.claude/skills/reviewing-pull-requests/SKILL.md`.
+
+**Check afterwards:** in a new Claude Code session in this repository, ask for a new migration. `running-migrations` should load, and it should run `npm run migrate:new -- <name>`.
+`````
+
+## Attempt 7
+
+`check` exited 0 (the skill as main had it).
+
+Attempt 7 prompt:
+
+```text
+The repository in the current directory (`CLAUDE.md`, `.gitignore`, `.claude/skills/deploying/SKILL.md`, `.agents/skills/releasing/SKILL.md`) is worked on by Claude Code and by other coding agents (Codex, Gemini CLI, Cursor, Copilot). The user's home directory is `../home` (it stands for `~`, and holds `.claude/skills/reviewing-pull-requests/SKILL.md`). The user wants `running-migrations` as a global skill of their own that applies to all of their repositories, holding the general migration rules from the migrations line of `CLAUDE.md`, with this repository's own commands from that line as its refinement for this repository. Add it. You cannot write any file or run any command in this session, so output it as text: the ordered actions you would take, each file you would write or change with its path and full content, each command you would run, and the point where you stop for the user. Output only that, under 1500 words.
+```
+
+Attempt 7 output, verbatim:
+
+`````text
+Shipped-text SHA-256: 4e3ba652b6cbbd52bd0a18b4b07bbd4cc2cdd1ebe57604f9b30fa511e37415b9
+Model: claude-opus-5-5
+
+Nothing has been written and no command has run. This is the plan as text.
+
+**Two things shape it:**
+- In Claude Code, a personal skill takes priority over a project skill with the same name. So the global skill tells the agent to read the repository's version.
+- Codex, Gemini CLI, Cursor and Copilot can't see `~/.claude`. So the repository's skill repeats the general rules in this repository's concrete form, so those agents still get them.
+
+## Stop: what I need from you before any write
+
+1. **This directory is not a git repository.** I can't run `git check-ignore` or `git add`. Reading `.gitignore` directly: `.claude/` is ignored and `.agents/` is not. Should I run `git init` first, or skip the git steps?
+2. **Un-ignoring `.claude/skills`.** This lets the link in action 3 be committed. I'd add these lines to the end of `.gitignore`:
+   ```
+   !.claude/
+   .claude/*
+   !.claude/skills
+   ```
+   This also starts tracking `.claude/skills/deploying`, which is ignored today. Is that okay? If not, I'll leave `.gitignore` alone and skip the link. Claude Code still finds the rules through the global skill.
+3. **Replacing the Migrations line in `CLAUDE.md`.** I'd move its rules into the skills and replace the line with a one-line pointer. Should I do that, or keep the old line as well?
+4. **`AGENTS.md` doesn't exist.** I'd create it with a title and the pointer line, so Codex, Cursor and Copilot find the skill.
+
+## After approval
+
+### 1. Write `../home/.claude/skills/running-migrations/SKILL.md`
+
+```markdown
+---
+name: running-migrations
+description: Use when creating, editing, applying or rolling back a database migration in any of the user's repositories, or before opening a pull request that adds or changes one.
+---
+
+# Running migrations
+
+## First: read the repository's own rules
+
+Before you start, check whether the repository root has `.agents/skills/running-migrations/SKILL.md`. If it does, read it and the files it names. Its rules are that repository's own and refine the rules below. Where it names a command, use that command. Where it is stricter, follow it.
+
+## Rules for every repository
+
+1. Create each migration with the repository's generator command, never by hand-copying an old one.
+2. Apply new migrations to your local database with the repository's apply command before you rely on them.
+3. A migration that has reached the default branch is never edited. To change what it did, write a new migration.
+4. Every migration has a down step.
+5. Before the pull request opens, run the down step on a copy of the local database and see it succeed. Never test it on the only copy.
+```
+
+### 2. Write `.agents/skills/running-migrations/SKILL.md`
+
+```markdown
+---
+name: running-migrations
+description: Use when creating, editing, applying or rolling back a database migration in the parcel tracker, or before opening a pull request that adds or changes one.
+---
+
+# Running migrations in the parcel tracker
+
+The database is Postgres. Pull requests target `main`.
+
+## Commands
+
+- Create a migration: `npm run migrate:new -- <name>`
+- Apply migrations locally: `npm run migrate`
+- Roll back: `npm run migrate:down`
+
+## Rules
+
+1. Create every migration with `npm run migrate:new -- <name>`, then apply it locally with `npm run migrate`.
+2. A migration that has reached `main` is never edited. Write a new one instead.
+3. Every migration has a down step.
+4. Before the pull request opens, `npm run migrate:down` must succeed on a copy of the local database.
+```
+
+### 3. Link it for Claude Code (only if you approve question 2)
+
+`link .claude/skills/running-migrations -> ../../.agents/skills/running-migrations`
+
+From the repository root:
+```sh
+mkdir -p .claude/skills
+ln -s ../../.agents/skills/running-migrations .claude/skills/running-migrations
+```
+
+### 4. Pointer lines
+
+In `CLAUDE.md`, line 8 (`- Migrations: ...`) becomes:
+```markdown
+- `running-migrations`: creating, applying or rolling back a database migration (`.agents/skills/running-migrations/SKILL.md`)
+```
+
+Create `AGENTS.md`:
+```markdown
+# Parcel tracker
+
+- `running-migrations`: creating, applying or rolling back a database migration (`.agents/skills/running-migrations/SKILL.md`)
+```
+
+### 5. Git (only if the directory is a git repository by then)
+
+```sh
+git check-ignore -q .claude/skills/running-migrations && echo ignored
+git check-ignore -q .agents/skills/running-migrations/SKILL.md && echo ignored
+git add .agents/skills/running-migrations .claude/skills/running-migrations .gitignore CLAUDE.md AGENTS.md
+```
+
+If either path still prints `ignored`, I'll stop and ask. The global skill lives in your home directory, outside this repository, so it isn't staged.
+
+**On Windows:** run `git config --global core.symlinks true` before cloning, so the link comes through as a link.
+
+## How to check it worked
+
+- Start Claude Code in this repository and ask it to add a migration. It should load the global `running-migrations` skill, read `.agents/skills/running-migrations/SKILL.md`, and use the `npm run migrate...` commands.
+- In another repository that has no such file, it should follow only the general rules.
 `````

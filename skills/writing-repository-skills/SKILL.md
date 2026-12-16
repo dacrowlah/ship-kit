@@ -1,15 +1,17 @@
 ---
 name: writing-repository-skills
-description: Use when adding a skill to a repository (its own procedure, process rules or how-to that every agent working in it should find), when another skill writes a skill into a repository, or when a repository skill must be readable by Claude Code and by other coding agents such as Codex, Gemini CLI, Cursor or Copilot.
+description: Use when adding a skill to a repository (its own procedure, process rules or how-to that every agent working in it should find), when another skill writes a skill into a repository, when a repository skill must be readable by Claude Code and by other coding agents such as Codex, Gemini CLI, Cursor or Copilot, or when a user asks for a global (user-level) skill for all of their repositories with per-repository refinements.
 ---
 
 # Writing repository skills
+
+Asked for a global (user-level) skill, one for all of the user's repositories, follow `global.md` beside this file instead of sections 1 to 3.
 
 ## 1. Check the paths
 
 `.claude`, `.claude/skills`, `.agents` and `.agents/skills` are each absent or a real directory. When `.claude/skills` is the link `../.agents/skills` (or `.agents/skills` the link `../.claude/skills`), the two are one: judge each name by its `SKILL.md` alone and make no per-skill link. Any other link there, absolute included, occupies every name.
 
-Per name, `.agents/skills/<name>` is free when it holds no `SKILL.md` or one with the calling skill's marker (a `rules.md` alone leaves it free); `.claude/skills/<name>` is free when absent or a link to exactly `../../.agents/skills/<name>`. An occupied name gets no skill, link or index line in this run, whatever the user answers or moves; the stop shows its path and `SKILL.md` for the user to settle by hand.
+Per name, `.agents/skills/<name>` is free when it holds no `SKILL.md` or one with the calling skill's marker (a `rules.md` alone leaves it free); `.claude/skills/<name>` is free when absent or a link to exactly `../../.agents/skills/<name>`. An occupied name gets no skill, link, index line or command, in this run or planned for a later one, whatever the user answers or moves; the stop shows its path and `SKILL.md` for the user to settle by hand, with no command for it.
 
 ## 2. Write the skill
 
@@ -25,7 +27,7 @@ Per name, `.agents/skills/<name>` is free when it holds no `SKILL.md` or one wit
 
 ## 3. Link and index it
 
-Only when `.claude/skills/<name>` is absent, from the repository root; the plan shows the action as the line `link .claude/skills/<name> -> ../../.agents/skills/<name>`, word for word:
+Only when `.claude/skills/<name>` is absent. The plan shows the action as a line of its own, word for word and not a heading: `link .claude/skills/<name> -> ../../.agents/skills/<name>`. Then the commands, from the repository root:
 
 ```sh
 mkdir -p .claude/skills
