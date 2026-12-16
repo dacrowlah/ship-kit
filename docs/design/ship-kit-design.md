@@ -1868,10 +1868,9 @@ agent memory, and write an optional memory write gate, and a tenth,
 `auditing-repository-skills`, that plans how a repository's existing
 skills and instructions fit ship-kit. Cloud routines read
 only the repository, never the user's own setup, so a repository's process
-rules live in its own repository skills (17.8); `CLAUDE.md` and
-`AGENTS.md` stay thin indexes, amended by 17.8 ruling 57: a repository's
-own general rules live in a real `AGENTS.md` beside the skill index
-lines, and `CLAUDE.md` is a relative link to it.
+rules live in its own repository skills (17.8); its own general rules
+live in a real `AGENTS.md` beside the skill index lines, and `CLAUDE.md`
+is a relative link to it (17.8 ruling 57).
 
 `simplifying-a-change` reads the author's own diff once, before the first
 review round, and writes its edits into that change's working tree. It
@@ -1890,7 +1889,8 @@ ledger shows the author already ran it. A recipe under 300 words.
 (other agents' stores are named only as places to check) and the target
 repository's `docs/`. Step 1 inventories each memory item; step 2
 proposes one destination per item from `placement.md`: a `docs/` file
-for a standard or a decision; a repository skill (17.8) for a procedure
+for a standard or a decision; `AGENTS.md` for a repository-wide rule
+(17.8 ruling 57); a repository skill (17.8) for a procedure
 or how-to; an issue; a pointer kept in memory; or deletion. Step 3
 stops for the user's approval, and only step 4, after approval, writes:
 the `docs/` files, repository skills and memory edits the user approved.
@@ -1915,6 +1915,8 @@ content carries the line `memory-because: <user|open-work|pointer>:
 `.claude/skills/`, `.agents/skills/`, `CLAUDE.md`, `AGENTS.md` and the
 other agent instruction files it finds, as they stand on the default
 branch, skipping ignored paths and git worktrees (rulings 68, 69). It
+resolves links before reading, so a file reached by two names gets one
+plan, under its real name. It
 splits a line that holds several rules into clauses and gathers every
 site that states one rule into one entry (rulings 60, 61), and sorts each
 rule as one of six kinds: overlapping a ship-kit skill (a rule moves into
@@ -1937,12 +1939,14 @@ skill whose shape breaks 17.8 (description length, no "Use when", body
 size) are flagged and not edited (rulings 62, 73). It writes one
 integration plan per file read, each entry with its source sites, kind,
 destination and action, and stops. The plans also propose: for a real
-`CLAUDE.md` holding rules, merging them into `AGENTS.md` and making
-`CLAUDE.md` a relative link to it (17.8 ruling 57); for an unmarked
-skill only under `.claude/skills/<name>/`, the link
+`CLAUDE.md` holding rules, making `AGENTS.md` the real file and
+`CLAUDE.md` a relative link to it, by the cases of 17.8 "Indexes"
+(ruling 57); for an unmarked skill only under `.claude/skills/<name>/`
+that the plan does not empty, the link
 `.agents/skills/<name> -> ../../.claude/skills/<name>`, its content
-unmoved (ruling 58); for an unmarked skill the plan empties, its
-deletion, as its own yes (ruling 71). The stop also lists each unmerged
+unmoved, under the conditions of ruling 58; for an unmarked skill the
+plan empties, its deletion, as its own yes, and no link (ruling 71).
+Each new link gets 17.8 ruling 24's ignore check and staging line. The stop also lists each unmerged
 branch that edits a file the audit read (ruling 68) and carries each
 called writer's "missing skill" question through as a question to run
 that writer (ruling 72). On the user's yes to a file's plan it applies
@@ -2175,7 +2179,15 @@ quoted words verbatim:
     not follow every instruction in it (it left out the skill's sentinel
     line). The reverse link works for discovery by both. Ruling: the
     audit proposes that reverse link, with the content left where it is,
-    and makes it on the user's yes.
+    and makes it on the user's yes, only when neither skill directory is
+    a link to the other (17.8 ruling 23) and nothing exists at
+    `.agents/skills/<name>` (checked with `lstat`, so a link or a file
+    counts); it runs `mkdir -p .agents/skills` first, checks
+    `git check-ignore -q .agents/skills/<name> .claude/skills/<name>/SKILL.md`,
+    and stages `git add .agents/skills/<name>`; any other occupant makes
+    the name occupied. Of the two directions the owner
+    allowed, the reverse one is chosen because the content stays where
+    the repository keeps it.
 59. Asked whether a rule that refines a user-level skill is a kind of its
     own: "Yes, add the sixth kind". Such a rule goes to
     `.agents/skills/<that skill>/rules.md`, the user-level layout 17.8
@@ -2201,7 +2213,9 @@ reason (the plan words them the same way):
     need a destination the audit cannot choose.
 63. A fact the audit finds in an unmarked skill reaches that topic's
     writer as input with its source, and lands in the facts table, not
-    in `rules.md`; the writer reads it as stated at that source. Reason:
+    in `rules.md`; the writer reads it as stated at that source, and its
+    row's source reads "moved from `<path>`", as a value the writer
+    moves itself does. Reason:
     the audit never edits a marked `SKILL.md` and the writer never opens
     an unmarked skill (17.8 ruling 22), so without the hand-off the facts
     table shows "not yet established" beside a `rules.md` holding the
@@ -2213,7 +2227,8 @@ reason (the plan words them the same way):
     without the plugin.
 65. Stale means a named file, path, command or state presented as
     existing that does not exist on the audited tree, checked by a
-    command the plan names (`test -e`, `git ls-files`, `git remote -v`).
+    command the plan names against the default branch
+    (`git cat-file -e <default>:<path>`, `git ls-tree`, `git remote -v`).
     Reason: a definition the audit can check, with its evidence shown.
 66. Unenforced is not a kind. Reason: in a young repository nearly every
     rule has no check yet, so the kind would swallow the file; whether a
@@ -2224,6 +2239,8 @@ reason (the plan words them the same way):
     plan, not a defect.
 68. The audited tree is the default branch; each unmerged branch that
     edits a file the audit read is listed at the stop with those files.
+    The yes applies the plan to the default branch, with the working
+    tree on it.
     Reason: a plan applied to the default branch conflicts with those
     branches, and whether to merge them first is the user's call.
 69. The search for other agent instruction files skips ignored paths and
@@ -2234,7 +2251,8 @@ reason (the plan words them the same way):
     audited like any unmarked skill. Reason: ship-kit would have written
     it unmarked too, so no writer regenerates it either way.
 71. An unmarked skill the plan empties is proposed for deletion only as
-    its own yes; a skill still holding an open question is not empty.
+    its own yes, and gets no reverse link (ruling 58); a skill still
+    holding an open question is not empty.
     Reason: deleting a repository's file takes the user's word for that
     file.
 72. The stop carries each called writer's "missing skill" question
@@ -2245,12 +2263,18 @@ reason (the plan words them the same way):
     characters or not starting "Use when ", body over 500 words or 500
     lines) are flagged in its plan, not edited. Reason: the skill is the
     repository's (17.8 ruling 22); the audit proposes rule moves only.
-74. Order on a yes: each writer the plan calls runs first, then the audit
-    adds `rules.md` rows from unmarked skills (each only if absent), then
-    edits the unmarked skills, then removes from `CLAUDE.md`, `AGENTS.md`
-    and `docs/` what the writers left and the plan moves, then merges
-    what remains of a real `CLAUDE.md`, open questions included, into
-    `AGENTS.md`, and last makes the links and the approved deletions.
+74. Order on a yes: each writer the plan calls runs first; then the
+    audit adds every `rules.md` row the plan moves that no writer
+    carried, from any file it read (`CLAUDE.md`, `AGENTS.md`, `docs/`,
+    unmarked skills), each only if absent, creating a user-level skill's
+    repository `rules.md` where the plan needs one; then edits the
+    unmarked skills; then removes from `CLAUDE.md`, `AGENTS.md` and
+    `docs/` what the writers left and the plan moves; then merges into
+    `AGENTS.md` only the rule text and open questions left in a real
+    `CLAUDE.md`, dropping its title, description, index lines and setup's
+    managed block where `AGENTS.md` already holds them, so each index
+    line appears once; and last makes the links and the approved
+    deletions, by the cases of 17.8 "Indexes".
     Reason: three actors edit `CLAUDE.md`, and each step needs the one
     before it on disk.
 75. `writing-shipping-rules` gets the contradiction filter the other
@@ -2437,20 +2461,27 @@ affected. The stop says so in one line: on Windows, allow symbolic links
 core.symlinks true` before cloning. There is no copy fallback, because a
 copy drifts from the skill it copies.
 
-**Indexes.** `CLAUDE.md` and `AGENTS.md` are thin indexes: a description,
-then one line per repository skill and per `docs/` file, and no rule
-text. Amended by ruling 57 for a repository's own general rules: they
-live in a real `AGENTS.md`, after its description and beside its index
-lines, and `CLAUDE.md` is a relative symbolic link to it, made from the
-repository root with `ln -s AGENTS.md CLAUDE.md` and staged as
-`git add AGENTS.md CLAUDE.md`. A rule on a skill's topic still goes in
-that skill. Where a repository has a real `CLAUDE.md` holding rules,
-`auditing-repository-skills` (17.7) plans merging them into `AGENTS.md`
-and replacing `CLAUDE.md` with the link, on the user's yes;
-`bootstrapping-a-project` writes a new project that way from the start
-(ruling 77). The Windows line above applies to this link too: with
-`core.symlinks` false, `CLAUDE.md` checks out as a file holding the text
-`AGENTS.md`.
+**Indexes.** `AGENTS.md` is the repository's index and the home of its
+own general rules (ruling 57, amending ruling 25's "thin indexes"): a
+description, the repository's general rules, then one line per
+repository skill and per `docs/` file. A rule on a skill's topic still
+goes in that skill. `CLAUDE.md` is a relative symbolic link to it, made
+from the repository root with `ln -s AGENTS.md CLAUDE.md`, checked with
+`git check-ignore -q AGENTS.md CLAUDE.md` and staged as
+`git add AGENTS.md CLAUDE.md`. Where a repository has a real `CLAUDE.md`
+holding rules, `auditing-repository-skills` (17.7) plans, on the user's
+yes, by the links it finds: when both are real files, it merges
+`CLAUDE.md`'s rule text and open questions into `AGENTS.md`, then
+`git rm CLAUDE.md` and `ln -s AGENTS.md CLAUDE.md`; when `AGENTS.md` is a
+link to `CLAUDE.md`, it moves the file instead, with no merge:
+`rm AGENTS.md && git mv CLAUDE.md AGENTS.md && ln -s AGENTS.md CLAUDE.md`;
+when `CLAUDE.md` is already a link to `AGENTS.md`, nothing; when
+`CLAUDE.md` or `AGENTS.md` is a link anywhere else, it proposes nothing
+and the stop names the link. `bootstrapping-a-project` writes a new
+project this way from the start (ruling 77). A repository that keeps two
+real files keeps the same index lines in each. The Windows line above
+applies to this link too: with `core.symlinks` false, `CLAUDE.md` checks
+out as a file holding the text `AGENTS.md`.
 
 The test behind ruling 57, 2026-12-15: Claude Code 2.1.348, run live,
 and Codex 0.149.1, checked with `codex debug prompt-input` only because
@@ -2760,7 +2791,7 @@ Owner ruling on general rules, 2026-12-15, the quoted words verbatim:
     skill index lines, and `CLAUDE.md` is a relative symbolic link to it.
     Where a repository has a real `CLAUDE.md` with rules,
     `auditing-repository-skills`' plan merges them into `AGENTS.md` and
-    proposes the link, on the user's yes. This amends ruling 25 and the
+    proposes the link, on the user's yes, by the cases under "Indexes". This amends ruling 25 and the
     "Indexes" text for repository-wide rules; the Windows `core.symlinks`
     line stays.
 
@@ -2784,9 +2815,11 @@ Rulings that follow from ruling 57, one line each with its reason:
 79. A platform test that runs an agent in a scratch home (plan Task 21,
     and any later one) copies no credential file that holds a refresh
     token into it; a cell that needs a login uses a token from the
-    environment, or is skipped and recorded as skipped. Reason: on
-    2026-12-15 a test that copied such a file refreshed the token in the
-    scratch home, which likely invalidated the user's real login.
+    environment, or is skipped and recorded as skipped. It applies to
+    platform runs from 2026-12-15's later runs on; Task 21's recorded
+    run predates it, used copied credentials, and is not re-run. Reason:
+    on 2026-12-15 a test that copied such a file refreshed the token in
+    the scratch home, which likely invalidated the user's real login.
 
 ---
 
@@ -3580,7 +3613,7 @@ rc tag, so this release takes whichever patch is free (17.7 ruling 7).
 | 21 | global skills with per-repository refinements: the platform test recorded in 17.8, the worked-example gate, then `writing-repository-skills`; records re-run | tests pass at that commit; unmarked repository skills keep their shape | L | 9 |
 | 23 | `review/hunt-lists/design-shared.md` gains D21 with its format test and the 4.4, 9 and 24.1 counts; three skills that ship the list re-run GREEN | tests pass at that commit; reviewers hunt one more shape | M | 10 |
 | 25 | one adversarial seat per round for code and skill text, and the fold brief, in the review skills, `reviewing-design-documents`, bootstrapping's fixer and two writer templates (17.1, 17.5, 17.6); records re-run | tests pass at that commit; design review is unchanged | L | 11 |
-| 24 | `auditing-repository-skills` (17.7), its worked-example gate already run, with pressure test and fixture repository; the four writers take the audit's facts as input, and `writing-shipping-rules` gains the contradiction filter (17.7 rulings 63, 75); `MAX_RUNS` stays 40 (19 skills with records, 38 runs) | additive; nothing names the new skill until task 12b; the writers gain an input and a filter, records re-run | L | 12 |
+| 24 | `auditing-repository-skills` (17.7), its worked-example gate already run, with pressure test and fixture repository; the four writers take the audit's facts as input, `writing-shipping-rules` gains the contradiction filter, and `auditing-agent-memory` sends repository-wide rules to `AGENTS.md` (17.7 rulings 63, 75; 17.8 ruling 57); `MAX_RUNS` stays 40 (19 skills with records, 38 runs) | additive; nothing names the new skill until task 12b; the writers gain an input and a filter, records re-run | L | 12 |
 | 26 | `bootstrapping-a-project` writes `AGENTS.md` as the index and `CLAUDE.md` as a relative link to it (17.8 ruling 77); records re-run | tests pass at that commit; the skill is unreleased | L | 12 |
 | 11 | README skills table; version bump with `scripts/release/bump-version.mjs` under the version rule above | last task; every skill it lists is merged; the tag is created after the owner approves | S | 13 |
 
