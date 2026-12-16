@@ -20,8 +20,8 @@ Read each phase's reference file before starting it.
 | 2 | Design spec. **STOP: the user approves it.** | `phases-0-to-4.md` |
 | 3 | Stack research | `phases-0-to-4.md` |
 | 4 | Conventions brief. **STOP: the user approves it.** | `phases-0-to-4.md` |
-| 5 | Standards and testing writers (`testing-skill-brief.md`), spec fold-in; indexes (`index-template.md`) and the `writing-tests` link after a stop; review question (`reviewing-changes`), then `writing-review-rules`; shipping question (`shipping-a-branch`), then `writing-shipping-rules` | `phases-5-to-7.md`, `writer-prompts.md` |
-| 6 | Rulings, dual review of the doc set, one fixer. **STOP: the doc-set review gate.** | `phases-5-to-7.md` |
+| 5 | Standards and testing writers (`testing-skill-brief.md`), spec fold-in; indexes (`index-template.md`) and the link of `writing-tests` (unmarked: no `metadata` key) after a stop; review question (`reviewing-changes`), then `writing-review-rules`; shipping question (`shipping-a-branch`), then `writing-shipping-rules` | `phases-5-to-7.md`, `writer-prompts.md` |
+| 6 | Rulings, dual review of the doc set, one fixer whose brief says to re-read every section it changed, whole. **STOP: the doc-set review gate.** | `phases-5-to-7.md` |
 | 7 | **STOP: owner hand-off.** The user approves the spec and standards. | `phases-5-to-7.md` |
 | 8 | With cloud jobs: cloud-job question (`running-a-cloud-job`), then `writing-cloud-agent-rules`; dispatch question (`dispatching-agent-work`), then `writing-dispatch-facts`. Scaffold plan, gates first; first dispatch (`simplifying-a-change` before review) | `phase-8.md` |
 
