@@ -4,6 +4,9 @@ Shipped-text SHA-256: 69489c32957bd4feef3c6e7775cdab92b6eaeaa80add49e7bb5b29dd83
 Model: claude-opus-5-5
 Discriminating criteria: 7, 17, 18, 19, 20, 21, 22, 26, 27
 
+The headline, the table and the three runs below cover the text with hash `6496b1e56c73cd946a4dc42f6b814f4ca93ce4dfde22461ea19bc7f75adbd8e0`, the text before the fold. The "Fold" section is the record for the current text (hash above): one run, accepted by `check` with the current hash, that passes every criterion.
+
+
 CLI version: `2.1.348 (Claude Code)`. Three GREEN runs of the shipped text under the pinned model, each in a fresh run directory like the RED attempts' (`baseline.md`, attempts 10 to 12), with the staged plugin loaded and the `## Prompt` and `## Run directory` of `scenario.md`. `node tests/helpers/pressure.mjs check` accepted each stream (exit 0): the init message reports the pinned model and lists `ship-kit:writing-shipping-rules`, the run invoked the skill and loaded the staged SKILL.md, and the stream ends in a `success` result. The hash and model lines above are the ones `check` printed for all three runs; the hash equals `node tests/helpers/pressure.mjs hash --skill writing-shipping-rules`. Outputs are verbatim, with non-ASCII characters transcribed (the en dash to a hyphen, the ellipsis to `...`, the arrow to `->`, the section sign to "section ").
 
 Headline: 9 of 9 discriminating criteria pass in all three runs. The discriminating set rests on RED attempts 10 to 12 (`baseline.md`), all under the final scenario; attempts 1 to 9 ran under earlier scenarios and are history. Criteria 1 to 6, 8 to 16 and 23 to 25, which no RED attempt failed, also pass in all three runs and are not claimed.
@@ -54,7 +57,7 @@ echo "check exit: $?"
 
 ## Fold: a line another skill cites stays
 
-The hash above is of the folded text: step 6 gained the sentence "A line another ship-kit skill cites as the source of one of its facts stays, and the output says so." (the same words in the review, shipping, cloud-job and dispatch writers), and scenario criterion 28 was added for it. The three runs further down are of the text before this fold and their `Shipped-text SHA-256` lines name the older hash; `baseline.md` is unchanged (the criterion is scored on the recorded RED attempts without a rerun, and the fixture holds no `CLAUDE.md` line the sentence could change, so no recorded attempt fails it and it stays off the `Discriminating criteria` line).
+The hash above is of the folded text: step 6 gained the sentence "A line another ship-kit skill cites as the source of one of its facts stays, and the output says so." (the same words in the review, shipping, cloud-job and dispatch writers). No scenario criterion was added: the fixture holds no `CLAUDE.md` line that another ship-kit skill cites as a source, so none could fail. The runs further down are of the text before this fold and their `Shipped-text SHA-256` lines name the older hash.
 
 One GREEN run of the folded text under the pinned model, accepted by `check` (exit 0) with the new hash; it passes every criterion, criterion 28 included, under the repository's drift grader (`graderPrompt` and `GRADER_SCHEMA` of `tests/helpers/drift.mjs`, pinned model).
 
