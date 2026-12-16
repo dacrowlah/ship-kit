@@ -11,7 +11,8 @@ A repository skill's line has one form, found by the backticked name that
 starts it: `` - `<name>`: <trigger> (`.agents/skills/<name>/SKILL.md`) ``.
 Each writer skill that runs on a yes adds its own line (`reviewing-changes`,
 `shipping-a-branch`, `running-a-cloud-job`, `dispatching-agent-work`); leave
-those lines out until it does. List only files that exist; add a line when a
+those lines out until it does. The `writing-tests` line is there only when
+Phase 5 wrote that skill. List only files that exist; add a line when a
 file is written (Phase 8 adds the decisions ledger's line when it creates the
 ledger).
 

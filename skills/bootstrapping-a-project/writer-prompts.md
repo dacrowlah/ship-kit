@@ -44,7 +44,7 @@ FIRST read: {path to testing-skill-brief.md} (map every idea onto THIS stack; ne
 
 Tests follow SOLID, DRY and the Law of Demeter strictly: one reason to change per test; harnesses extended, not edited, for new scenarios; every fake passes its port's contract tests; fakes implement only their port; tests depend on ports and builders, never concrete adapters; a test talks only to the system under test and its direct fakes.
 
-Write docs/standards/TESTING.md (the binding rules, each with its fix) and the repository skill .agents/skills/writing-tests/SKILL.md: frontmatter name writing-tests and a description starting "Use when " (triggers only, under 1,024 characters), no metadata key; under 500 words, the brief's sections as workflow holding the testing rules, each naming its TESTING.md section; the fixtures catalog in .agents/skills/writing-tests/fixtures-catalog.md, named from SKILL.md (empty, with its planned location, if no code exists); any other file beside SKILL.md only when the size rule needs it. Create nothing under .claude/; the lead makes the link.
+Write docs/standards/TESTING.md (the binding rules, each with its fix) and the repository skill .agents/skills/writing-tests/SKILL.md: frontmatter name writing-tests and a description starting "Use when " (triggers only, under 1,024 characters), no metadata key; under 500 words, the brief's sections as workflow holding the testing rules, each naming its TESTING.md section; the fixtures catalog in .agents/skills/writing-tests/fixtures-catalog.md, named from SKILL.md (empty, with its planned location, if no code exists); any other file beside SKILL.md only when the size rule needs it. Create nothing under .claude/; the lead makes the link. {Only when the lead found .agents/skills/writing-tests or .claude/skills/writing-tests occupied: write docs/standards/TESTING.md only, with the fixtures catalog in docs/standards/fixtures-catalog.md, and do not read, copy or change anything under .agents/skills/writing-tests/.}
 
 Cite only paths that exist; label planned ones. Plain ASCII. Do not commit. Report: outline with section lengths, rules added to the standard, conflicts, brief items mapped or dropped and why.
 ```
@@ -73,6 +73,6 @@ Report findings as file:line, the problem, the fix, BLOCKING or NON-BLOCKING. Ch
 - the principles applied to tests as strictly as to code;
 - no unverified fact stated as fact;
 - plain ASCII, no ticket numbers, no history language.
-Rule text in a SKILL.md or reference.md whose frontmatter metadata names a ship-kit skill comes from that writer skill's template: report a problem with it against that skill, not the project's copy. The running-a-cloud-job and dispatching-agent-work skills, which Phase 8 writes, are not missing yet.
+Rule text in a SKILL.md whose frontmatter metadata names a ship-kit skill, and in the reference.md beside it, comes from that writer skill's template: report a problem with it against that skill, not the project's copy. The running-a-cloud-job and dispatching-agent-work skills, which Phase 8 writes, are not missing yet.
 Do not edit files.
 ```

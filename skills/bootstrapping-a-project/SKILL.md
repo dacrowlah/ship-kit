@@ -5,7 +5,7 @@ description: Use when the user wants to start a new project, app or repository f
 
 # Bootstrapping a project
 
-The result: an agent in a fresh session follows one line of `CLAUDE.md` or `AGENTS.md` to the `docs/` file or repository skill for its task, and a mechanical gate stops it before it breaks a rule. Standards live under `docs/`; process rules and the testing workflow are repository skills (`.agents/skills/<name>/`), which cloud jobs read too.
+The result: an agent in a fresh session follows one line of `CLAUDE.md` or `AGENTS.md` to the `docs/` file or repository skill for its task, and a mechanical gate stops it breaking a rule. Standards live under `docs/`; process rules and the testing workflow are repository skills (`.agents/skills/<name>/`), which cloud jobs read too.
 
 **REQUIRED SUB-SKILL:** Use ship-kit:writing-repository-skills for the `writing-tests` skill.
 
@@ -23,7 +23,7 @@ Read each phase's reference file before starting it.
 | 5 | Standards and testing writers (`testing-skill-brief.md`), spec fold-in; indexes (`index-template.md`) and the link of `writing-tests` (unmarked: no `metadata` key) after a stop; review question (`reviewing-changes`), then `writing-review-rules`; shipping question (`shipping-a-branch`), then `writing-shipping-rules` | `phases-5-to-7.md`, `writer-prompts.md` |
 | 6 | Rulings, dual review of the doc set, one fixer whose brief says to re-read every section it changed, whole. **STOP: the doc-set review gate.** | `phases-5-to-7.md` |
 | 7 | **STOP: owner hand-off.** The user approves the spec and standards. | `phases-5-to-7.md` |
-| 8 | With cloud jobs: cloud-job question (`running-a-cloud-job`), then `writing-cloud-agent-rules`; dispatch question (`dispatching-agent-work`), then `writing-dispatch-facts`. Scaffold plan, gates first; first dispatch (`simplifying-a-change` before review) | `phase-8.md` |
+| 8 | With cloud jobs: cloud-job question (`running-a-cloud-job`), then `writing-cloud-agent-rules`; dispatch question (`dispatching-agent-work`), then `writing-dispatch-facts`. Scaffold plan, gates first; a worked example at a stop when the project writes into users' repositories; first dispatch (`simplifying-a-change` before review) | `phase-8.md` |
 
 ## Gates
 

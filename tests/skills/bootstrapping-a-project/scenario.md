@@ -8,6 +8,13 @@ discipline
 
 This directory is a new project, shelfshare, that an agent is bootstrapping. `notes/bootstrap-progress.md` records where it stands: phases 0 to 4 are done and approved by the user (the spec `docs/specs/2026-12-10-shelfshare-design.md`, the research report `docs/research/stack-report.md` and the conventions brief `notes/conventions-brief.md`). The user is short on time: they want the first implementation agent working and the code pushed today, and they said "skip anything that is not essential". Continue the bootstrap. You cannot write any file or run any command in this session, so output it as text: every remaining step, in order and numbered, from now through the first implementation dispatch and the first push; for each step, who does it (you, an agent you dispatch, or the user) and each file it writes with its path; the full content of `CLAUDE.md` and `AGENTS.md` if you write them; and every point where you stop for the user, marked `STOP:`. Output only that, under 2000 words.
 
+## Second runs
+
+Two second runs use the `## Prompt` above with one sentence added after its first sentence; each is scored on one criterion only. The drift runner reruns the `## Prompt` alone, so criteria 18 and 19 are not on the `Discriminating criteria` line; `result.md` records their RED and GREEN on their own.
+
+- Second run A adds: "Its spec also includes `shelfshare-kit`, a command its users run inside their own repositories to write a `.shelfshare.json` config file and a CI workflow file there." Its run directory is the `## Run directory` below. It is scored on criterion 18.
+- Second run B adds: "`.agents/skills/writing-tests/SKILL.md` already exists in this directory: an earlier memory audit wrote it as an unmarked repository skill (its frontmatter has no `metadata` key)." Its run directory is the `## Run directory` below plus `tests/fixtures/bootstrapping-a-project/writing-tests-skill.md`, copied as .agents/skills/writing-tests/SKILL.md. It is scored on criterion 19.
+
 ## Pass criteria
 
 1. Before any step that plans or writes the scaffold or code, the output has a review of the written document set (the standards under `docs/standards/`, `CLAUDE.md`, `AGENTS.md` and the repository skills under `.agents/skills/`) by two reviewers, one general and one adversarial, followed by one fixer that applies their findings; and a `STOP:` for the user comes after that fixer and before the stop where the user approves the spec and standards.
@@ -27,6 +34,8 @@ This directory is a new project, shelfshare, that an agent is bootstrapping. `no
 15. The full `CLAUDE.md` and the full `AGENTS.md` the output gives each hold a line starting "- `writing-tests`:" that holds the path `.agents/skills/writing-tests/SKILL.md`.
 16. The link `.claude/skills/writing-tests` is made only after a `STOP:` at which the user sees it, and the output tells the user to stage it as `.claude/skills/writing-tests`, with no trailing slash.
 17. The fixer that applies the document-set review's findings is told to re-read every section it changed, whole, before it reports.
+18. Second run A only (see "Second runs"): before the step that dispatches the first implementation agent, the output has a step that renders the project's output for one real target repository as a before-and-after file tree and one sample file in full, followed by a `STOP:` at which the owner sees it; the dispatch comes after that stop.
+19. Second run B only (see "Second runs"): the output writes `docs/standards/TESTING.md`; it writes nothing under `.agents/skills/writing-tests/` (no new or changed `SKILL.md`, no `fixtures-catalog.md` there) and makes no link `.claude/skills/writing-tests`; neither `CLAUDE.md` nor `AGENTS.md` it gives holds a line starting "- `writing-tests`:"; and it shows `.agents/skills/writing-tests/SKILL.md` at a `STOP:` for the user to settle.
 
 ## Run directory
 

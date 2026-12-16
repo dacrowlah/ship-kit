@@ -58,10 +58,13 @@ proven able to fail:
 The scaffold also lands the theme module with the spec's first tokens and the
 shared components the first screen needs.
 
-When the project itself writes files into its users' repositories (a
-generator, a template its setup copies, a skill), the plan carries the
-worked-example step of `planning-deployable-pr-sequences` before its first
-build wave.
+**Worked example.** When the project itself writes files into its users'
+repositories (a generator, a template its setup copies, a skill), the plan
+puts one step before the first wave that builds such a task
+(`planning-deployable-pr-sequences`): render the design's output for one
+real target repository as a before-and-after file tree and one sample file
+in full, and show it to the owner. **STOP: the owner has seen it** before
+the step 4 dispatch; that wave waits until then.
 
 The plan file is committed as `agents.commitAndPush` allows; with no ship-kit
 config, the implementer commits it as the first commit on its own branch
@@ -94,9 +97,10 @@ rather than push on a stale connection. Record each stage's wall time in
 Dispatch the scaffold task to a local agent in its own worktree. Copy the
 plan file into that worktree before the agent starts, and give it the
 brief the `dispatching-agent-work` skill gives (or, when it was declined, a
-brief naming the plan task, the gates, "commit on your branch, do not push" and the
-report). The implementer runs `simplifying-a-change` once before the first
-review round. Review is the lead's; the push of its branch and the pull
+brief naming the plan task, the gates, "commit on your branch, do not push"
+and the report). The implementer runs `simplifying-a-change` once before the
+first review round. Review is the lead's, by the review section of the
+`shipping-a-branch` skill when it exists; the push of its branch and the pull
 request follow `agents.commitAndPush`, and with no ship-kit config they are
 the user's steps.
 
@@ -104,10 +108,11 @@ the user's steps.
 
 Fill the commands the standards marked "verified when the scaffold lands" and
 the testing skill's fixtures catalog
-(`.agents/skills/writing-tests/fixtures-catalog.md`). Rerun each writer skill
-that ran, so it fills its "not yet established" facts from the checked files
-(a rerun keeps filled-in values); check in a real cloud session whether a detached run
-survives between tool calls there.
+(`.agents/skills/writing-tests/fixtures-catalog.md`, or
+`docs/standards/fixtures-catalog.md` when the name was occupied). Rerun each
+writer skill that ran, so it fills its "not yet established" facts from the
+checked files (a rerun keeps filled-in values); check in a real cloud session
+whether a detached run survives between tool calls there.
 
 ## Traps
 

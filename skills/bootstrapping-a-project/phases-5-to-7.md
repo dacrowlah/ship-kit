@@ -30,15 +30,23 @@ Steps in this order.
      section), with its fixtures catalog in
      `.agents/skills/writing-tests/fixtures-catalog.md` beside it and any
      other split decided by the size rule alone; from `testing-skill-brief.md`,
-     mapped to this stack. The writer makes no link.
+     mapped to this stack. The writer makes no link. Before dispatching it,
+     check both `.agents/skills/writing-tests` and `.claude/skills/writing-tests`
+     (`writing-repository-skills` section 1). When the name is occupied (an
+     earlier memory audit may have written an unmarked `writing-tests`), the
+     writer writes `docs/standards/TESTING.md` only, with the fixtures
+     catalog in `docs/standards/fixtures-catalog.md` beside it; it reads and
+     copies nothing from the occupying skill; the skill gets no link and no
+     index line; and the step 2 stop shows the occupying path and its
+     `SKILL.md` for the user to settle by hand.
    - Spec fold-in: apply the report's spec-changes table to the spec; state
      the current design only; tech changes listed as builder's calls.
 2. **Propose the indexes and the testing skill's link, then STOP before
    writing them.** `CLAUDE.md` and `AGENTS.md` come from `index-template.md`:
    one line per `docs/` file and per repository skill, no rule text. The link
-   follows `writing-repository-skills`: check the paths (in a new repository
-   they are free); only when `.claude/skills/writing-tests` is absent, show
-   the action as this line, word for word, with its two commands:
+   follows `writing-repository-skills`: when step 1 found the name free and
+   `.claude/skills/writing-tests` is absent, show the action as this line,
+   word for word, with its two commands:
 
    ```
    link .claude/skills/writing-tests -> ../../.agents/skills/writing-tests
@@ -51,8 +59,10 @@ Steps in this order.
    `.agents/skills/writing-tests/SKILL.md`, with any un-ignore lines), the
    staging line `git add .agents/skills/writing-tests .claude/skills/writing-tests`
    (no trailing slash on the link) and the Windows line (allow symbolic links;
-   `git config --global core.symlinks true` before cloning). **STOP: the user
-   approves.** Then write both files and make the link.
+   `git config --global core.symlinks true` before cloning); or, when step 1
+   found the name occupied, the occupying path and its `SKILL.md` as a
+   question. **STOP: the user approves.** Then write both files and make the
+   link.
 3. **Ask the review question**, then act on the answer: "Write this
    project's review rules as the repository skill `reviewing-changes`?
    (default yes)". On a yes, run `writing-review-rules`; it writes
@@ -88,11 +98,12 @@ says; approve, then continue.
    every link resolves, a grep for every renamed identifier, no rule text in
    `CLAUDE.md` or `AGENTS.md`.
 4. A finding about rule text a writer skill took from its template (a
-   `SKILL.md` or `reference.md` whose frontmatter `metadata` names a ship-kit
-   skill) is not fixed in the project's copy (a rerun would restore it):
-   record it in the rulings file and report it against the writer skill. In
-   those files the fixer changes only filled-in facts; the skill's
-   `rules.md` is the project's own.
+   `SKILL.md` whose frontmatter `metadata` names a ship-kit skill, and the
+   `reference.md` beside it) is not fixed in the project's copy (a rerun
+   would restore it): record it in the rulings file and report it against
+   the writer skill. In those files the fixer changes only filled-in facts.
+   The fixer never edits a `rules.md`: a finding about one is a question for
+   the user, who edits it.
 5. A defect class that repeats means redesigning the rule, not patching
    sites.
 

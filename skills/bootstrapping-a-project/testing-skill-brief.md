@@ -4,7 +4,9 @@ TASK: write `docs/standards/TESTING.md` (the binding rules) and the
 project's unmarked repository skill `.agents/skills/writing-tests/SKILL.md`
 (the workflow and judgement, holding the testing rules, each naming its
 `TESTING.md` section; under 500 words; the fixtures catalog in
-`fixtures-catalog.md` beside it). Map each idea below onto this project's
+`fixtures-catalog.md` beside it). When the lead found the name occupied,
+write `TESTING.md` only, with the catalog in
+`docs/standards/fixtures-catalog.md`. Map each idea below onto this project's
 language, test framework, data store, UI layer and CI. Never copy a tool name
 that does not exist here.
 
