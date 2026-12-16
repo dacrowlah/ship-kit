@@ -5,7 +5,7 @@ description: Use when the user wants to start a new project, app or repository f
 
 # Bootstrapping a project
 
-The result: a fresh-session agent follows one line of `AGENTS.md` to the `docs/` file or repository skill for its task, and a mechanical gate stops it breaking a rule. Standards live under `docs/`; process rules and the testing workflow are repository skills (`.agents/skills/<name>/`), which cloud jobs read too.
+The result: a fresh-session agent follows one line of `AGENTS.md` to the `docs/` file or skill for its task, and a mechanical gate stops it breaking a rule. Standards live under `docs/`; process rules and the testing workflow are repository skills (`.agents/skills/<name>/`) that cloud jobs read too.
 
 **REQUIRED SUB-SKILL:** Use ship-kit:writing-repository-skills for the `writing-tests` skill.
 
@@ -28,12 +28,12 @@ Read each phase's reference first.
 ## Gates
 
 - Each optional part is one question with a default, asked before its step; its skill runs only on a yes.
-- `AGENTS.md` is the index (a description, one line per `docs/` file and repository skill), no rule; `CLAUDE.md` is the link `ln -s AGENTS.md CLAUDE.md`.
+- `AGENTS.md` is the index (a description, one line per `docs/` file and skill), no rule; `CLAUDE.md` links to it or, kept on a no, copies it.
 - The doc-set review runs on every bootstrap, before the hand-off.
 - You commit, push and open pull requests only as `agents.commitAndPush` (`.ship-kit/config.json`) allows; with no config, list the files to stage, and the commit, push and pull request are the user's.
 - Creating the hosting repository and the first push of `main` are the user's; you ask for them.
 
-Time pressure never removes a gate, a stop or a question.
+Time pressure never removes a gate, stop or question.
 
 ## Rationalizations
 
@@ -48,6 +48,6 @@ Time pressure never removes a gate, a stop or a question.
 ## Red flags
 
 - With no ship-kit config, a step of yours commits, pushes or opens a pull request.
-- `AGENTS.md` holds a rule, or `CLAUDE.md` holds text.
+- `AGENTS.md` holds a rule, or `CLAUDE.md` differs from it.
 - A writer skill runs before its question, or a question is skipped for time.
 - A dispatch before the hand-off stop.

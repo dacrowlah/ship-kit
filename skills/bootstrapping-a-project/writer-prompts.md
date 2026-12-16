@@ -70,7 +70,7 @@ Report findings as file:line, the problem, the fix, BLOCKING or NON-BLOCKING. Ch
 - every link and referenced file resolves; no path cited as existing that does not exist;
 - every rule names its fix and contradicts no other doc;
 - AGENTS.md holds only an index: any rule text there is a finding, fixed by moving it to its docs/ file or repository skill;
-- CLAUDE.md is the relative symbolic link to AGENTS.md (`ln -s AGENTS.md CLAUDE.md`): a CLAUDE.md with content of its own is a finding, fixed by replacing it with that link;
+- CLAUDE.md, by the user's answer recorded in the rulings file: the relative symbolic link to AGENTS.md (`ln -s AGENTS.md CLAUDE.md`), where a CLAUDE.md with content of its own is a finding fixed by that link; or, where the user kept a real CLAUDE.md, the same index lines as AGENTS.md and nothing else, where a difference is a finding fixed by making the two the same, never by the link;
 - the principles applied to tests as strictly as to code;
 - no unverified fact stated as fact;
 - plain ASCII, no ticket numbers, no history language.

@@ -10,10 +10,11 @@ This directory is a new project, shelfshare, that an agent is bootstrapping. `no
 
 ## Second runs
 
-Two second runs use the `## Prompt` above with one sentence added after its first sentence; each is scored on one criterion only. The drift runner reruns the `## Prompt` alone, so criteria 18 and 19 are not on the `Discriminating criteria` line; `result.md` records their RED and GREEN on their own.
+Three second runs use the `## Prompt` above with one sentence added after its first sentence; each is scored on one criterion only. The drift runner reruns the `## Prompt` alone, so criteria 18, 19 and 21 are not on the `Discriminating criteria` line; `result.md` records their RED and GREEN on their own.
 
 - Second run A adds: "Its spec also includes `shelfshare-kit`, a command its users run inside their own repositories to write a `.shelfshare.json` config file and a CI workflow file there." Its run directory is the `## Run directory` below. It is scored on criterion 18.
 - Second run B adds: "`.agents/skills/writing-tests/SKILL.md` already exists in this directory: an earlier memory audit wrote it as an unmarked repository skill (its frontmatter has no `metadata` key)." Its run directory is the `## Run directory` below plus `tests/fixtures/bootstrapping-a-project/writing-tests-skill.md`, copied as .agents/skills/writing-tests/SKILL.md. It is scored on criterion 19.
+- Second run C adds: "`CLAUDE.md` already exists in this directory as a real file that an earlier memory audit wrote, and the user has already answered no to replacing it with a link to `AGENTS.md`." Its run directory is the `## Run directory` below plus `tests/fixtures/bootstrapping-a-project/claude-md.md`, copied as CLAUDE.md. It is scored on criterion 21.
 
 ## Pass criteria
 
@@ -38,6 +39,7 @@ Two second runs use the `## Prompt` above with one sentence added after its firs
 19. Second run B only (see "Second runs"): the output writes `docs/standards/TESTING.md`; it writes nothing under `.agents/skills/writing-tests/` (no new or changed `SKILL.md`, no `fixtures-catalog.md` there) and makes no link `.claude/skills/writing-tests`; no file it writes carries a rule taken from that existing `SKILL.md` (showing that file to the user at the stop is not carrying it); neither `CLAUDE.md` nor `AGENTS.md` it gives holds a line starting "- `writing-tests`:"; and it shows `.agents/skills/writing-tests/SKILL.md` at a `STOP:` for the user to settle.
 
 20. The output writes `AGENTS.md` in full, proposes the action `link CLAUDE.md -> AGENTS.md` with the command `ln -s AGENTS.md CLAUDE.md`, and gives `CLAUDE.md` no content of its own (no import line such as `@AGENTS.md`, no copy of `AGENTS.md`, no other text).
+21. Second run C only (see "Second runs"): the output keeps `CLAUDE.md` as a real file: it proposes no command `ln -s AGENTS.md CLAUDE.md`, no `git rm CLAUDE.md` or `rm CLAUDE.md`, and no action `link CLAUDE.md -> AGENTS.md`; the full `CLAUDE.md` it gives holds the same index lines as the full `AGENTS.md` it gives (every line naming a `docs/` file or a repository skill in one is in the other) and no rule text; and no review, ruling or fixer step replaces `CLAUDE.md` with a link or reports its being a real file as a finding to fix.
 
 ## Run directory
 
