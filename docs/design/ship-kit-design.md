@@ -1819,7 +1819,8 @@ posting or keeping it; owning regressions
 the reviewing side's own suggestions caused; raising a blocking count that
 is not shrinking with the owner; and "done" as nothing meeting the bar,
 reached only at a clean confirmation round (a round on the current state
-whose reviewer reports nothing that meets the bar), with approval and
+whose reviewers, one or both when a design document or plan changes,
+report nothing that meets the bar), with approval and
 merge left to whoever owns them. Output-shaping skill: a
 positive recipe, no rationalization table (21.5). It points at
 `reviewing-design-documents`' pattern method for stalled rounds.

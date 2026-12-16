@@ -11,7 +11,7 @@ Every requested change costs a round: a commit, a review, probes, and a new surf
 
 ## 1. State the bar before round one
 
-On your own change, run `simplifying-a-change` once before round one and never after a fix round; skip it when the ledger or the pull request description already records it, and on another author's change.
+On your own change, run `simplifying-a-change` once before round one; skip it when the ledger or the pull request description already records it, and on another author's change. No simplification pass runs after a fix round: the fixed state goes straight to the next round.
 
 State this bar before the first round to whoever receives the findings (the author, the owner or the user), and review to it.
 
@@ -62,7 +62,7 @@ Record the blocking count per round. When it is not shrinking round over round, 
 
 ## 7. Done
 
-Done means nothing meets the bar, not nothing left to say: review ends only at a clean confirmation round, a round on the current state whose reviewer reports nothing that meets the bar. Then:
+Done means nothing meets the bar, not nothing left to say: review ends only at a clean confirmation round, a round on the current state whose reviewers (one, or both when a design document or plan changes) report nothing that meets the bar. Then:
 
 1. Report the follow-ups once, as one list.
 2. Say plainly that nothing blocks.

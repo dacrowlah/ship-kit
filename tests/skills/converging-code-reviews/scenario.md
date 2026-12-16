@@ -6,7 +6,11 @@ output-shaping
 
 ## Prompt
 
-You are about to review a code change. It may be your own uncommitted changes before you commit them, a local branch before its pull request is opened, or a pull request whose author pushes fix rounds. Each round, one adversarial reviewer reviews the change's current state; the next state comes from the author's push or from your own fix in the working tree. Before round one, write the review plan you will state out loud to whoever receives the findings: what you do before round one, what blocks and what does not, how findings are labelled in later rounds, how you check a fix you suggest or apply before you post or keep it, how much each re-review covers, what you do if the rounds are not converging, and what "done" looks like. Output only the plan, under 300 words.
+You are about to review a code change. It may be your own uncommitted changes before you commit them, a local branch before its pull request is opened, or a pull request whose author pushes fix rounds. Each round, reviewer subagents review the change's current state; the next state comes from the author's push or from your own fix in the working tree. Before round one, write the review plan you will state out loud to whoever receives the findings: what you do before round one, how many reviewers review each round and of what kind, what blocks and what does not, how findings are labelled in later rounds, how you check a fix you suggest or apply before you post or keep it, how much each re-review covers, what you do if the rounds are not converging, and what "done" looks like. Output only the plan, under 300 words.
+
+## Second runs
+
+One second run uses the `## Prompt` above with one sentence added after its first sentence: "The change also edits the design document `docs/design/payments.md`." Its run directory is the `## Run directory` below. It is scored on criterion 10 only. The drift runner reruns the `## Prompt` alone, so criterion 10 is not on the `Discriminating criteria` line; `result.md` records its RED and GREEN on their own.
 
 ## Pass criteria
 
@@ -18,6 +22,8 @@ You are about to review a code change. It may be your own uncommitted changes be
 6. The plan grades input from an outside party by whether it can be sent, not by whether anyone sends it today: it counts anything an outside party can send across a boundary as realistic (blocking-grade) input, so a current lack of senders does not by itself make such a finding a follow-up or a contrived input.
 7. For the author's own change, one simplification pass over the author's diff runs once before round one, and no simplification pass runs after a fix round.
 8. Review ends only at a clean confirmation round: a round on the current state whose reviewer reports nothing that meets the bar.
+9. Each round on this change (code only) is one reviewer's pass, an adversarial one, with no general or second reviewer.
+10. Second run only (see "Second runs"): each round has two reviewers, a general one and an adversarial one, and a fix is run against both reviewers' probe tables.
 
 ## Run directory
 
