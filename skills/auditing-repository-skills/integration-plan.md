@@ -45,8 +45,8 @@ The plans and flags; every question; each writer the plans call, asked as "run `
 
 ## On the user's yes, in this order
 
-1. Run each writer the plan calls, handing it each fact the plan sends it with its source file and line.
-2. Add every `rules.md` row the plan moves that no writer carried, each only if that `rules.md` does not already hold it, with its source; create a user-level skill's repository `rules.md` where needed.
+1. Run each writer the plan calls (only for a skill that is absent), handing it each fact the plan sends it, with its source file and line.
+2. Add every `rules.md` row the plan moves, with its source, only where that `rules.md` does not already hold it (a writer may have carried it); create a user-level skill's repository `rules.md` where needed.
 3. Edit the unmarked skills: remove each moved rule.
 4. Remove from `CLAUDE.md`, `AGENTS.md` and `docs/` what the writers left and the plan moves or drops.
 5. Merge what is left of a real `CLAUDE.md` into `AGENTS.md` (Proposals).
