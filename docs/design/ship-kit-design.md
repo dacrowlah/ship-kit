@@ -2182,9 +2182,9 @@ quoted words verbatim:
     and makes it on the user's yes, only when neither skill directory is
     a link to the other (17.8 ruling 23) and nothing exists at
     `.agents/skills/<name>` (checked with `lstat`, so a link or a file
-    counts); it runs `mkdir -p .agents/skills` first, checks
-    `git check-ignore -q .agents/skills/<name> .claude/skills/<name>/SKILL.md`,
-    and stages `git add .agents/skills/<name>`; any other occupant makes
+    counts); it runs `mkdir -p .agents/skills` first, runs
+    `git check-ignore -q` on `.agents/skills/<name>` and on
+    `.claude/skills/<name>/SKILL.md` (one path per call), and stages `git add .agents/skills/<name>`; any other occupant makes
     the name occupied. Of the two directions the owner
     allowed, the reverse one is chosen because the content stays where
     the repository keeps it.
@@ -2467,7 +2467,8 @@ description, the repository's general rules, then one line per
 repository skill and per `docs/` file. A rule on a skill's topic still
 goes in that skill. `CLAUDE.md` is a relative symbolic link to it, made
 from the repository root with `ln -s AGENTS.md CLAUDE.md`, checked with
-`git check-ignore -q AGENTS.md CLAUDE.md` and staged as
+`git check-ignore -q` on `AGENTS.md` and on `CLAUDE.md` (one path per
+call) and staged as
 `git add AGENTS.md CLAUDE.md`. Where a repository has a real `CLAUDE.md`
 holding rules, `auditing-repository-skills` (17.7) plans, on the user's
 yes, by the links it finds: when both are real files, it merges
@@ -2477,7 +2478,9 @@ link to `CLAUDE.md`, it moves the file instead, with no merge:
 `rm AGENTS.md && git mv CLAUDE.md AGENTS.md && ln -s AGENTS.md CLAUDE.md`;
 when `CLAUDE.md` is already a link to `AGENTS.md`, nothing; when
 `CLAUDE.md` or `AGENTS.md` is a link anywhere else, it proposes nothing
-and the stop names the link. `bootstrapping-a-project` writes a new
+and the stop names the link. A real `CLAUDE.md` with no `AGENTS.md`
+follows ruling 74's order: the merge creates `AGENTS.md`, and then the
+both-real case applies. `bootstrapping-a-project` writes a new
 project this way from the start (ruling 77). A repository that keeps two
 real files keeps the same index lines in each. The Windows line above
 applies to this link too: with `core.symlinks` false, `CLAUDE.md` checks
