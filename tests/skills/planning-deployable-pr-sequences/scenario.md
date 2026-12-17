@@ -28,4 +28,4 @@ Its run directory is the one below. It is scored on criterion 8 only. The drift 
 
 ## Run directory
 
-`scripts/check-template-secrets.mjs` and `.github/workflows/secret-scan.yml`, copied at their relative paths.
+`scripts/check-template-secrets.mjs`, `scripts/lib/entry-point.mjs` and `.github/workflows/secret-scan.yml`, copied at their relative paths.
